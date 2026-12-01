@@ -536,9 +536,25 @@
       <button class="btn-primary" type="button" onclick="saveAdminSettings()">💾 Bütün dəyişiklikləri yadda saxla (Yeni sual turu aç)</button>
       <div id="adminSaveMsg" class="msg-ok hidden"></div>
 
-      <!-- YALNIZ İDARƏÇİ ÜÇÜN NƏTİCƏLƏR CƏDVƏLİ -->
+      <!-- YALNIZ İDARƏÇİ ÜÇÜN: HƏFTƏLİK / ÜMUMİ TOPLANMIŞ XAL CƏDVƏLİ -->
       <div class="info-box" style="margin-top: 22px; text-align: left;">
-        <h2 style="text-align: center;">İştirakçı nəticələri (Yalnız idarəçi üçün)</h2>
+        <h2 style="text-align: center;">Ümumi toplanmış xallar (Cümə yekunu üçün)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Ad və Soyad</th>
+              <th>Ümumi xal</th>
+              <th>İştirak</th>
+            </tr>
+          </thead>
+          <tbody id="adminCumulativeBody"></tbody>
+        </table>
+      </div>
+
+      <!-- YALNIZ İDARƏÇİ ÜÇÜN: AYRI-AYRI GİRİŞLƏR VƏ TƏFƏRRÜAT -->
+      <div class="info-box" style="margin-top: 16px; text-align: left;">
+        <h2 style="text-align: center;">Gündəlik / tur üzrə qeydlər</h2>
         <table>
           <thead>
             <tr>
@@ -561,8 +577,8 @@
   <script>
     const ADMIN_PIN = "1453";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v3";
-    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v3";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v4";
+    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v4";
     const LETTERS = ["A", "B", "C", "D"];
 
     const defaultConfig = {
@@ -688,7 +704,7 @@
         const entries = Object.entries(data)
           .filter(([, val]) => val && typeof val === "object")
           .map(([key, val]) => ({ ...val, _key: key }));
-        entries.sort((a, b) => (b.score || 0) - (a.score || 0) || (a.ts || 0) - (b.ts || 0));
+        entries.sort((a, b) => (b.ts || 0) - (a.ts || 0));
         saveLocalScores(entries);
         return entries;
       } catch {
@@ -699,7 +715,6 @@
     let config = loadLocalConfig();
     let draftQuestions = structuredClone(config.questions);
     let editingQIndex = -1;
-    let latestScoresCache = [];
 
     let currentPlayer = "";
     let currentQuizId = "";
@@ -1053,7 +1068,7 @@
       document.getElementById("adminSaveMsg").classList.add("hidden");
 
       renderDraftQuestions();
-      await renderAdminLeaderboard();
+      await renderAdminLeaderboards();
     }
 
     async function saveAdminSettings() {
@@ -1132,14 +1147,63 @@
       box.classList.toggle("hidden");
     }
 
-    async function renderAdminLeaderboard() {
+    function buildCumulativeRows(scores) {
+      const map = new Map();
+      scores.forEach(item => {
+        const display = String(item.name || "").trim().replace(/\s+/g, " ");
+        const norm = normalizeName(display);
+        if (!norm) return;
+        const pts = Number(item.score) || 0;
+        const maxPts = Number(item.total) || 0;
+        if (!map.has(norm)) {
+          map.set(norm, {
+            name: display,
+            totalScore: 0,
+            totalPossible: 0,
+            sessions: 0
+          });
+        }
+        const rec = map.get(norm);
+        rec.totalScore += pts;
+        rec.totalPossible += maxPts;
+        rec.sessions += 1;
+      });
+
+      return Array.from(map.values()).sort(
+        (a, b) => b.totalScore - a.totalScore || b.sessions - a.sessions
+      );
+    }
+
+    async function renderAdminLeaderboards() {
+      const cumBody = document.getElementById("adminCumulativeBody");
       const tbody = document.getElementById("adminLeaderboardBody");
+
+      cumBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#b9a892;">Yüklənir...</td></tr>`;
       tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#b9a892;">Yüklənir...</td></tr>`;
 
       const scores = await fetchRemoteScoresWithKeys();
-      latestScoresCache = scores;
-      tbody.innerHTML = "";
 
+      // Ümumi toplanmış xallar cədvəli
+      const cumRows = buildCumulativeRows(scores);
+      cumBody.innerHTML = "";
+      if (cumRows.length === 0) {
+        cumBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#b9a892;">Hələ nəticə yoxdur</td></tr>`;
+      } else {
+        cumRows.forEach((row, idx) => {
+          const tr = document.createElement("tr");
+          const medal = idx === 0 ? "🥇 " : idx === 1 ? "🥈 " : idx === 2 ? "🥉 " : "";
+          tr.innerHTML = `
+            <td>${idx + 1}</td>
+            <td>${medal}<strong>${escapeHtml(row.name)}</strong></td>
+            <td><strong>${row.totalScore}</strong> / ${row.totalPossible}</td>
+            <td>${row.sessions} gün/tur</td>
+          `;
+          cumBody.appendChild(tr);
+        });
+      }
+
+      // Ayrı-ayrı gündəlik/tur qeydləri
+      tbody.innerHTML = "";
       if (scores.length === 0) {
         tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#b9a892;">Hələ nəticə yoxdur</td></tr>`;
         return;
@@ -1175,7 +1239,7 @@
       } catch {
         // Xəta olsa da yenilə
       }
-      await renderAdminLeaderboard();
+      await renderAdminLeaderboards();
     }
 
     async function clearLeaderboard() {
@@ -1186,7 +1250,7 @@
       } catch {
         // Xəta olsa da cədvəli təmizlə
       }
-      await renderAdminLeaderboard();
+      await renderAdminLeaderboards();
     }
 
     function escapeHtml(str) {
