@@ -34,7 +34,7 @@
     }
 
     .container {
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
     }
 
@@ -85,6 +85,18 @@
       margin-bottom: 10px;
     }
 
+    h2 {
+      font-size: 1.15rem;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    h3 {
+      font-size: 1rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
     .motto {
       text-align: center;
       font-size: 1.25rem;
@@ -100,12 +112,6 @@
       padding: 16px;
       margin-bottom: 18px;
       text-align: center;
-    }
-
-    .info-box h2 {
-      font-size: 1.05rem;
-      color: var(--gold);
-      margin-bottom: 6px;
     }
 
     .info-box p {
@@ -174,7 +180,7 @@
 
     .btn-primary {
       width: 100%;
-      margin-top: 16px;
+      margin-top: 14px;
       background: linear-gradient(135deg, #ebd0a2, #c89d5e);
       color: #1a120b;
       border: none;
@@ -186,8 +192,13 @@
       transition: 0.2s;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       filter: brightness(1.06);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .btn-secondary {
@@ -202,6 +213,10 @@
       cursor: pointer;
     }
 
+    .btn-secondary:hover {
+      border-color: var(--gold-soft);
+    }
+
     .btn-danger {
       width: 100%;
       margin-top: 10px;
@@ -211,6 +226,30 @@
       border-radius: 12px;
       padding: 11px 16px;
       font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .btn-small {
+      background: var(--card-2);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-small:hover {
+      border-color: var(--gold);
+    }
+
+    .btn-small-del {
+      background: rgba(158, 59, 51, 0.2);
+      color: #ffb4ac;
+      border: 1px solid rgba(255, 130, 118, 0.35);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
       cursor: pointer;
     }
 
@@ -281,22 +320,51 @@
       border: 1px solid var(--border);
     }
 
+    .q-list-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+      margin-bottom: 14px;
+    }
+
+    .q-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .q-item:last-child {
+      border-bottom: none;
+    }
+
+    .q-item-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
       margin-top: 12px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     th, td {
-      padding: 10px 8px;
+      padding: 9px 6px;
       border-bottom: 1px solid var(--border);
       text-align: left;
     }
 
     th {
       color: var(--gold);
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       text-transform: uppercase;
     }
 
@@ -341,12 +409,12 @@
       <div class="motto">ن &nbsp; ق &nbsp; 📖 &nbsp; م &nbsp; ؟</div>
 
       <div id="closedBanner" class="closed-banner hidden">
-        Yarışma hazırda bağlıdır. İdarəçi yeni sual açdıqda qoşula bilərsiniz.
+        Yarışma hazırda bağlıdır. İdarəçi yeni suallar açdıqda qoşula bilərsiniz.
       </div>
 
       <div class="info-box">
         <h2>Xoş gəlmisiniz!</h2>
-        <p>Yarışmada iştirak etmək və cavabınızın qeydə alınması üçün ad və soyadınızı daxil edin.</p>
+        <p>Yarışmada iştirak etmək üçün ad və soyadınızı daxil edin. Hər sual toplusunda bir adla yalnız bir dəfə iştirak etmək mümkündür; yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.</p>
       </div>
 
       <div class="stats-row">
@@ -362,6 +430,7 @@
 
       <label for="playerName">Ad və Soyadınız</label>
       <input type="text" id="playerName" placeholder="Məsələn: Mirkazım Kazımlı" />
+      <div id="homeErr" class="msg-err hidden"></div>
 
       <button class="btn-primary" type="button" id="startBtn" onclick="startQuiz()">Yarışmaya başla</button>
     </section>
@@ -378,13 +447,13 @@
       <button class="btn-primary hidden" type="button" id="nextBtn" onclick="nextQuestion()">Növbəti sual</button>
     </section>
 
-    <!-- YEKUN EKRAN (Yalnız öz nəticəsi) -->
+    <!-- YEKUN EKRAN -->
     <section id="resultScreen" class="card hidden">
       <div class="badge">✦ Nəticə ✦</div>
       <h1>Yarışma başa çatdı</h1>
       <div class="info-box">
         <h2 id="finalScoreTitle">0 / 0 xal</h2>
-        <p id="finalScoreSub">Cavabınız qeydə alındı. Ümumi nəticələr yalnız idarəçi tərəfindən izlənir.</p>
+        <p id="finalScoreSub">Cavabınız qeydə alındı. Bu adla həmin sual toplusuna təkrar giriş bağlıdır; yeni suallar olanda yenidən qoşula bilərsiniz.</p>
       </div>
       <button class="btn-primary" type="button" onclick="goHome()">Əsas səhifəyə qayıt</button>
     </section>
@@ -399,7 +468,7 @@
       <button class="btn-secondary" type="button" onclick="goHome()">Geri qayıt</button>
     </section>
 
-    <!-- İDARƏÇİ PANELİ (Yalnız PİN 1453 ilə açılır) -->
+    <!-- İDARƏÇİ PANELİ -->
     <section id="adminScreen" class="card hidden">
       <h2>İdarəçi paneli</h2>
 
@@ -412,20 +481,27 @@
       <label for="adminTime">Hər sual üçün vaxt limiti (saniyə)</label>
       <input type="number" id="adminTime" min="5" max="300" value="30" />
 
+      <div class="q-list-box">
+        <h3>Hazırkı suallar siyahısı (<span id="adminQTotal">0</span> sual)</h3>
+        <div id="adminQuestionsList"></div>
+      </div>
+
+      <h3 id="editorHeading">Yeni sual əlavə et</h3>
+
       <label for="adminQuestion">Sual mətni</label>
-      <textarea id="adminQuestion" rows="3"></textarea>
+      <textarea id="adminQuestion" rows="2" placeholder="Sualı yazın..."></textarea>
 
       <label for="adminOpt0">Variant A</label>
-      <input type="text" id="adminOpt0" />
+      <input type="text" id="adminOpt0" placeholder="Variant A" />
 
       <label for="adminOpt1">Variant B</label>
-      <input type="text" id="adminOpt1" />
+      <input type="text" id="adminOpt1" placeholder="Variant B" />
 
       <label for="adminOpt2">Variant C</label>
-      <input type="text" id="adminOpt2" />
+      <input type="text" id="adminOpt2" placeholder="Variant C" />
 
       <label for="adminOpt3">Variant D</label>
-      <input type="text" id="adminOpt3" />
+      <input type="text" id="adminOpt3" placeholder="Variant D" />
 
       <label for="adminCorrect">Düzgün variant</label>
       <select id="adminCorrect">
@@ -435,7 +511,10 @@
         <option value="3">Variant D</option>
       </select>
 
-      <button class="btn-primary" type="button" onclick="saveAdminSettings()">Yadda saxla</button>
+      <button class="btn-secondary" type="button" id="addOrUpdateQBtn" onclick="addOrUpdateQuestion()">➕ Sualı siyahıya əlavə et</button>
+      <button class="btn-secondary hidden" type="button" id="cancelEditQBtn" onclick="cancelEditQuestion()">Redaktəni ləğv et</button>
+
+      <button class="btn-primary" type="button" onclick="saveAdminSettings()">💾 Bütün dəyişiklikləri yadda saxla (Yeni sual turu aç)</button>
       <div id="adminSaveMsg" class="msg-ok hidden"></div>
 
       <!-- YALNIZ İDARƏÇİ ÜÇÜN NƏTİCƏLƏR CƏDVƏLİ -->
@@ -448,6 +527,7 @@
               <th>Ad və Soyad</th>
               <th>Xal</th>
               <th>Tarix</th>
+              <th>Giriş</th>
             </tr>
           </thead>
           <tbody id="adminLeaderboardBody"></tbody>
@@ -462,10 +542,11 @@
   <script>
     const ADMIN_PIN = "1453";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v1";
-    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v1";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v2";
+    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v2";
 
     const defaultConfig = {
+      quizId: "tur_ilk_001",
       isOpen: true,
       timeLimit: 30,
       questions: [
@@ -477,18 +558,30 @@
       ]
     };
 
+    function normalizeName(name) {
+      return String(name || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLocaleLowerCase("az");
+    }
+
     function normalizeConfig(parsed) {
       if (!parsed || typeof parsed !== "object") return structuredClone(defaultConfig);
+      const qArr = Array.isArray(parsed.questions) && parsed.questions.length > 0
+        ? parsed.questions.map(q => ({
+            question: String(q.question || "").trim(),
+            options: Array.isArray(q.options) && q.options.length === 4
+              ? q.options.map(o => String(o || "").trim())
+              : structuredClone(defaultConfig.questions[0].options),
+            correct: [0, 1, 2, 3].includes(Number(q.correct)) ? Number(q.correct) : 0
+          })).filter(q => q.question && q.options.every(o => o))
+        : structuredClone(defaultConfig.questions);
+
       return {
+        quizId: String(parsed.quizId || "tur_ilk_001"),
         isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : true,
-        timeLimit: Number(parsed.timeLimit) > 0 ? Number(parsed.timeLimit) : 30,
-        questions: Array.isArray(parsed.questions) && parsed.questions.length > 0
-          ? parsed.questions.map(q => ({
-              question: String(q.question || ""),
-              options: Array.isArray(q.options) && q.options.length === 4 ? q.options.map(String) : structuredClone(defaultConfig.questions[0].options),
-              correct: Number.isInteger(Number(q.correct)) ? Number(q.correct) : 1
-            }))
-          : structuredClone(defaultConfig.questions)
+        timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 30,
+        questions: qArr.length > 0 ? qArr : structuredClone(defaultConfig.questions)
       };
     }
 
@@ -566,23 +659,29 @@
       }
     }
 
-    async function fetchRemoteScores() {
+    async function fetchRemoteScoresWithKeys() {
       try {
         const data = await dbGet("scores");
         if (!data || typeof data !== "object") {
           return [];
         }
-        const list = Object.values(data).filter(item => item && typeof item === "object");
-        list.sort((a, b) => (b.score || 0) - (a.score || 0));
-        saveLocalScores(list);
-        return list;
+        const entries = Object.entries(data)
+          .filter(([, val]) => val && typeof val === "object")
+          .map(([key, val]) => ({ ...val, _key: key }));
+        entries.sort((a, b) => (b.score || 0) - (a.score || 0) || (a.ts || 0) - (b.ts || 0));
+        saveLocalScores(entries);
+        return entries;
       } catch {
-        return loadLocalScores();
+        return loadLocalScores().map((item, idx) => ({ ...item, _key: item._key || `local_${idx}` }));
       }
     }
 
     let config = loadLocalConfig();
+    let draftQuestions = structuredClone(config.questions);
+    let editingQIndex = -1;
+
     let currentPlayer = "";
+    let currentQuizId = "";
     let currentQIndex = 0;
     let score = 0;
     let timer = null;
@@ -599,7 +698,7 @@
 
     function applyConfigToHome(cfg) {
       const qCount = cfg.questions.length;
-      document.getElementById("homeQCount").textContent = `${qCount} ${qCount === 1 ? "Sual" : "Sual"}`;
+      document.getElementById("homeQCount").textContent = `${qCount} Sual`;
       document.getElementById("homeTimeLimit").textContent = `${cfg.timeLimit} san / sual`;
 
       const closedBanner = document.getElementById("closedBanner");
@@ -608,11 +707,9 @@
       if (cfg.isOpen) {
         closedBanner.classList.add("hidden");
         startBtn.disabled = false;
-        startBtn.style.opacity = "1";
       } else {
         closedBanner.classList.remove("hidden");
         startBtn.disabled = true;
-        startBtn.style.opacity = "0.55";
       }
     }
 
@@ -624,28 +721,60 @@
 
     function goHome() {
       clearInterval(timer);
+      document.getElementById("homeErr").classList.add("hidden");
       refreshHome();
       showScreen("homeScreen");
     }
 
     async function startQuiz() {
+      const errEl = document.getElementById("homeErr");
+      errEl.classList.add("hidden");
+
       config = await fetchRemoteConfig();
       applyConfigToHome(config);
 
       if (!config.isOpen) {
-        alert("Yarışma hazırda bağlıdır.");
+        errEl.textContent = "Yarışma hazırda bağlıdır.";
+        errEl.classList.remove("hidden");
         return;
       }
 
       const nameInput = document.getElementById("playerName");
-      const name = nameInput.value.trim();
-      if (!name) {
-        alert("Zəhmət olmasa ad və soyadınızı yazın.");
+      const rawName = nameInput.value.trim().replace(/\s+/g, " ");
+      if (!rawName) {
+        errEl.textContent = "Zəhmət olmasa ad və soyadınızı yazın.";
+        errEl.classList.remove("hidden");
         nameInput.focus();
         return;
       }
 
-      currentPlayer = name;
+      const normName = normalizeName(rawName);
+      const activeQuizId = config.quizId || "tur_ilk_001";
+
+      // Yerli yoxlama (eyni cihazda eyni tur üçün)
+      const localKey = `resulullah_done_${activeQuizId}_${normName}`;
+      if (localStorage.getItem(localKey) === "1") {
+        errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.`;
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      // Bulud bazasında yoxlama (bütün cihazlar üçün)
+      const allScores = await fetchRemoteScoresWithKeys();
+      const alreadyPlayed = allScores.some(item =>
+        (item.quizId || "tur_ilk_001") === activeQuizId &&
+        normalizeName(item.name) === normName
+      );
+
+      if (alreadyPlayed) {
+        localStorage.setItem(localKey, "1");
+        errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.`;
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      currentPlayer = rawName;
+      currentQuizId = activeQuizId;
       currentQIndex = 0;
       score = 0;
       showScreen("quizScreen");
@@ -743,19 +872,22 @@
         name: currentPlayer,
         score: score,
         total: total,
+        quizId: currentQuizId,
         date: dateStr,
         ts: Date.now()
       };
 
+      const localKey = `resulullah_done_${currentQuizId}_${normalizeName(currentPlayer)}`;
+      localStorage.setItem(localKey, "1");
+
       const localList = loadLocalScores();
       localList.push(entry);
-      localList.sort((a, b) => (b.score || 0) - (a.score || 0));
       saveLocalScores(localList);
 
       try {
         await dbPost("scores", entry);
       } catch {
-        // Şəbəkə xətası olarsa yerli siyahıda saxlanılır
+        // Şəbəkə xətası olarsa yerli saxlanılır
       }
 
       document.getElementById("finalScoreTitle").textContent = `${score} / ${total} xal`;
@@ -779,24 +911,48 @@
       }
     }
 
-    async function loadAdminPanel() {
-      config = await fetchRemoteConfig();
-      const q = config.questions[0] || defaultConfig.questions[0];
-
-      document.getElementById("adminStatus").value = config.isOpen ? "open" : "closed";
-      document.getElementById("adminTime").value = config.timeLimit;
-      document.getElementById("adminQuestion").value = q.question;
-      document.getElementById("adminOpt0").value = q.options[0] || "";
-      document.getElementById("adminOpt1").value = q.options[1] || "";
-      document.getElementById("adminOpt2").value = q.options[2] || "";
-      document.getElementById("adminOpt3").value = q.options[3] || "";
-      document.getElementById("adminCorrect").value = String(q.correct ?? 0);
-      document.getElementById("adminSaveMsg").classList.add("hidden");
-
-      await renderAdminLeaderboard();
+    function clearQuestionEditor() {
+      editingQIndex = -1;
+      document.getElementById("editorHeading").textContent = "Yeni sual əlavə et";
+      document.getElementById("addOrUpdateQBtn").textContent = "➕ Sualı siyahıya əlavə et";
+      document.getElementById("cancelEditQBtn").classList.add("hidden");
+      document.getElementById("adminQuestion").value = "";
+      document.getElementById("adminOpt0").value = "";
+      document.getElementById("adminOpt1").value = "";
+      document.getElementById("adminOpt2").value = "";
+      document.getElementById("adminOpt3").value = "";
+      document.getElementById("adminCorrect").value = "0";
     }
 
-    async function saveAdminSettings() {
+    function renderDraftQuestions() {
+      const listEl = document.getElementById("adminQuestionsList");
+      document.getElementById("adminQTotal").textContent = String(draftQuestions.length);
+      listEl.innerHTML = "";
+
+      if (draftQuestions.length === 0) {
+        listEl.innerHTML = `<div style="color:#b9a892; font-size:0.88rem; padding:6px;">Siyahıda sual yoxdur. Aşağıdan ən azı bir sual əlavə edin.</div>`;
+        return;
+      }
+
+      const letters = ["A", "B", "C", "D"];
+      draftQuestions.forEach((q, idx) => {
+        const row = document.createElement("div");
+        row.className = "q-item";
+        row.innerHTML = `
+          <div>
+            <strong>${idx + 1}.</strong> ${escapeHtml(q.question)}
+            <span style="color:#c9a266; font-size:0.82rem;"> [${letters[q.correct] || "A"}]</span>
+          </div>
+          <div class="q-item-actions">
+            <button type="button" class="btn-small" onclick="editQuestion(${idx})">Dəyiş</button>
+            <button type="button" class="btn-small-del" onclick="deleteQuestion(${idx})">Sil</button>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function addOrUpdateQuestion() {
       const qText = document.getElementById("adminQuestion").value.trim();
       const opts = [
         document.getElementById("adminOpt0").value.trim(),
@@ -804,23 +960,107 @@
         document.getElementById("adminOpt2").value.trim(),
         document.getElementById("adminOpt3").value.trim()
       ];
+      const correct = parseInt(document.getElementById("adminCorrect").value, 10) || 0;
 
       if (!qText || opts.some(o => !o)) {
         alert("Zəhmət olmasa sualı və bütün 4 variantı doldurun.");
         return;
       }
 
+      const item = { question: qText, options: opts, correct };
+
+      if (editingQIndex >= 0 && editingQIndex < draftQuestions.length) {
+        draftQuestions[editingQIndex] = item;
+      } else {
+        draftQuestions.push(item);
+      }
+
+      clearQuestionEditor();
+      renderDraftQuestions();
+    }
+
+    function editQuestion(idx) {
+      const q = draftQuestions[idx];
+      if (!q) return;
+      editingQIndex = idx;
+      document.getElementById("editorHeading").textContent = `Sual #${idx + 1} redaktə olunur`;
+      document.getElementById("addOrUpdateQBtn").textContent = "✓ Sual dəyişikliyini tətbiq et";
+      document.getElementById("cancelEditQBtn").classList.remove("hidden");
+
+      document.getElementById("adminQuestion").value = q.question;
+      document.getElementById("adminOpt0").value = q.options[0] || "";
+      document.getElementById("adminOpt1").value = q.options[1] || "";
+      document.getElementById("adminOpt2").value = q.options[2] || "";
+      document.getElementById("adminOpt3").value = q.options[3] || "";
+      document.getElementById("adminCorrect").value = String(q.correct ?? 0);
+    }
+
+    function cancelEditQuestion() {
+      clearQuestionEditor();
+    }
+
+    function deleteQuestion(idx) {
+      if (draftQuestions.length <= 1) {
+        alert("Yarışmada ən azı 1 sual qalmalıdır.");
+        return;
+      }
+      draftQuestions.splice(idx, 1);
+      if (editingQIndex === idx) {
+        clearQuestionEditor();
+      }
+      renderDraftQuestions();
+    }
+
+    async function loadAdminPanel() {
+      config = await fetchRemoteConfig();
+      draftQuestions = structuredClone(config.questions);
+      clearQuestionEditor();
+
+      document.getElementById("adminStatus").value = config.isOpen ? "open" : "closed";
+      document.getElementById("adminTime").value = config.timeLimit;
+      document.getElementById("adminSaveMsg").classList.add("hidden");
+
+      renderDraftQuestions();
+      await renderAdminLeaderboard();
+    }
+
+    async function saveAdminSettings() {
+      // Əgər istifadəçi hazırda sual formunu doldurub "Əlavə et" basmağı unudubsa, avtomatik siyahıya əlavə edək
+      const pendingQ = document.getElementById("adminQuestion").value.trim();
+      const pendingOpts = [
+        document.getElementById("adminOpt0").value.trim(),
+        document.getElementById("adminOpt1").value.trim(),
+        document.getElementById("adminOpt2").value.trim(),
+        document.getElementById("adminOpt3").value.trim()
+      ];
+      if (pendingQ && pendingOpts.every(o => o)) {
+        const pendingItem = {
+          question: pendingQ,
+          options: pendingOpts,
+          correct: parseInt(document.getElementById("adminCorrect").value, 10) || 0
+        };
+        if (editingQIndex >= 0 && editingQIndex < draftQuestions.length) {
+          draftQuestions[editingQIndex] = pendingItem;
+        } else {
+          draftQuestions.push(pendingItem);
+        }
+        clearQuestionEditor();
+        renderDraftQuestions();
+      }
+
+      if (draftQuestions.length === 0) {
+        alert("Zəhmət olmasa ən azı bir sual əlavə edin.");
+        return;
+      }
+
       const tVal = parseInt(document.getElementById("adminTime").value, 10);
+      const newQuizId = "tur_" + Date.now().toString(36);
+
       const updated = {
+        quizId: newQuizId,
         isOpen: document.getElementById("adminStatus").value === "open",
         timeLimit: Number.isFinite(tVal) && tVal >= 5 ? tVal : 30,
-        questions: [
-          {
-            question: qText,
-            options: opts,
-            correct: parseInt(document.getElementById("adminCorrect").value, 10) || 0
-          }
-        ]
+        questions: structuredClone(draftQuestions)
       };
 
       config = updated;
@@ -830,7 +1070,7 @@
       const msg = document.getElementById("adminSaveMsg");
       try {
         await dbPut("config", updated);
-        msg.textContent = "✓ Parametrlər və sual bulud bazasında yadda saxlanıldı.";
+        msg.textContent = `✓ ${updated.questions.length} suallı yeni tur yadda saxlanıldı! İştirakçılar yeni suallarla daxil ola bilərlər.`;
       } catch {
         msg.textContent = "✓ Yerli yadda saxlanıldı (bazaya qoşulmada fasilə yarandı).";
       }
@@ -839,26 +1079,43 @@
 
     async function renderAdminLeaderboard() {
       const tbody = document.getElementById("adminLeaderboardBody");
-      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#b9a892;">Yüklənir...</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#b9a892;">Yüklənir...</td></tr>`;
 
-      const scores = await fetchRemoteScores();
+      const scores = await fetchRemoteScoresWithKeys();
       tbody.innerHTML = "";
 
       if (scores.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#b9a892;">Hələ nəticə yoxdur</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#b9a892;">Hələ nəticə yoxdur</td></tr>`;
         return;
       }
 
       scores.forEach((item, index) => {
         const tr = document.createElement("tr");
+        const safeKey = escapeHtml(item._key || "");
         tr.innerHTML = `
           <td>${index + 1}</td>
           <td>${escapeHtml(item.name)}</td>
           <td>${item.score} / ${item.total}</td>
           <td>${escapeHtml(item.date || "")}</td>
+          <td><button type="button" class="btn-small" onclick="allowReentry('${safeKey}')">İcazə ver</button></td>
         `;
         tbody.appendChild(tr);
       });
+    }
+
+    async function allowReentry(recordKey) {
+      if (!recordKey) return;
+      if (!confirm("Bu iştirakçının həmin turdakı qeydini silib təkrar girişinə icazə vermək istəyirsiniz?")) return;
+
+      const list = loadLocalScores().filter(x => x._key !== recordKey);
+      saveLocalScores(list);
+
+      try {
+        await dbDelete(`scores/${recordKey}`);
+      } catch {
+        // Xəta olsa da yenilə
+      }
+      await renderAdminLeaderboard();
     }
 
     async function clearLeaderboard() {
@@ -877,7 +1134,8 @@
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
     }
 
     refreshHome();
