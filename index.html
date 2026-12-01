@@ -461,6 +461,7 @@
 
   <script>
     const ADMIN_PIN = "1453";
+    const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
     const STORAGE_CONFIG_KEY = "resulullah_klub_config_v1";
     const STORAGE_SCORES_KEY = "resulullah_klub_scores_v1";
 
@@ -476,28 +477,35 @@
       ]
     };
 
-    function loadConfig() {
+    function normalizeConfig(parsed) {
+      if (!parsed || typeof parsed !== "object") return structuredClone(defaultConfig);
+      return {
+        isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : true,
+        timeLimit: Number(parsed.timeLimit) > 0 ? Number(parsed.timeLimit) : 30,
+        questions: Array.isArray(parsed.questions) && parsed.questions.length > 0
+          ? parsed.questions.map(q => ({
+              question: String(q.question || ""),
+              options: Array.isArray(q.options) && q.options.length === 4 ? q.options.map(String) : structuredClone(defaultConfig.questions[0].options),
+              correct: Number.isInteger(Number(q.correct)) ? Number(q.correct) : 1
+            }))
+          : structuredClone(defaultConfig.questions)
+      };
+    }
+
+    function loadLocalConfig() {
       try {
         const raw = localStorage.getItem(STORAGE_CONFIG_KEY);
-        if (!raw) return structuredClone(defaultConfig);
-        const parsed = JSON.parse(raw);
-        return {
-          isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : true,
-          timeLimit: Number(parsed.timeLimit) > 0 ? Number(parsed.timeLimit) : 30,
-          questions: Array.isArray(parsed.questions) && parsed.questions.length > 0
-            ? parsed.questions
-            : structuredClone(defaultConfig.questions)
-        };
+        return raw ? normalizeConfig(JSON.parse(raw)) : structuredClone(defaultConfig);
       } catch {
         return structuredClone(defaultConfig);
       }
     }
 
-    function saveConfig(cfg) {
+    function saveLocalConfig(cfg) {
       localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(cfg));
     }
 
-    function loadScores() {
+    function loadLocalScores() {
       try {
         const raw = localStorage.getItem(STORAGE_SCORES_KEY);
         const arr = raw ? JSON.parse(raw) : [];
@@ -507,11 +515,73 @@
       }
     }
 
-    function saveScores(list) {
+    function saveLocalScores(list) {
       localStorage.setItem(STORAGE_SCORES_KEY, JSON.stringify(list));
     }
 
-    let config = loadConfig();
+    async function dbGet(path) {
+      const res = await fetch(`${DB_URL}/${path}.json`, { cache: "no-store" });
+      if (!res.ok) throw new Error("DB oxuma xətası");
+      return await res.json();
+    }
+
+    async function dbPut(path, data) {
+      const res = await fetch(`${DB_URL}/${path}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error("DB yazma xətası");
+      return await res.json();
+    }
+
+    async function dbPost(path, data) {
+      const res = await fetch(`${DB_URL}/${path}.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error("DB əlavə etmə xətası");
+      return await res.json();
+    }
+
+    async function dbDelete(path) {
+      const res = await fetch(`${DB_URL}/${path}.json`, {
+        method: "DELETE"
+      });
+      if (!res.ok) throw new Error("DB silmə xətası");
+    }
+
+    async function fetchRemoteConfig() {
+      try {
+        const data = await dbGet("config");
+        if (data && typeof data === "object") {
+          const cfg = normalizeConfig(data);
+          saveLocalConfig(cfg);
+          return cfg;
+        }
+        return loadLocalConfig();
+      } catch {
+        return loadLocalConfig();
+      }
+    }
+
+    async function fetchRemoteScores() {
+      try {
+        const data = await dbGet("scores");
+        if (!data || typeof data !== "object") {
+          return [];
+        }
+        const list = Object.values(data).filter(item => item && typeof item === "object");
+        list.sort((a, b) => (b.score || 0) - (a.score || 0));
+        saveLocalScores(list);
+        return list;
+      } catch {
+        return loadLocalScores();
+      }
+    }
+
+    let config = loadLocalConfig();
     let currentPlayer = "";
     let currentQIndex = 0;
     let score = 0;
@@ -527,16 +597,15 @@
       });
     }
 
-    function refreshHome() {
-      config = loadConfig();
-      const qCount = config.questions.length;
+    function applyConfigToHome(cfg) {
+      const qCount = cfg.questions.length;
       document.getElementById("homeQCount").textContent = `${qCount} ${qCount === 1 ? "Sual" : "Sual"}`;
-      document.getElementById("homeTimeLimit").textContent = `${config.timeLimit} san / sual`;
+      document.getElementById("homeTimeLimit").textContent = `${cfg.timeLimit} san / sual`;
 
       const closedBanner = document.getElementById("closedBanner");
       const startBtn = document.getElementById("startBtn");
 
-      if (config.isOpen) {
+      if (cfg.isOpen) {
         closedBanner.classList.add("hidden");
         startBtn.disabled = false;
         startBtn.style.opacity = "1";
@@ -547,15 +616,26 @@
       }
     }
 
+    async function refreshHome() {
+      applyConfigToHome(config);
+      config = await fetchRemoteConfig();
+      applyConfigToHome(config);
+    }
+
     function goHome() {
       clearInterval(timer);
       refreshHome();
       showScreen("homeScreen");
     }
 
-    function startQuiz() {
-      config = loadConfig();
-      if (!config.isOpen) return;
+    async function startQuiz() {
+      config = await fetchRemoteConfig();
+      applyConfigToHome(config);
+
+      if (!config.isOpen) {
+        alert("Yarışma hazırda bağlıdır.");
+        return;
+      }
 
       const nameInput = document.getElementById("playerName");
       const name = nameInput.value.trim();
@@ -654,21 +734,29 @@
       }
     }
 
-    function finishQuiz() {
+    async function finishQuiz() {
       const total = config.questions.length;
-      const scores = loadScores();
       const now = new Date();
       const dateStr = now.toLocaleDateString("az-AZ") + " " + now.toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" });
 
-      scores.push({
+      const entry = {
         name: currentPlayer,
         score: score,
         total: total,
-        date: dateStr
-      });
+        date: dateStr,
+        ts: Date.now()
+      };
 
-      scores.sort((a, b) => b.score - a.score);
-      saveScores(scores);
+      const localList = loadLocalScores();
+      localList.push(entry);
+      localList.sort((a, b) => (b.score || 0) - (a.score || 0));
+      saveLocalScores(localList);
+
+      try {
+        await dbPost("scores", entry);
+      } catch {
+        // Şəbəkə xətası olarsa yerli siyahıda saxlanılır
+      }
 
       document.getElementById("finalScoreTitle").textContent = `${score} / ${total} xal`;
       showScreen("resultScreen");
@@ -681,18 +769,18 @@
       showScreen("pinScreen");
     }
 
-    function checkPin() {
+    async function checkPin() {
       const val = document.getElementById("pinInput").value.trim();
       if (val === ADMIN_PIN) {
-        loadAdminPanel();
+        await loadAdminPanel();
         showScreen("adminScreen");
       } else {
         document.getElementById("pinErr").classList.remove("hidden");
       }
     }
 
-    function loadAdminPanel() {
-      config = loadConfig();
+    async function loadAdminPanel() {
+      config = await fetchRemoteConfig();
       const q = config.questions[0] || defaultConfig.questions[0];
 
       document.getElementById("adminStatus").value = config.isOpen ? "open" : "closed";
@@ -705,10 +793,10 @@
       document.getElementById("adminCorrect").value = String(q.correct ?? 0);
       document.getElementById("adminSaveMsg").classList.add("hidden");
 
-      renderAdminLeaderboard();
+      await renderAdminLeaderboard();
     }
 
-    function saveAdminSettings() {
+    async function saveAdminSettings() {
       const qText = document.getElementById("adminQuestion").value.trim();
       const opts = [
         document.getElementById("adminOpt0").value.trim(),
@@ -735,18 +823,25 @@
         ]
       };
 
-      saveConfig(updated);
       config = updated;
-      refreshHome();
+      saveLocalConfig(updated);
+      applyConfigToHome(updated);
 
       const msg = document.getElementById("adminSaveMsg");
-      msg.textContent = "✓ Parametrlər və sual yadda saxlanıldı.";
+      try {
+        await dbPut("config", updated);
+        msg.textContent = "✓ Parametrlər və sual bulud bazasında yadda saxlanıldı.";
+      } catch {
+        msg.textContent = "✓ Yerli yadda saxlanıldı (bazaya qoşulmada fasilə yarandı).";
+      }
       msg.classList.remove("hidden");
     }
 
-    function renderAdminLeaderboard() {
+    async function renderAdminLeaderboard() {
       const tbody = document.getElementById("adminLeaderboardBody");
-      const scores = loadScores();
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#b9a892;">Yüklənir...</td></tr>`;
+
+      const scores = await fetchRemoteScores();
       tbody.innerHTML = "";
 
       if (scores.length === 0) {
@@ -766,10 +861,15 @@
       });
     }
 
-    function clearLeaderboard() {
+    async function clearLeaderboard() {
       if (!confirm("Bütün nəticələri silmək istəyirsiniz?")) return;
-      saveScores([]);
-      renderAdminLeaderboard();
+      saveLocalScores([]);
+      try {
+        await dbDelete("scores");
+      } catch {
+        // Xəta olsa da cədvəli təmizlə
+      }
+      await renderAdminLeaderboard();
     }
 
     function escapeHtml(str) {
