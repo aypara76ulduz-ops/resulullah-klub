@@ -34,7 +34,7 @@
     }
 
     .container {
-      max-width: 720px;
+      max-width: 740px;
       margin: 0 auto;
     }
 
@@ -360,12 +360,31 @@
       padding: 9px 6px;
       border-bottom: 1px solid var(--border);
       text-align: left;
+      vertical-align: top;
     }
 
     th {
       color: var(--gold);
       font-size: 0.78rem;
       text-transform: uppercase;
+    }
+
+    .detail-box {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #140f0b;
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+
+    .detail-ok {
+      color: #7ee0b3;
+    }
+
+    .detail-err {
+      color: #ff9c92;
     }
 
     .closed-banner {
@@ -542,8 +561,9 @@
   <script>
     const ADMIN_PIN = "1453";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v2";
-    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v2";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v3";
+    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v3";
+    const LETTERS = ["A", "B", "C", "D"];
 
     const defaultConfig = {
       quizId: "tur_ilk_001",
@@ -679,11 +699,13 @@
     let config = loadLocalConfig();
     let draftQuestions = structuredClone(config.questions);
     let editingQIndex = -1;
+    let latestScoresCache = [];
 
     let currentPlayer = "";
     let currentQuizId = "";
     let currentQIndex = 0;
     let score = 0;
+    let answerLog = [];
     let timer = null;
     let timeLeft = 30;
     let answered = false;
@@ -751,7 +773,6 @@
       const normName = normalizeName(rawName);
       const activeQuizId = config.quizId || "tur_ilk_001";
 
-      // Yerli yoxlama (eyni cihazda eyni tur üçün)
       const localKey = `resulullah_done_${activeQuizId}_${normName}`;
       if (localStorage.getItem(localKey) === "1") {
         errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.`;
@@ -759,7 +780,6 @@
         return;
       }
 
-      // Bulud bazasında yoxlama (bütün cihazlar üçün)
       const allScores = await fetchRemoteScoresWithKeys();
       const alreadyPlayed = allScores.some(item =>
         (item.quizId || "tur_ilk_001") === activeQuizId &&
@@ -777,6 +797,7 @@
       currentQuizId = activeQuizId;
       currentQIndex = 0;
       score = 0;
+      answerLog = [];
       showScreen("quizScreen");
       renderQuestion();
     }
@@ -799,13 +820,12 @@
 
       const optionsBox = document.getElementById("optionsBox");
       optionsBox.innerHTML = "";
-      const letters = ["A", "B", "C", "D"];
 
       q.options.forEach((optText, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "opt-btn";
-        btn.textContent = `${letters[idx] || idx + 1}) ${optText}`;
+        btn.textContent = `${LETTERS[idx] || idx + 1}) ${optText}`;
         btn.onclick = () => selectAnswer(idx);
         optionsBox.appendChild(btn);
       });
@@ -840,16 +860,28 @@
       const feedback = document.getElementById("feedbackBox");
       feedback.classList.remove("hidden");
 
-      if (chosenIdx === q.correct) {
+      const isCorrect = chosenIdx === q.correct;
+      const isTimeout = chosenIdx === -1;
+
+      if (isCorrect) {
         score++;
         feedback.textContent = "✓ Düzgün cavabdır!";
-      } else if (chosenIdx === -1) {
-        if (btns[q.correct]) btns[q.correct].classList.add("correct");
+      } else if (isTimeout) {
         feedback.textContent = "⏱ Vaxt bitdi.";
       } else {
         btns[chosenIdx].classList.add("wrong");
         feedback.textContent = "✕ Cavab səhvdir.";
       }
+
+      answerLog.push({
+        qNum: currentQIndex + 1,
+        question: q.question,
+        chosen: isTimeout ? null : chosenIdx,
+        chosenLabel: isTimeout ? "Vaxt bitdi" : (LETTERS[chosenIdx] || String(chosenIdx + 1)),
+        correct: q.correct,
+        correctLabel: LETTERS[q.correct] || String(q.correct + 1),
+        status: isCorrect ? "correct" : (isTimeout ? "timeout" : "wrong")
+      });
 
       document.getElementById("nextBtn").classList.remove("hidden");
     }
@@ -872,6 +904,7 @@
         name: currentPlayer,
         score: score,
         total: total,
+        details: answerLog,
         quizId: currentQuizId,
         date: dateStr,
         ts: Date.now()
@@ -934,14 +967,13 @@
         return;
       }
 
-      const letters = ["A", "B", "C", "D"];
       draftQuestions.forEach((q, idx) => {
         const row = document.createElement("div");
         row.className = "q-item";
         row.innerHTML = `
           <div>
             <strong>${idx + 1}.</strong> ${escapeHtml(q.question)}
-            <span style="color:#c9a266; font-size:0.82rem;"> [${letters[q.correct] || "A"}]</span>
+            <span style="color:#c9a266; font-size:0.82rem;"> [${LETTERS[q.correct] || "A"}]</span>
           </div>
           <div class="q-item-actions">
             <button type="button" class="btn-small" onclick="editQuestion(${idx})">Dəyiş</button>
@@ -1025,7 +1057,6 @@
     }
 
     async function saveAdminSettings() {
-      // Əgər istifadəçi hazırda sual formunu doldurub "Əlavə et" basmağı unudubsa, avtomatik siyahıya əlavə edək
       const pendingQ = document.getElementById("adminQuestion").value.trim();
       const pendingOpts = [
         document.getElementById("adminOpt0").value.trim(),
@@ -1077,11 +1108,36 @@
       msg.classList.remove("hidden");
     }
 
+    function formatDetailsHtml(item) {
+      if (!Array.isArray(item.details) || item.details.length === 0) {
+        return `<div style="color:#b9a892;">Bu köhnə qeyd üçün sual-sual təfərrüat saxlanılmayıb.</div>`;
+      }
+
+      return item.details.map(d => {
+        const num = escapeHtml(d.qNum);
+        const corr = escapeHtml(d.correctLabel || "A");
+        if (d.status === "correct") {
+          return `<div class="detail-ok">${num}-ci sual: ✓ Düz (${escapeHtml(d.chosenLabel)})</div>`;
+        }
+        if (d.status === "timeout") {
+          return `<div class="detail-err">${num}-ci sual: ⏱ Vaxt bitdi (Düzgün: ${corr})</div>`;
+        }
+        return `<div class="detail-err">${num}-ci sual: ✕ Səhv — ${escapeHtml(d.chosenLabel)} seçdi (Düzgün: ${corr})</div>`;
+      }).join("");
+    }
+
+    function toggleDetailRow(index) {
+      const box = document.getElementById(`detailBox_${index}`);
+      if (!box) return;
+      box.classList.toggle("hidden");
+    }
+
     async function renderAdminLeaderboard() {
       const tbody = document.getElementById("adminLeaderboardBody");
       tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#b9a892;">Yüklənir...</td></tr>`;
 
       const scores = await fetchRemoteScoresWithKeys();
+      latestScoresCache = scores;
       tbody.innerHTML = "";
 
       if (scores.length === 0) {
@@ -1094,7 +1150,11 @@
         const safeKey = escapeHtml(item._key || "");
         tr.innerHTML = `
           <td>${index + 1}</td>
-          <td>${escapeHtml(item.name)}</td>
+          <td>
+            <div><strong>${escapeHtml(item.name)}</strong></div>
+            <button type="button" class="btn-small" style="margin-top:5px;" onclick="toggleDetailRow(${index})">Cavabları göstər</button>
+            <div id="detailBox_${index}" class="detail-box hidden">${formatDetailsHtml(item)}</div>
+          </td>
           <td>${item.score} / ${item.total}</td>
           <td>${escapeHtml(item.date || "")}</td>
           <td><button type="button" class="btn-small" onclick="allowReentry('${safeKey}')">İcazə ver</button></td>
