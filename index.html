@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="az">
 <head>
   <meta charset="UTF-8" />
@@ -6,16 +6,16 @@
   <title>Rəsulullah məscidi sual-cavab klubu</title>
   <style>
     :root {
-      --bg-dark: #1d1209;
-      --card-brown: #2a190c;
-      --card-inner: #231409;
-      --gold: #d4a84f;
-      --gold-bright: #f0c869;
-      --gold-border: rgba(212, 168, 79, 0.45);
-      --text-main: #fff8e7;
-      --text-muted: #d6c39c;
-      --success: #2e7d32;
-      --danger: #b71c1c;
+      --bg: #110d0a;
+      --card: #1b140f;
+      --card-2: #241b14;
+      --border: #3d2d20;
+      --gold: #e6c38c;
+      --gold-soft: #c9a266;
+      --text: #f7efe2;
+      --muted: #b9a892;
+      --ok: #2e7d5b;
+      --err: #9e3b33;
     }
 
     * {
@@ -25,642 +25,762 @@
     }
 
     body {
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #38210f 0%, var(--bg-dark) 75%);
-      color: var(--text-main);
       font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
+      background: radial-gradient(circle at top, #271b12 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px 40px;
+      line-height: 1.5;
     }
 
-    .app-container {
-      width: 100%;
-      max-width: 520px;
-      background: var(--card-brown);
-      border: 2px solid var(--gold);
-      border-radius: 20px;
-      padding: 22px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
-      position: relative;
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
     }
 
     .top-bar {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .badge {
-      color: var(--gold-bright);
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 1px;
+      justify-content: flex-end;
+      margin-bottom: 12px;
     }
 
     .admin-btn {
-      background: transparent;
-      color: var(--gold-bright);
-      border: 1px solid var(--gold-border);
-      padding: 6px 12px;
-      border-radius: 10px;
+      background: rgba(230, 195, 140, 0.1);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
       cursor: pointer;
-      font-size: 13px;
-      font-weight: 600;
+      transition: 0.2s;
     }
 
     .admin-btn:hover {
-      background: rgba(212, 168, 79, 0.14);
+      background: rgba(230, 195, 140, 0.2);
+      border-color: var(--gold-soft);
     }
 
-    .club-title {
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      margin-bottom: 18px;
+    }
+
+    .badge {
       text-align: center;
-      font-size: 24px;
-      line-height: 1.3;
-      color: var(--gold-bright);
-      margin-bottom: 14px;
-    }
-
-    .book-emblem {
-      text-align: center;
-      font-size: 28px;
-      color: var(--gold);
-      margin: 8px 0 16px;
-      letter-spacing: 10px;
-    }
-
-    .welcome-box {
-      background: var(--card-inner);
-      border: 1px solid var(--gold-border);
-      border-radius: 14px;
-      padding: 18px;
-      text-align: center;
-      margin-bottom: 16px;
-    }
-
-    .welcome-box h2 {
-      font-size: 21px;
-      color: var(--gold-bright);
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      color: var(--gold-soft);
+      text-transform: uppercase;
       margin-bottom: 8px;
     }
 
-    .welcome-box p {
-      font-size: 14px;
-      color: var(--text-muted);
-      line-height: 1.5;
+    h1 {
+      text-align: center;
+      font-size: 1.55rem;
+      color: var(--gold);
+      margin-bottom: 10px;
     }
 
-    .stats-grid {
+    .motto {
+      text-align: center;
+      font-size: 1.25rem;
+      color: var(--gold-soft);
+      margin-bottom: 18px;
+      letter-spacing: 4px;
+    }
+
+    .info-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+
+    .info-box h2 {
+      font-size: 1.05rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .info-box p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .stats-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
-    .stat-card {
-      background: var(--card-inner);
-      border: 1px solid var(--gold-border);
-      border-radius: 14px;
-      padding: 14px;
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
       text-align: center;
     }
 
     .stat-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      letter-spacing: 0.6px;
-      margin-bottom: 6px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
 
-    .stat-value {
-      font-size: 18px;
+    .stat-val {
+      font-size: 1.05rem;
       font-weight: 700;
-      color: var(--gold-bright);
-    }
-
-    .input-group {
-      margin-bottom: 14px;
+      color: var(--gold);
     }
 
     label {
       display: block;
-      font-size: 14px;
-      color: var(--gold-bright);
+      font-size: 0.9rem;
+      color: var(--gold);
       margin-bottom: 6px;
+      margin-top: 12px;
     }
 
-    input, select, textarea {
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    textarea,
+    select {
       width: 100%;
-      padding: 12px;
+      background: #120d09;
+      border: 1px solid var(--border);
+      color: var(--text);
       border-radius: 10px;
-      border: 1px solid var(--gold-border);
-      background: var(--card-inner);
-      color: var(--text-main);
-      font-size: 15px;
+      padding: 11px 13px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--gold);
     }
 
     .btn-primary {
       width: 100%;
-      padding: 13px;
+      margin-top: 16px;
+      background: linear-gradient(135deg, #ebd0a2, #c89d5e);
+      color: #1a120b;
       border: none;
       border-radius: 12px;
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
-      color: #1c1106;
-      font-size: 16px;
+      padding: 13px 16px;
+      font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      margin-top: 6px;
+      transition: 0.2s;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
     }
 
     .btn-secondary {
       width: 100%;
-      padding: 11px;
-      border: 1px solid var(--gold-border);
+      margin-top: 10px;
+      background: var(--card-2);
+      color: var(--gold);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      background: var(--card-inner);
-      color: var(--gold-bright);
-      font-size: 14px;
-      font-weight: 600;
+      padding: 11px 16px;
+      font-size: 0.95rem;
       cursor: pointer;
-      margin-top: 8px;
     }
 
-    .option-btn {
+    .btn-danger {
       width: 100%;
-      text-align: left;
-      padding: 13px 15px;
-      margin-bottom: 10px;
+      margin-top: 10px;
+      background: rgba(158, 59, 51, 0.22);
+      color: #ffb4ac;
+      border: 1px solid rgba(255, 130, 118, 0.35);
       border-radius: 12px;
-      border: 1px solid var(--gold-border);
-      background: var(--card-inner);
-      color: var(--text-main);
-      font-size: 15px;
+      padding: 11px 16px;
+      font-size: 0.92rem;
       cursor: pointer;
     }
 
-    .option-btn:hover {
-      border-color: var(--gold-bright);
-      background: rgba(212, 168, 79, 0.14);
-    }
-
-    .timer-bar {
+    .quiz-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: var(--card-inner);
-      border: 1px solid var(--gold-border);
-      padding: 10px 14px;
-      border-radius: 12px;
       margin-bottom: 14px;
+      font-size: 0.9rem;
+      color: var(--gold-soft);
+    }
+
+    .timer-pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
       font-weight: 700;
-      color: var(--gold-bright);
+      color: var(--gold);
     }
 
     .question-text {
-      font-size: 18px;
-      line-height: 1.5;
+      font-size: 1.15rem;
+      font-weight: 600;
       margin-bottom: 16px;
-      color: var(--text-main);
+      color: var(--text);
     }
 
-    .leaderboard-item {
+    .options {
       display: flex;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--gold-border);
-      font-size: 14px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 15px;
+      border-radius: 12px;
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: #2e2219;
+    }
+
+    .opt-btn.correct {
+      background: rgba(46, 125, 91, 0.32);
+      border-color: #48b887;
+    }
+
+    .opt-btn.wrong {
+      background: rgba(158, 59, 51, 0.32);
+      border-color: #e0655a;
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      color: var(--gold);
+      font-size: 0.82rem;
+      text-transform: uppercase;
     }
 
     .closed-banner {
-      background: rgba(183, 28, 28, 0.22);
-      border: 1px solid #ef5350;
-      color: #ffcdd2;
-      padding: 12px;
+      background: rgba(158, 59, 51, 0.2);
+      border: 1px solid rgba(255, 130, 118, 0.4);
+      color: #ffd1cc;
+      padding: 12px 14px;
       border-radius: 12px;
-      margin-bottom: 14px;
       text-align: center;
-      font-size: 14px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
     }
 
     .hidden {
-      display: none;
+      display: none !important;
     }
 
-    .status-msg {
-      margin-top: 10px;
-      font-size: 13px;
-      color: var(--gold-bright);
-      text-align: center;
+    .msg-ok {
+      color: #7ee0b3;
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+
+    .msg-err {
+      color: #ff9c92;
+      font-size: 0.88rem;
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
-  <div class="app-container">
+  <div class="container">
     <div class="top-bar">
-      <div class="badge">✦ BİLİK YARIŞMASI ✦</div>
-      <button class="admin-btn" onclick="openAdminModal()">🔒 İdarəçi</button>
+      <button class="admin-btn" type="button" onclick="openAdminModal()">🔒 İdarəçi</button>
     </div>
 
-    <h1 class="club-title">Rəsulullah məscidi sual-cavab klubu</h1>
+    <!-- ƏSAS EKRAN -->
+    <section id="homeScreen" class="card">
+      <div class="badge">✦ Bilik yarışması ✦</div>
+      <h1>Rəsulullah məscidi sual-cavab klubu</h1>
+      <div class="motto">ن &nbsp; ق &nbsp; 📖 &nbsp; م &nbsp; ؟</div>
 
-    <!-- GİRİŞ EKRANI -->
-    <div id="homeScreen">
-      <div class="book-emblem">ن ق 📖 م ؟</div>
+      <div id="closedBanner" class="closed-banner hidden">
+        Yarışma hazırda bağlıdır. İdarəçi yeni sual açdıqda qoşula bilərsiniz.
+      </div>
 
-      <div class="welcome-box">
+      <div class="info-box">
         <h2>Xoş gəlmisiniz!</h2>
-        <p>Yarışmada iştirak etmək və adınızın nəticələr cədvəlində görünməsi üçün ad və soyadınızı daxil edin.</p>
+        <p>Yarışmada iştirak etmək və cavabınızın qeydə alınması üçün ad və soyadınızı daxil edin.</p>
       </div>
 
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-label">SUAL SAYI</div>
-          <div class="stat-value" id="homeQuestionCount">1 Sual</div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-label">Sual sayı</div>
+          <div class="stat-val" id="homeQCount">1 Sual</div>
         </div>
-        <div class="stat-card">
-          <div class="stat-label">VAXT LİMİTİ</div>
-          <div class="stat-value" id="homeTimeLimit">30 san / sual</div>
+        <div class="stat-box">
+          <div class="stat-label">Vaxt limiti</div>
+          <div class="stat-val" id="homeTimeLimit">30 san / sual</div>
         </div>
       </div>
 
-      <div id="closedNotice" class="closed-banner hidden">
-        Yarışma hazırda idarəçi tərəfindən bağlıdır. Yenidən açılanda qoşula bilərsiniz.
+      <label for="playerName">Ad və Soyadınız</label>
+      <input type="text" id="playerName" placeholder="Məsələn: Mirkazım Kazımlı" />
+
+      <button class="btn-primary" type="button" id="startBtn" onclick="startQuiz()">Yarışmaya başla</button>
+    </section>
+
+    <!-- YARIŞMA EKRANI -->
+    <section id="quizScreen" class="card hidden">
+      <div class="quiz-header">
+        <span id="qProgress">Sual 1 / 1</span>
+        <span class="timer-pill" id="timerDisplay">30 san</span>
       </div>
-
-      <div class="input-group">
-        <label for="playerName">Ad və Soyadınız</label>
-        <input type="text" id="playerName" placeholder="Məsələn: Mirkazım Kazımlı" />
-      </div>
-
-      <button class="btn-primary" id="startBtn" onclick="startQuiz()">Yarışmaya başla</button>
-      <button class="btn-secondary" onclick="showLeaderboard()">🏆 Nəticələr cədvəli</button>
-    </div>
-
-    <!-- SUAL EKRANI -->
-    <div id="quizScreen" class="hidden">
-      <div class="timer-bar">
-        <span id="questionProgress">Sual 1 / 1</span>
-        <span id="timerDisplay">⏱️ 30 san</span>
-      </div>
-
       <div class="question-text" id="questionText"></div>
-      <div id="optionsContainer"></div>
-      <div class="status-msg" id="answerFeedback"></div>
-    </div>
+      <div class="options" id="optionsBox"></div>
+      <div id="feedbackBox" class="feedback hidden"></div>
+      <button class="btn-primary hidden" type="button" id="nextBtn" onclick="nextQuestion()">Növbəti sual</button>
+    </section>
 
-    <!-- NƏTİCƏ VƏ LİDERLƏR EKRANI -->
-    <div id="resultScreen" class="hidden">
-      <div class="welcome-box">
-        <h2 id="finalScoreText">Yarışma başa çatdı!</h2>
-        <p id="finalSubText"></p>
+    <!-- YEKUN EKRAN (Yalnız öz nəticəsi) -->
+    <section id="resultScreen" class="card hidden">
+      <div class="badge">✦ Nəticə ✦</div>
+      <h1>Yarışma başa çatdı</h1>
+      <div class="info-box">
+        <h2 id="finalScoreTitle">0 / 0 xal</h2>
+        <p id="finalScoreSub">Cavabınız qeydə alındı. Ümumi nəticələr yalnız idarəçi tərəfindən izlənir.</p>
+      </div>
+      <button class="btn-primary" type="button" onclick="goHome()">Əsas səhifəyə qayıt</button>
+    </section>
+
+    <!-- PİN GİRİŞ EKRANI -->
+    <section id="pinScreen" class="card hidden">
+      <h2>İdarəçi girişi</h2>
+      <label for="pinInput">PİN kod</label>
+      <input type="password" id="pinInput" placeholder="PİN kodu daxil edin" />
+      <div id="pinErr" class="msg-err hidden">PİN kod yanlışdır.</div>
+      <button class="btn-primary" type="button" onclick="checkPin()">Daxil ol</button>
+      <button class="btn-secondary" type="button" onclick="goHome()">Geri qayıt</button>
+    </section>
+
+    <!-- İDARƏÇİ PANELİ (Yalnız PİN 1453 ilə açılır) -->
+    <section id="adminScreen" class="card hidden">
+      <h2>İdarəçi paneli</h2>
+
+      <label for="adminStatus">Yarışma vəziyyəti</label>
+      <select id="adminStatus">
+        <option value="open">Açıq (İştirakçılar qoşula bilər)</option>
+        <option value="closed">Bağlı (Müvəqqəti dayandırılıb)</option>
+      </select>
+
+      <label for="adminTime">Hər sual üçün vaxt limiti (saniyə)</label>
+      <input type="number" id="adminTime" min="5" max="300" value="30" />
+
+      <label for="adminQuestion">Sual mətni</label>
+      <textarea id="adminQuestion" rows="3"></textarea>
+
+      <label for="adminOpt0">Variant A</label>
+      <input type="text" id="adminOpt0" />
+
+      <label for="adminOpt1">Variant B</label>
+      <input type="text" id="adminOpt1" />
+
+      <label for="adminOpt2">Variant C</label>
+      <input type="text" id="adminOpt2" />
+
+      <label for="adminOpt3">Variant D</label>
+      <input type="text" id="adminOpt3" />
+
+      <label for="adminCorrect">Düzgün variant</label>
+      <select id="adminCorrect">
+        <option value="0">Variant A</option>
+        <option value="1">Variant B</option>
+        <option value="2">Variant C</option>
+        <option value="3">Variant D</option>
+      </select>
+
+      <button class="btn-primary" type="button" onclick="saveAdminSettings()">Yadda saxla</button>
+      <div id="adminSaveMsg" class="msg-ok hidden"></div>
+
+      <!-- YALNIZ İDARƏÇİ ÜÇÜN NƏTİCƏLƏR CƏDVƏLİ -->
+      <div class="info-box" style="margin-top: 22px; text-align: left;">
+        <h2 style="text-align: center;">İştirakçı nəticələri (Yalnız idarəçi üçün)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Ad və Soyad</th>
+              <th>Xal</th>
+              <th>Tarix</th>
+            </tr>
+          </thead>
+          <tbody id="adminLeaderboardBody"></tbody>
+        </table>
       </div>
 
-      <h3 style="color: var(--gold-bright); margin-bottom: 8px;">🏆 Liderlər lövhəsi</h3>
-      <div id="leaderboardList" style="margin-bottom: 14px;"></div>
-
-      <button class="btn-primary" onclick="shareOnWhatsApp()">📲 Nəticəni Vatsapda paylaş</button>
-      <button class="btn-secondary" onclick="goHome()">🏠 Ana səhifəyə qayıt</button>
-    </div>
-
-    <!-- İDARƏÇİ PANELİ -->
-    <div id="adminScreen" class="hidden">
-      <h2 style="color: var(--gold-bright); margin-bottom: 12px;">⚙️ İdarəçi paneli</h2>
-
-      <div class="input-group">
-        <label for="adminStatus">Yarışma vəziyyəti</label>
-        <select id="adminStatus">
-          <option value="open">Açıq (İştirak mümkündür)</option>
-          <option value="closed">Bağlı (Giriş dayandırılıb)</option>
-        </select>
-      </div>
-
-      <div class="input-group">
-        <label for="adminTimeLimit">Hər sual üçün vaxt limiti (saniyə)</label>
-        <input type="number" id="adminTimeLimit" min="10" max="300" />
-      </div>
-
-      <div class="input-group">
-        <label for="adminQuestionText">Sual mətni</label>
-        <textarea id="adminQuestionText" rows="3"></textarea>
-      </div>
-
-      <div class="input-group">
-        <label for="optA">A variantı</label>
-        <input type="text" id="optA" />
-      </div>
-
-      <div class="input-group">
-        <label for="optB">B variantı</label>
-        <input type="text" id="optB" />
-      </div>
-
-      <div class="input-group">
-        <label for="optC">C variantı</label>
-        <input type="text" id="optC" />
-      </div>
-
-      <div class="input-group">
-        <label for="correctOpt">Düzgün cavab</label>
-        <select id="correctOpt">
-          <option value="A">A</option>
-          <option value="B">B</option>
-          <option value="C">C</option>
-        </select>
-      </div>
-
-      <button class="btn-primary" onclick="saveAdminSettings()">💾 Dəyişiklikləri yadda saxla</button>
-      <button class="btn-secondary" onclick="clearLeaderboard()">🗑️ Nəticələri sıfırla</button>
-      <button class="btn-secondary" onclick="goHome()">⬅️ Geri qayıt</button>
-      <div class="status-msg" id="adminSaveMsg"></div>
-    </div>
+      <button class="btn-danger" type="button" onclick="clearLeaderboard()">🗑️ Nəticələri sıfırla</button>
+      <button class="btn-secondary" type="button" onclick="goHome()">Əsas səhifəyə qayıt</button>
+    </section>
   </div>
 
   <script>
     const ADMIN_PIN = "1453";
-    const STORAGE_KEY = "resulullah_klub_data_v1";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v1";
+    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v1";
 
-    const defaultState = {
+    const defaultConfig = {
       isOpen: true,
       timeLimit: 30,
       questions: [
         {
-          question: "Quranda elə bir tam surə var ki, onun bütün ayələrində “Mim” (م) hərfi heç istifadə olunmayıb. Bəs o hansı surədir?",
-          options: {
-            A: "İxlas surəsi",
-            B: "Kövsər surəsi",
-            C: "Fələq surəsi"
-          },
-          correct: "B"
+          question: "Qurani-Kərimdə ilk nazil olan ayələr hansı surədəndir?",
+          options: ["Əl-Fatihə", "Əl-Ələq", "Əl-Bəqərə", "Əl-İxlas"],
+          correct: 1
         }
-      ],
-      leaderboard: []
+      ]
     };
 
-    function loadState() {
+    function loadConfig() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
-        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+        const raw = localStorage.getItem(STORAGE_CONFIG_KEY);
+        if (!raw) return structuredClone(defaultConfig);
+        const parsed = JSON.parse(raw);
+        return {
+          isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : true,
+          timeLimit: Number(parsed.timeLimit) > 0 ? Number(parsed.timeLimit) : 30,
+          questions: Array.isArray(parsed.questions) && parsed.questions.length > 0
+            ? parsed.questions
+            : structuredClone(defaultConfig.questions)
+        };
       } catch {
-        return structuredClone(defaultState);
+        return structuredClone(defaultConfig);
       }
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function saveConfig(cfg) {
+      localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(cfg));
     }
 
-    let state = loadState();
+    function loadScores() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SCORES_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveScores(list) {
+      localStorage.setItem(STORAGE_SCORES_KEY, JSON.stringify(list));
+    }
+
+    let config = loadConfig();
     let currentPlayer = "";
-    let currentQuestionIdx = 0;
+    let currentQIndex = 0;
     let score = 0;
-    let timerInterval = null;
-    let timeLeft = state.timeLimit;
-    let answeredCurrent = false;
+    let timer = null;
+    let timeLeft = 30;
+    let answered = false;
 
-    function renderHomeStats() {
-      document.getElementById("homeQuestionCount").textContent = `${state.questions.length} Sual`;
-      document.getElementById("homeTimeLimit").textContent = `${state.timeLimit} san / sual`;
+    const screens = ["homeScreen", "quizScreen", "resultScreen", "pinScreen", "adminScreen"];
 
-      const closedNotice = document.getElementById("closedNotice");
+    function showScreen(id) {
+      screens.forEach(s => {
+        document.getElementById(s).classList.toggle("hidden", s !== id);
+      });
+    }
+
+    function refreshHome() {
+      config = loadConfig();
+      const qCount = config.questions.length;
+      document.getElementById("homeQCount").textContent = `${qCount} ${qCount === 1 ? "Sual" : "Sual"}`;
+      document.getElementById("homeTimeLimit").textContent = `${config.timeLimit} san / sual`;
+
+      const closedBanner = document.getElementById("closedBanner");
       const startBtn = document.getElementById("startBtn");
 
-      if (state.isOpen) {
-        closedNotice.classList.add("hidden");
+      if (config.isOpen) {
+        closedBanner.classList.add("hidden");
         startBtn.disabled = false;
         startBtn.style.opacity = "1";
       } else {
-        closedNotice.classList.remove("hidden");
+        closedBanner.classList.remove("hidden");
         startBtn.disabled = true;
         startBtn.style.opacity = "0.55";
       }
     }
 
-    function showScreen(screenId) {
-      ["homeScreen", "quizScreen", "resultScreen", "adminScreen"].forEach((id) => {
-        document.getElementById(id).classList.add("hidden");
-      });
-      document.getElementById(screenId).classList.remove("hidden");
+    function goHome() {
+      clearInterval(timer);
+      refreshHome();
+      showScreen("homeScreen");
     }
 
     function startQuiz() {
-      if (!state.isOpen) return;
-      const nameInput = document.getElementById("playerName").value.trim();
-      if (!nameInput) {
-        alert("Zəhmət olmasa ad və soyadınızı daxil edin.");
+      config = loadConfig();
+      if (!config.isOpen) return;
+
+      const nameInput = document.getElementById("playerName");
+      const name = nameInput.value.trim();
+      if (!name) {
+        alert("Zəhmət olmasa ad və soyadınızı yazın.");
+        nameInput.focus();
         return;
       }
 
-      currentPlayer = nameInput;
-      currentQuestionIdx = 0;
+      currentPlayer = name;
+      currentQIndex = 0;
       score = 0;
       showScreen("quizScreen");
-      loadQuestion();
+      renderQuestion();
     }
 
-    function loadQuestion() {
-      clearInterval(timerInterval);
-      answeredCurrent = false;
-      document.getElementById("answerFeedback").textContent = "";
+    function renderQuestion() {
+      clearInterval(timer);
+      answered = false;
 
-      const q = state.questions[currentQuestionIdx];
-      document.getElementById("questionProgress").textContent =
-        `Sual ${currentQuestionIdx + 1} / ${state.questions.length}`;
+      const q = config.questions[currentQIndex];
+      document.getElementById("qProgress").textContent = `Sual ${currentQIndex + 1} / ${config.questions.length}`;
       document.getElementById("questionText").textContent = q.question;
 
-      const optionsContainer = document.getElementById("optionsContainer");
-      optionsContainer.innerHTML = "";
+      const feedback = document.getElementById("feedbackBox");
+      feedback.classList.add("hidden");
+      feedback.textContent = "";
 
-      ["A", "B", "C"].forEach((letter) => {
+      const nextBtn = document.getElementById("nextBtn");
+      nextBtn.classList.add("hidden");
+      nextBtn.textContent = currentQIndex + 1 < config.questions.length ? "Növbəti sual" : "Nəticəni gör";
+
+      const optionsBox = document.getElementById("optionsBox");
+      optionsBox.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+
+      q.options.forEach((optText, idx) => {
         const btn = document.createElement("button");
-        btn.className = "option-btn";
-        btn.textContent = `${letter}) ${q.options[letter]}`;
-        btn.onclick = () => selectAnswer(letter);
-        optionsContainer.appendChild(btn);
+        btn.type = "button";
+        btn.className = "opt-btn";
+        btn.textContent = `${letters[idx] || idx + 1}) ${optText}`;
+        btn.onclick = () => selectAnswer(idx);
+        optionsBox.appendChild(btn);
       });
 
-      timeLeft = state.timeLimit;
-      updateTimerDisplay();
+      timeLeft = config.timeLimit;
+      const timerEl = document.getElementById("timerDisplay");
+      timerEl.textContent = `${timeLeft} san`;
 
-      timerInterval = setInterval(() => {
+      timer = setInterval(() => {
         timeLeft--;
-        updateTimerDisplay();
+        timerEl.textContent = `${timeLeft} san`;
         if (timeLeft <= 0) {
-          clearInterval(timerInterval);
-          if (!answeredCurrent) {
-            answeredCurrent = true;
-            document.getElementById("answerFeedback").textContent =
-              `⏱️ Vaxt bitdi! Düzgün cavab: ${q.correct}) ${q.options[q.correct]}`;
-            setTimeout(nextStep, 1600);
-          }
+          clearInterval(timer);
+          selectAnswer(-1);
         }
       }, 1000);
     }
 
-    function updateTimerDisplay() {
-      document.getElementById("timerDisplay").textContent = `⏱️ ${timeLeft} san`;
-    }
+    function selectAnswer(chosenIdx) {
+      if (answered) return;
+      answered = true;
+      clearInterval(timer);
 
-    function selectAnswer(letter) {
-      if (answeredCurrent) return;
-      answeredCurrent = true;
-      clearInterval(timerInterval);
+      const q = config.questions[currentQIndex];
+      const btns = document.querySelectorAll(".opt-btn");
+      btns.forEach(b => (b.disabled = true));
 
-      const q = state.questions[currentQuestionIdx];
-      const feedback = document.getElementById("answerFeedback");
-
-      if (letter === q.correct) {
-        const earned = 10 + Math.max(0, timeLeft);
-        score += earned;
-        feedback.textContent = `✅ Doğru cavab! +${earned} xal qazandınız.`;
-      } else {
-        feedback.textContent = `❌ Yanlış cavab. Düzgün cavab: ${q.correct}) ${q.options[q.correct]}`;
+      if (btns[q.correct]) {
+        btns[q.correct].classList.add("correct");
       }
 
-      setTimeout(nextStep, 1600);
+      const feedback = document.getElementById("feedbackBox");
+      feedback.classList.remove("hidden");
+
+      if (chosenIdx === q.correct) {
+        score++;
+        feedback.textContent = "✓ Düzgün cavabdır!";
+      } else if (chosenIdx === -1) {
+        if (btns[q.correct]) btns[q.correct].classList.add("correct");
+        feedback.textContent = "⏱ Vaxt bitdi.";
+      } else {
+        btns[chosenIdx].classList.add("wrong");
+        feedback.textContent = "✕ Cavab səhvdir.";
+      }
+
+      document.getElementById("nextBtn").classList.remove("hidden");
     }
 
-    function nextStep() {
-      if (currentQuestionIdx + 1 < state.questions.length) {
-        currentQuestionIdx++;
-        loadQuestion();
+    function nextQuestion() {
+      currentQIndex++;
+      if (currentQIndex < config.questions.length) {
+        renderQuestion();
       } else {
         finishQuiz();
       }
     }
 
     function finishQuiz() {
-      state.leaderboard.push({
+      const total = config.questions.length;
+      const scores = loadScores();
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("az-AZ") + " " + now.toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" });
+
+      scores.push({
         name: currentPlayer,
         score: score,
-        date: new Date().toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" })
+        total: total,
+        date: dateStr
       });
-      state.leaderboard.sort((a, b) => b.score - a.score);
-      state.leaderboard = state.leaderboard.slice(0, 20);
-      saveState();
 
-      document.getElementById("finalScoreText").textContent = `${currentPlayer} — ${score} Xal`;
-      document.getElementById("finalSubText").textContent =
-        "Nəticəniz liderlər lövhəsinə əlavə olundu.";
+      scores.sort((a, b) => b.score - a.score);
+      saveScores(scores);
 
-      renderLeaderboard();
+      document.getElementById("finalScoreTitle").textContent = `${score} / ${total} xal`;
       showScreen("resultScreen");
-    }
-
-    function renderLeaderboard() {
-      const list = document.getElementById("leaderboardList");
-      if (!state.leaderboard.length) {
-        list.innerHTML = `<div class="leaderboard-item"><span>Hələ nəticə yoxdur</span><span>—</span></div>`;
-        return;
-      }
-
-      list.innerHTML = state.leaderboard
-        .map(
-          (item, idx) => `
-          <div class="leaderboard-item">
-            <span>#${idx + 1} ${escapeHtml(item.name)}</span>
-            <strong>${item.score} xal</strong>
-          </div>
-        `
-        )
-        .join("");
-    }
-
-    function showLeaderboard() {
-      document.getElementById("finalScoreText").textContent = "Nəticələr Cədvəli";
-      document.getElementById("finalSubText").textContent = "Rəsulullah məscidi sual-cavab klubu";
-      renderLeaderboard();
-      showScreen("resultScreen");
-    }
-
-    function shareOnWhatsApp() {
-      const top3 = state.leaderboard
-        .slice(0, 3)
-        .map((item, idx) => `${idx + 1}. ${item.name} — ${item.score} xal`)
-        .join("\n");
-
-      const text =
-        `🕌 *Rəsulullah məscidi sual-cavab klubu*\n` +
-        `🏆 *Liderlər lövhəsi:*\n${top3 || "Hələ nəticə yoxdur"}\n` +
-        `🔗 Qoşul: ${window.location.href}`;
-
-      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-      window.open(url, "_blank");
     }
 
     function openAdminModal() {
-      const pin = prompt("İdarəçi PİN kodunu daxil edin:");
-      if (pin === null) return;
-      if (pin.trim() !== ADMIN_PIN) {
-        alert("PİN kod yanlışdır!");
-        return;
+      clearInterval(timer);
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinErr").classList.add("hidden");
+      showScreen("pinScreen");
+    }
+
+    function checkPin() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === ADMIN_PIN) {
+        loadAdminPanel();
+        showScreen("adminScreen");
+      } else {
+        document.getElementById("pinErr").classList.remove("hidden");
       }
+    }
 
-      clearInterval(timerInterval);
-      const q = state.questions[0];
-      document.getElementById("adminStatus").value = state.isOpen ? "open" : "closed";
-      document.getElementById("adminTimeLimit").value = state.timeLimit;
-      document.getElementById("adminQuestionText").value = q.question;
-      document.getElementById("optA").value = q.options.A;
-      document.getElementById("optB").value = q.options.B;
-      document.getElementById("optC").value = q.options.C;
-      document.getElementById("correctOpt").value = q.correct;
-      document.getElementById("adminSaveMsg").textContent = "";
+    function loadAdminPanel() {
+      config = loadConfig();
+      const q = config.questions[0] || defaultConfig.questions[0];
 
-      showScreen("adminScreen");
+      document.getElementById("adminStatus").value = config.isOpen ? "open" : "closed";
+      document.getElementById("adminTime").value = config.timeLimit;
+      document.getElementById("adminQuestion").value = q.question;
+      document.getElementById("adminOpt0").value = q.options[0] || "";
+      document.getElementById("adminOpt1").value = q.options[1] || "";
+      document.getElementById("adminOpt2").value = q.options[2] || "";
+      document.getElementById("adminOpt3").value = q.options[3] || "";
+      document.getElementById("adminCorrect").value = String(q.correct ?? 0);
+      document.getElementById("adminSaveMsg").classList.add("hidden");
+
+      renderAdminLeaderboard();
     }
 
     function saveAdminSettings() {
-      const newTime = parseInt(document.getElementById("adminTimeLimit").value, 10);
-      const qText = document.getElementById("adminQuestionText").value.trim();
-      const aText = document.getElementById("optA").value.trim();
-      const bText = document.getElementById("optB").value.trim();
-      const cText = document.getElementById("optC").value.trim();
+      const qText = document.getElementById("adminQuestion").value.trim();
+      const opts = [
+        document.getElementById("adminOpt0").value.trim(),
+        document.getElementById("adminOpt1").value.trim(),
+        document.getElementById("adminOpt2").value.trim(),
+        document.getElementById("adminOpt3").value.trim()
+      ];
 
-      if (!qText || !aText || !bText || !cText || isNaN(newTime) || newTime < 5) {
-        alert("Zəhmət olmasa bütün xanaları düzgün doldurun.");
+      if (!qText || opts.some(o => !o)) {
+        alert("Zəhmət olmasa sualı və bütün 4 variantı doldurun.");
         return;
       }
 
-      state.isOpen = document.getElementById("adminStatus").value === "open";
-      state.timeLimit = newTime;
-      state.questions[0] = {
-        question: qText,
-        options: { A: aText, B: bText, C: cText },
-        correct: document.getElementById("correctOpt").value
+      const tVal = parseInt(document.getElementById("adminTime").value, 10);
+      const updated = {
+        isOpen: document.getElementById("adminStatus").value === "open",
+        timeLimit: Number.isFinite(tVal) && tVal >= 5 ? tVal : 30,
+        questions: [
+          {
+            question: qText,
+            options: opts,
+            correct: parseInt(document.getElementById("adminCorrect").value, 10) || 0
+          }
+        ]
       };
 
-      saveState();
-      renderHomeStats();
-      document.getElementById("adminSaveMsg").textContent = "✅ Dəyişikliklər yadda saxlandı!";
+      saveConfig(updated);
+      config = updated;
+      refreshHome();
+
+      const msg = document.getElementById("adminSaveMsg");
+      msg.textContent = "✓ Parametrlər və sual yadda saxlanıldı.";
+      msg.classList.remove("hidden");
+    }
+
+    function renderAdminLeaderboard() {
+      const tbody = document.getElementById("adminLeaderboardBody");
+      const scores = loadScores();
+      tbody.innerHTML = "";
+
+      if (scores.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#b9a892;">Hələ nəticə yoxdur</td></tr>`;
+        return;
+      }
+
+      scores.forEach((item, index) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${escapeHtml(item.name)}</td>
+          <td>${item.score} / ${item.total}</td>
+          <td>${escapeHtml(item.date || "")}</td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
     function clearLeaderboard() {
       if (!confirm("Bütün nəticələri silmək istəyirsiniz?")) return;
-      state.leaderboard = [];
-      saveState();
-      document.getElementById("adminSaveMsg").textContent = "🗑️ Nəticələr təmizləndi.";
-    }
-
-    function goHome() {
-      clearInterval(timerInterval);
-      renderHomeStats();
-      showScreen("homeScreen");
+      saveScores([]);
+      renderAdminLeaderboard();
     }
 
     function escapeHtml(str) {
-      return str
+      return String(str)
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;");
     }
 
-    renderHomeStats();
+    refreshHome();
   </script>
 </body>
 </html>
