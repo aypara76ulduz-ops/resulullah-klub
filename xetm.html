@@ -99,7 +99,33 @@
       text-align: center;
       color: var(--muted);
       font-size: 0.92rem;
+      margin-bottom: 12px;
+    }
+
+    .dedication-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      text-align: center;
       margin-bottom: 18px;
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .dedication-label {
+      color: var(--gold-soft);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .dedication-name {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 1.02rem;
     }
 
     .stats-grid {
@@ -265,6 +291,11 @@
       <h1>Məscid Maarif Klubu</h1>
       <p class="subtitle" id="xetmTitle">Cümə Xətm Lövhəsi (30 Cüz)</p>
 
+      <div class="dedication-box" id="dedicationBox">
+        <span class="dedication-label">Ruhuna həsr olunur</span>
+        <span class="dedication-name" id="dedicationName">Ümumi mərhum və mərhumələrin ruhuna</span>
+      </div>
+
       <div class="stats-grid">
         <div class="stat-box">
           <div class="stat-label">Götürülüb</div>
@@ -298,7 +329,11 @@
       <div id="adminControls" class="hidden">
         <label for="newTitleInput">Xətm başlığı</label>
         <input type="text" id="newTitleInput" placeholder="Məsələn: Cümə Xətm Lövhəsi" />
-        <button class="btn-secondary" type="button" onclick="saveTitle()">Başlığı yadda saxla</button>
+
+        <label for="newDedicationInput">Mərhum / Mərhumənin adı (kimin ruhuna oxunur)</label>
+        <input type="text" id="newDedicationInput" placeholder="Məsələn: Mərhum Əli bəy / Mərhumə Leyla xanım" />
+
+        <button class="btn-secondary" type="button" onclick="saveMeta()">Məlumatları yadda saxla</button>
         <button class="btn-danger" type="button" onclick="resetAllJuz()">🗑️ Bütün 30 cüzü sıfırla (Yeni xətm)</button>
         <div id="adminMsg" class="msg-ok hidden"></div>
       </div>
@@ -309,9 +344,11 @@
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
     const ADMIN_PIN = "1453";
     const LOCAL_KEY = "maarif_xetm_v1";
+    const DEFAULT_DEDICATION = "Ümumi mərhum və mərhumələrin ruhuna";
 
     let state = {
       title: "Cümə Xətm Lövhəsi (30 Cüz)",
+      dedication: DEFAULT_DEDICATION,
       juz: {}
     };
 
@@ -333,6 +370,7 @@
           if (data && typeof data === "object") {
             state = {
               title: data.title || "Cümə Xətm Lövhəsi (30 Cüz)",
+              dedication: (data.dedication && String(data.dedication).trim()) || DEFAULT_DEDICATION,
               juz: data.juz && typeof data.juz === "object" ? data.juz : {}
             };
             localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
@@ -341,7 +379,14 @@
       } catch {
         try {
           const cached = localStorage.getItem(LOCAL_KEY);
-          if (cached) state = JSON.parse(cached);
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            state = {
+              title: parsed.title || "Cümə Xətm Lövhəsi (30 Cüz)",
+              dedication: (parsed.dedication && String(parsed.dedication).trim()) || DEFAULT_DEDICATION,
+              juz: parsed.juz && typeof parsed.juz === "object" ? parsed.juz : {}
+            };
+          }
         } catch {}
       }
       render();
@@ -361,6 +406,8 @@
 
     function render() {
       document.getElementById("xetmTitle").textContent = state.title;
+      document.getElementById("dedicationName").textContent = state.dedication || DEFAULT_DEDICATION;
+
       const grid = document.getElementById("juzGrid");
       grid.innerHTML = "";
 
@@ -464,18 +511,20 @@
         document.getElementById("pinStep").classList.add("hidden");
         document.getElementById("adminControls").classList.remove("hidden");
         document.getElementById("newTitleInput").value = state.title;
+        document.getElementById("newDedicationInput").value = state.dedication || "";
       } else {
         pinErr.classList.remove("hidden");
       }
     }
 
-    async function saveTitle() {
+    async function saveMeta() {
       const t = document.getElementById("newTitleInput").value.trim();
-      if (!t) return;
-      state.title = t;
+      const d = document.getElementById("newDedicationInput").value.trim();
+      if (t) state.title = t;
+      state.dedication = d || DEFAULT_DEDICATION;
       await saveState();
       const msg = document.getElementById("adminMsg");
-      msg.textContent = "✓ Başlıq yeniləndi.";
+      msg.textContent = "✓ Xətm məlumatları yeniləndi.";
       msg.classList.remove("hidden");
     }
 
