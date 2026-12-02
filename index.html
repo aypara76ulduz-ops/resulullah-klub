@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rəsulullah məscidi sual-cavab klubu</title>
+  <title>Məscid Maarif Klubu</title>
   <style>
     :root {
       --bg: #110d0a;
@@ -159,6 +159,7 @@
     input[type="text"],
     input[type="password"],
     input[type="number"],
+    input[type="time"],
     textarea,
     select {
       width: 100%;
@@ -424,16 +425,16 @@
     <!-- ƏSAS EKRAN -->
     <section id="homeScreen" class="card">
       <div class="badge">✦ Bilik yarışması ✦</div>
-      <h1>Rəsulullah məscidi sual-cavab klubu</h1>
+      <h1>Məscid Maarif Klubu</h1>
       <div class="motto">ن &nbsp; ق &nbsp; 📖 &nbsp; م &nbsp; ؟</div>
 
       <div id="closedBanner" class="closed-banner hidden">
-        Yarışma hazırda bağlıdır. İdarəçi yeni suallar açdıqda qoşula bilərsiniz.
+        Yarışma hazırda bağlıdır.
       </div>
 
       <div class="info-box">
         <h2>Xoş gəlmisiniz!</h2>
-        <p>Yarışmada iştirak etmək üçün ad və soyadınızı daxil edin. Hər sual toplusunda bir adla yalnız bir dəfə iştirak etmək mümkündür; yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.</p>
+        <p>Yarışmada iştirak etmək üçün ad və soyadınızı daxil edin. Hər sual toplusunda bir adla yalnız bir dəfə iştirak etmək mümkündür; yarışma hər gün təyin olunmuş vaxtda avtomatik bağlanır.</p>
       </div>
 
       <div class="stats-row">
@@ -496,6 +497,9 @@
         <option value="open">Açıq (İştirakçılar qoşula bilər)</option>
         <option value="closed">Bağlı (Müvəqqəti dayandırılıb)</option>
       </select>
+
+      <label for="adminAutoCloseTime">Avtomatik bağlanma saatı</label>
+      <input type="time" id="adminAutoCloseTime" value="21:00" />
 
       <label for="adminTime">Hər sual üçün vaxt limiti (saniyə)</label>
       <input type="number" id="adminTime" min="5" max="300" value="30" />
@@ -577,13 +581,14 @@
   <script>
     const ADMIN_PIN = "1453";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v4";
-    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v4";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v5";
+    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v5";
     const LETTERS = ["A", "B", "C", "D"];
 
     const defaultConfig = {
       quizId: "tur_ilk_001",
       isOpen: true,
+      autoCloseTime: "21:00",
       timeLimit: 30,
       questions: [
         {
@@ -601,6 +606,27 @@
         .toLocaleLowerCase("az");
     }
 
+    function parseTimeToMinutes(hhmm) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || "").trim());
+      if (!m) return 21 * 60;
+      const h = Number(m[1]);
+      const min = Number(m[2]);
+      if (h < 0 || h > 23 || min < 0 || min > 59) return 21 * 60;
+      return h * 60 + min;
+    }
+
+    function isPastAutoClose(cfg) {
+      const closeMins = parseTimeToMinutes(cfg && cfg.autoCloseTime ? cfg.autoCloseTime : "21:00");
+      const now = new Date();
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      return nowMins >= closeMins;
+    }
+
+    function isSessionAvailable(cfg) {
+      if (!cfg || !cfg.isOpen) return false;
+      return !isPastAutoClose(cfg);
+    }
+
     function normalizeConfig(parsed) {
       if (!parsed || typeof parsed !== "object") return structuredClone(defaultConfig);
       const qArr = Array.isArray(parsed.questions) && parsed.questions.length > 0
@@ -613,9 +639,14 @@
           })).filter(q => q.question && q.options.every(o => o))
         : structuredClone(defaultConfig.questions);
 
+      const timeStr = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(parsed.autoCloseTime || ""))
+        ? String(parsed.autoCloseTime)
+        : "21:00";
+
       return {
         quizId: String(parsed.quizId || "tur_ilk_001"),
         isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : true,
+        autoCloseTime: timeStr,
         timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 30,
         questions: qArr.length > 0 ? qArr : structuredClone(defaultConfig.questions)
       };
@@ -740,11 +771,15 @@
 
       const closedBanner = document.getElementById("closedBanner");
       const startBtn = document.getElementById("startBtn");
+      const closeLabel = cfg.autoCloseTime || "21:00";
 
-      if (cfg.isOpen) {
+      if (isSessionAvailable(cfg)) {
         closedBanner.classList.add("hidden");
         startBtn.disabled = false;
       } else {
+        closedBanner.textContent = isPastAutoClose(cfg)
+          ? `Bugünkü yarışma saat ${closeLabel}-da avtomatik bağlanıb. Yeni açılışı gözləyin.`
+          : "Yarışma hazırda bağlıdır. İdarəçi yeni suallar açdıqda qoşula bilərsiniz.";
         closedBanner.classList.remove("hidden");
         startBtn.disabled = true;
       }
@@ -770,8 +805,11 @@
       config = await fetchRemoteConfig();
       applyConfigToHome(config);
 
-      if (!config.isOpen) {
-        errEl.textContent = "Yarışma hazırda bağlıdır.";
+      if (!isSessionAvailable(config)) {
+        const closeLabel = config.autoCloseTime || "21:00";
+        errEl.textContent = isPastAutoClose(config)
+          ? `Bugünkü yarışma saat ${closeLabel}-da avtomatik bağlanıb.`
+          : "Yarışma hazırda bağlıdır.";
         errEl.classList.remove("hidden");
         return;
       }
@@ -1064,6 +1102,7 @@
       clearQuestionEditor();
 
       document.getElementById("adminStatus").value = config.isOpen ? "open" : "closed";
+      document.getElementById("adminAutoCloseTime").value = config.autoCloseTime || "21:00";
       document.getElementById("adminTime").value = config.timeLimit;
       document.getElementById("adminSaveMsg").classList.add("hidden");
 
@@ -1100,11 +1139,14 @@
       }
 
       const tVal = parseInt(document.getElementById("adminTime").value, 10);
+      const closeVal = document.getElementById("adminAutoCloseTime").value;
+      const closeTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(closeVal) ? closeVal : "21:00";
       const newQuizId = "tur_" + Date.now().toString(36);
 
       const updated = {
         quizId: newQuizId,
         isOpen: document.getElementById("adminStatus").value === "open",
+        autoCloseTime: closeTime,
         timeLimit: Number.isFinite(tVal) && tVal >= 5 ? tVal : 30,
         questions: structuredClone(draftQuestions)
       };
@@ -1116,7 +1158,7 @@
       const msg = document.getElementById("adminSaveMsg");
       try {
         await dbPut("config", updated);
-        msg.textContent = `✓ ${updated.questions.length} suallı yeni tur yadda saxlanıldı! İştirakçılar yeni suallarla daxil ola bilərlər.`;
+        msg.textContent = `✓ ${updated.questions.length} suallı yeni tur yadda saxlanıldı (Avtomatik bağlanma: ${updated.autoCloseTime}).`;
       } catch {
         msg.textContent = "✓ Yerli yadda saxlanıldı (bazaya qoşulmada fasilə yarandı).";
       }
@@ -1183,7 +1225,6 @@
 
       const scores = await fetchRemoteScoresWithKeys();
 
-      // Ümumi toplanmış xallar cədvəli
       const cumRows = buildCumulativeRows(scores);
       cumBody.innerHTML = "";
       if (cumRows.length === 0) {
@@ -1202,7 +1243,6 @@
         });
       }
 
-      // Ayrı-ayrı gündəlik/tur qeydləri
       tbody.innerHTML = "";
       if (scores.length === 0) {
         tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#b9a892;">Hələ nəticə yoxdur</td></tr>`;
@@ -1263,6 +1303,9 @@
     }
 
     refreshHome();
+    setInterval(() => {
+      applyConfigToHome(config);
+    }, 30000);
   </script>
 </body>
 </html>
