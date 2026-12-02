@@ -425,7 +425,7 @@
 <body>
   <div class="container">
     <div class="top-bar">
-      <a class="nav-pill" href="./xetm.html">📖 Xətm lövhəsi</a>
+      <a class="nav-link" href="./xetm.html">📖 Xətm lövhəsi</a>
       <button class="admin-btn" type="button" onclick="openAdminModal()">🔒 İdarəçi</button>
     </div>
 
@@ -762,6 +762,7 @@
     let timer = null;
     let timeLeft = 30;
     let answered = false;
+    let isSubmittingQuiz = false;
 
     const screens = ["homeScreen", "quizScreen", "resultScreen", "pinScreen", "adminScreen"];
 
@@ -800,6 +801,7 @@
 
     function goHome() {
       clearInterval(timer);
+      isSubmittingQuiz = false;
       document.getElementById("homeErr").classList.add("hidden");
       refreshHome();
       showScreen("homeScreen");
@@ -809,57 +811,68 @@
       const errEl = document.getElementById("homeErr");
       errEl.classList.add("hidden");
 
-      config = await fetchRemoteConfig();
-      applyConfigToHome(config);
+      const startBtn = document.getElementById("startBtn");
+      startBtn.disabled = true;
 
-      if (!isSessionAvailable(config)) {
-        const closeLabel = config.autoCloseTime || "21:00";
-        errEl.textContent = isPastAutoClose(config)
-          ? `Bugünkü yarışma saat ${closeLabel}-da avtomatik bağlanıb.`
-          : "Yarışma hazırda bağlıdır.";
-        errEl.classList.remove("hidden");
-        return;
+      try {
+        config = await fetchRemoteConfig();
+        applyConfigToHome(config);
+
+        if (!isSessionAvailable(config)) {
+          const closeLabel = config.autoCloseTime || "21:00";
+          errEl.textContent = isPastAutoClose(config)
+            ? `Bugünkü yarışma saat ${closeLabel}-da avtomatik bağlanıb.`
+            : "Yarışma hazırda bağlıdır.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        const nameInput = document.getElementById("playerName");
+        const rawName = nameInput.value.trim().replace(/\s+/g, " ");
+        if (!rawName) {
+          errEl.textContent = "Zəhmət olmasa ad və soyadınızı yazın.";
+          errEl.classList.remove("hidden");
+          startBtn.disabled = false;
+          nameInput.focus();
+          return;
+        }
+
+        const normName = normalizeName(rawName);
+        const activeQuizId = config.quizId || "tur_ilk_001";
+
+        const localKey = `resulullah_done_${activeQuizId}_${normName}`;
+        if (localStorage.getItem(localKey) === "1") {
+          errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.`;
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        const allScores = await fetchRemoteScoresWithKeys();
+        const alreadyPlayed = allScores.some(item =>
+          (item.quizId || "tur_ilk_001") === activeQuizId &&
+          normalizeName(item.name) === normName
+        );
+
+        if (alreadyPlayed) {
+          localStorage.setItem(localKey, "1");
+          errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.`;
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        currentPlayer = rawName;
+        currentQuizId = activeQuizId;
+        currentQIndex = 0;
+        score = 0;
+        answerLog = [];
+        isSubmittingQuiz = false;
+        showScreen("quizScreen");
+        renderQuestion();
+      } finally {
+        if (isSessionAvailable(config)) {
+          startBtn.disabled = false;
+        }
       }
-
-      const nameInput = document.getElementById("playerName");
-      const rawName = nameInput.value.trim().replace(/\s+/g, " ");
-      if (!rawName) {
-        errEl.textContent = "Zəhmət olmasa ad və soyadınızı yazın.";
-        errEl.classList.remove("hidden");
-        nameInput.focus();
-        return;
-      }
-
-      const normName = normalizeName(rawName);
-      const activeQuizId = config.quizId || "tur_ilk_001";
-
-      const localKey = `resulullah_done_${activeQuizId}_${normName}`;
-      if (localStorage.getItem(localKey) === "1") {
-        errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.`;
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      const allScores = await fetchRemoteScoresWithKeys();
-      const alreadyPlayed = allScores.some(item =>
-        (item.quizId || "tur_ilk_001") === activeQuizId &&
-        normalizeName(item.name) === normName
-      );
-
-      if (alreadyPlayed) {
-        localStorage.setItem(localKey, "1");
-        errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.`;
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      currentPlayer = rawName;
-      currentQuizId = activeQuizId;
-      currentQIndex = 0;
-      score = 0;
-      answerLog = [];
-      showScreen("quizScreen");
-      renderQuestion();
     }
 
     function renderQuestion() {
@@ -876,6 +889,7 @@
 
       const nextBtn = document.getElementById("nextBtn");
       nextBtn.classList.add("hidden");
+      nextBtn.disabled = false;
       nextBtn.textContent = currentQIndex + 1 < config.questions.length ? "Növbəti sual" : "Nəticəni gör";
 
       const optionsBox = document.getElementById("optionsBox");
@@ -956,31 +970,52 @@
     }
 
     async function finishQuiz() {
+      if (isSubmittingQuiz) return;
+      isSubmittingQuiz = true;
+
+      const nextBtn = document.getElementById("nextBtn");
+      if (nextBtn) nextBtn.disabled = true;
+
       const total = config.questions.length;
-      const now = new Date();
-      const dateStr = now.toLocaleDateString("az-AZ") + " " + now.toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" });
+      const normName = normalizeName(currentPlayer);
+      const localKey = `resulullah_done_${currentQuizId}_${normName}`;
 
-      const entry = {
-        name: currentPlayer,
-        score: score,
-        total: total,
-        details: answerLog,
-        quizId: currentQuizId,
-        date: dateStr,
-        ts: Date.now()
-      };
+      if (localStorage.getItem(localKey) !== "1") {
+        localStorage.setItem(localKey, "1");
 
-      const localKey = `resulullah_done_${currentQuizId}_${normalizeName(currentPlayer)}`;
-      localStorage.setItem(localKey, "1");
+        const now = new Date();
+        const dateStr = now.toLocaleDateString("az-AZ") + " " + now.toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" });
 
-      const localList = loadLocalScores();
-      localList.push(entry);
-      saveLocalScores(localList);
+        const entry = {
+          name: currentPlayer,
+          score: score,
+          total: total,
+          details: answerLog,
+          quizId: currentQuizId,
+          date: dateStr,
+          ts: Date.now()
+        };
 
-      try {
-        await dbPost("scores", entry);
-      } catch {
-        // Şəbəkə xətası olarsa yerli saxlanılır
+        const localList = loadLocalScores();
+        const existsLocal = localList.some(
+          item => (item.quizId || "tur_ilk_001") === currentQuizId && normalizeName(item.name) === normName
+        );
+        if (!existsLocal) {
+          localList.push(entry);
+          saveLocalScores(localList);
+        }
+
+        try {
+          const remoteList = await fetchRemoteScoresWithKeys();
+          const existsRemote = remoteList.some(
+            item => (item.quizId || "tur_ilk_001") === currentQuizId && normalizeName(item.name) === normName
+          );
+          if (!existsRemote) {
+            await dbPost("scores", entry);
+          }
+        } catch {
+          // Şəbəkə xətası olarsa yerli saxlanılır
+        }
       }
 
       document.getElementById("finalScoreTitle").textContent = `${score} / ${total} xal`;
