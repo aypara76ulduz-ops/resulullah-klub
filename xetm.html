@@ -89,6 +89,12 @@
       margin-bottom: 6px;
     }
 
+    h2 {
+      font-size: 1.15rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
     .subtitle {
       text-align: center;
       color: var(--muted);
@@ -236,6 +242,12 @@
       margin-top: 8px;
     }
 
+    .msg-ok {
+      color: #7ee0b3;
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -280,6 +292,7 @@
       <div id="pinStep">
         <label for="pinInput">PİN kod</label>
         <input type="password" id="pinInput" placeholder="1453" />
+        <div id="pinErr" class="msg-err hidden">PİN kod yanlışdır.</div>
         <button class="btn-secondary" type="button" onclick="checkPin()">Daxil ol</button>
       </div>
       <div id="adminControls" class="hidden">
@@ -287,6 +300,7 @@
         <input type="text" id="newTitleInput" placeholder="Məsələn: Cümə Xətm Lövhəsi" />
         <button class="btn-secondary" type="button" onclick="saveTitle()">Başlığı yadda saxla</button>
         <button class="btn-danger" type="button" onclick="resetAllJuz()">🗑️ Bütün 30 cüzü sıfırla (Yeni xətm)</button>
+        <div id="adminMsg" class="msg-ok hidden"></div>
       </div>
     </section>
   </div>
@@ -298,7 +312,7 @@
 
     let state = {
       title: "Cümə Xətm Lövhəsi (30 Cüz)",
-      juz: {} // { "1": { name: "...", done: false } }
+      juz: {}
     };
 
     function showErr(text) {
@@ -428,17 +442,30 @@
     }
 
     function toggleAdminBox() {
-      document.getElementById("adminBox").classList.toggle("hidden");
+      const box = document.getElementById("adminBox");
+      const willOpen = box.classList.contains("hidden");
+      box.classList.toggle("hidden");
+
+      if (willOpen) {
+        document.getElementById("pinErr").classList.add("hidden");
+        document.getElementById("adminMsg").classList.add("hidden");
+        const pinInput = document.getElementById("pinInput");
+        pinInput.value = "";
+        box.scrollIntoView({ behavior: "smooth", block: "start" });
+        setTimeout(() => pinInput.focus(), 120);
+      }
     }
 
     function checkPin() {
       const val = document.getElementById("pinInput").value.trim();
+      const pinErr = document.getElementById("pinErr");
       if (val === ADMIN_PIN) {
+        pinErr.classList.add("hidden");
         document.getElementById("pinStep").classList.add("hidden");
         document.getElementById("adminControls").classList.remove("hidden");
         document.getElementById("newTitleInput").value = state.title;
       } else {
-        alert("PİN kod yanlışdır.");
+        pinErr.classList.remove("hidden");
       }
     }
 
@@ -447,14 +474,26 @@
       if (!t) return;
       state.title = t;
       await saveState();
-      alert("Başlıq yeniləndi.");
+      const msg = document.getElementById("adminMsg");
+      msg.textContent = "✓ Başlıq yeniləndi.";
+      msg.classList.remove("hidden");
     }
 
     async function resetAllJuz() {
       if (!confirm("Bütün 30 cüzü sıfırlayıb yeni xətm açmaq istəyirsiniz?")) return;
       state.juz = {};
       await saveState();
+      const msg = document.getElementById("adminMsg");
+      msg.textContent = "✓ Bütün 30 cüz sıfırlandı.";
+      msg.classList.remove("hidden");
     }
+
+    document.getElementById("pinInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        checkPin();
+      }
+    });
 
     loadState();
   </script>
