@@ -6,16 +6,16 @@
   <title>Məscid Maarif Klubu — Xətm Lövhəsi</title>
   <style>
     :root {
-      --bg: #110d0a;
-      --card: #1b140f;
-      --card-2: #241b14;
-      --border: #3d2d20;
-      --gold: #e6c38c;
-      --gold-soft: #c9a266;
-      --text: #f7efe2;
-      --muted: #b9a892;
+      --bg: #081510;
+      --card: #0f241c;
+      --card-2: #163328;
+      --border: #285241;
+      --gold: #ebd0a2;
+      --gold-soft: #c9a76e;
+      --text: #f3f7f4;
+      --muted: #a6bdb2;
       --ok: #2e7d5b;
-      --taken: #7a5828;
+      --taken: #8a6428;
     }
 
     * {
@@ -26,7 +26,7 @@
 
     body {
       font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-      background: radial-gradient(circle at top, #271b12 0%, var(--bg) 65%);
+      background: radial-gradient(circle at top, #15382b 0%, var(--bg) 68%);
       color: var(--text);
       min-height: 100vh;
       padding: 20px 14px 40px;
@@ -48,20 +48,21 @@
     }
 
     .nav-link, .admin-btn {
-      background: rgba(230, 195, 140, 0.1);
+      background: rgba(235, 208, 162, 0.14);
       color: var(--gold);
       border: 1px solid var(--border);
       padding: 7px 14px;
       border-radius: 999px;
       font-size: 0.85rem;
+      font-weight: 600;
       cursor: pointer;
       text-decoration: none;
       transition: 0.2s;
     }
 
     .nav-link:hover, .admin-btn:hover {
-      background: rgba(230, 195, 140, 0.2);
-      border-color: var(--gold-soft);
+      background: rgba(235, 208, 162, 0.25);
+      border-color: var(--gold);
     }
 
     .card {
@@ -115,7 +116,7 @@
 
     .dedication-label {
       color: var(--gold-soft);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       text-transform: uppercase;
       letter-spacing: 1px;
       display: block;
@@ -166,7 +167,7 @@
 
     input[type="text"], input[type="password"] {
       width: 100%;
-      background: #120d09;
+      background: #091812;
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
@@ -194,13 +195,13 @@
     }
 
     .juz-card.taken {
-      border-color: rgba(230, 195, 140, 0.45);
-      background: rgba(122, 88, 40, 0.18);
+      border-color: rgba(235, 208, 162, 0.55);
+      background: rgba(138, 100, 40, 0.24);
     }
 
     .juz-card.done {
-      border-color: rgba(72, 184, 135, 0.55);
-      background: rgba(46, 125, 91, 0.22);
+      border-color: rgba(88, 214, 157, 0.65);
+      background: rgba(46, 125, 91, 0.34);
     }
 
     .juz-num {
@@ -233,13 +234,13 @@
 
     .btn-take {
       background: linear-gradient(135deg, #ebd0a2, #c89d5e);
-      color: #1a120b;
+      color: #0d1d16;
     }
 
     .btn-done {
-      background: rgba(46, 125, 91, 0.35);
-      color: #9ff0cb;
-      border: 1px solid rgba(72, 184, 135, 0.5);
+      background: rgba(46, 125, 91, 0.45);
+      color: #b7f7da;
+      border: 1px solid rgba(88, 214, 157, 0.55);
     }
 
     .btn-secondary {
@@ -253,7 +254,7 @@
     }
 
     .btn-danger {
-      background: rgba(158, 59, 51, 0.25);
+      background: rgba(158, 59, 51, 0.28);
       color: #ffb4ac;
       border: 1px solid rgba(255, 130, 118, 0.4);
       padding: 10px 14px;
