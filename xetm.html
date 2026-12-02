@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Məscid Maarif Klubu — Xətm Lövhəsi</title>
+  <style>
+    :root {
+      --bg: #110d0a;
+      --card: #1b140f;
+      --card-2: #241b14;
+      --border: #3d2d20;
+      --gold: #e6c38c;
+      --gold-soft: #c9a266;
+      --text: #f7efe2;
+      --muted: #b9a892;
+      --ok: #2e7d5b;
+      --taken: #7a5828;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top, #271b12 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px 40px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link, .admin-btn {
+      background: rgba(230, 195, 140, 0.1);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .nav-link:hover, .admin-btn:hover {
+      background: rgba(230, 195, 140, 0.2);
+      border-color: var(--gold-soft);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      text-align: center;
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      color: var(--gold-soft);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.5rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+      margin-top: 10px;
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      background: #120d09;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.95rem;
+    }
+
+    .juz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .juz-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .juz-card.taken {
+      border-color: rgba(230, 195, 140, 0.45);
+      background: rgba(122, 88, 40, 0.18);
+    }
+
+    .juz-card.done {
+      border-color: rgba(72, 184, 135, 0.55);
+      background: rgba(46, 125, 91, 0.22);
+    }
+
+    .juz-num {
+      font-weight: 700;
+      color: var(--gold);
+      font-size: 1rem;
+    }
+
+    .juz-holder {
+      font-size: 0.8rem;
+      color: var(--text);
+      min-height: 2.4em;
+      word-break: break-word;
+    }
+
+    .juz-free {
+      font-size: 0.8rem;
+      color: var(--muted);
+      min-height: 2.4em;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-take {
+      background: linear-gradient(135deg, #ebd0a2, #c89d5e);
+      color: #1a120b;
+    }
+
+    .btn-done {
+      background: rgba(46, 125, 91, 0.35);
+      color: #9ff0cb;
+      border: 1px solid rgba(72, 184, 135, 0.5);
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn-danger {
+      background: rgba(158, 59, 51, 0.25);
+      color: #ffb4ac;
+      border: 1px solid rgba(255, 130, 118, 0.4);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .msg-err {
+      color: #ff9c92;
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <a class="nav-link" href="./">← Yarışma səhifəsinə qayıt</a>
+      <button class="admin-btn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
+    </div>
+
+    <section class="card">
+      <div class="badge">✦ İbadət və Maarif ✦</div>
+      <h1>Məscid Maarif Klubu</h1>
+      <p class="subtitle" id="xetmTitle">Cümə Xətm Lövhəsi (30 Cüz)</p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Götürülüb</div>
+          <div class="stat-val" id="statTaken">0 / 30</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Tamamlanıb</div>
+          <div class="stat-val" id="statDone">0 / 30</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Boş cüz</div>
+          <div class="stat-val" id="statFree">30</div>
+        </div>
+      </div>
+
+      <label for="readerName">Ad və Soyadınız (cüz götürmək və ya tamamlamaq üçün)</label>
+      <input type="text" id="readerName" placeholder="Məsələn: Mirkazım Kazımlı" />
+      <div id="errBox" class="msg-err hidden"></div>
+
+      <div class="juz-grid" id="juzGrid"></div>
+    </section>
+
+    <section id="adminBox" class="card hidden">
+      <h2>Xətm idarəetməsi</h2>
+      <div id="pinStep">
+        <label for="pinInput">PİN kod</label>
+        <input type="password" id="pinInput" placeholder="1453" />
+        <button class="btn-secondary" type="button" onclick="checkPin()">Daxil ol</button>
+      </div>
+      <div id="adminControls" class="hidden">
+        <label for="newTitleInput">Xətm başlığı</label>
+        <input type="text" id="newTitleInput" placeholder="Məsələn: Cümə Xətm Lövhəsi" />
+        <button class="btn-secondary" type="button" onclick="saveTitle()">Başlığı yadda saxla</button>
+        <button class="btn-danger" type="button" onclick="resetAllJuz()">🗑️ Bütün 30 cüzü sıfırla (Yeni xətm)</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
+    const ADMIN_PIN = "1453";
+    const LOCAL_KEY = "maarif_xetm_v1";
+
+    let state = {
+      title: "Cümə Xətm Lövhəsi (30 Cüz)",
+      juz: {} // { "1": { name: "...", done: false } }
+    };
+
+    function showErr(text) {
+      const el = document.getElementById("errBox");
+      el.textContent = text;
+      el.classList.remove("hidden");
+    }
+
+    function clearErr() {
+      document.getElementById("errBox").classList.add("hidden");
+    }
+
+    async function loadState() {
+      try {
+        const res = await fetch(`${DB_URL}/xetm.json`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === "object") {
+            state = {
+              title: data.title || "Cümə Xətm Lövhəsi (30 Cüz)",
+              juz: data.juz && typeof data.juz === "object" ? data.juz : {}
+            };
+            localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+          }
+        }
+      } catch {
+        try {
+          const cached = localStorage.getItem(LOCAL_KEY);
+          if (cached) state = JSON.parse(cached);
+        } catch {}
+      }
+      render();
+    }
+
+    async function saveState() {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+      try {
+        await fetch(`${DB_URL}/xetm.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(state)
+        });
+      } catch {}
+      render();
+    }
+
+    function render() {
+      document.getElementById("xetmTitle").textContent = state.title;
+      const grid = document.getElementById("juzGrid");
+      grid.innerHTML = "";
+
+      let takenCount = 0;
+      let doneCount = 0;
+
+      for (let i = 1; i <= 30; i++) {
+        const key = String(i);
+        const item = state.juz[key];
+        const card = document.createElement("div");
+        card.className = "juz-card";
+
+        const numEl = document.createElement("div");
+        numEl.className = "juz-num";
+        numEl.textContent = `${i}-ci cüz`;
+        card.appendChild(numEl);
+
+        if (!item || !item.name) {
+          const freeEl = document.createElement("div");
+          freeEl.className = "juz-free";
+          freeEl.textContent = "Boşdur";
+          card.appendChild(freeEl);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-take";
+          btn.textContent = "Götür";
+          btn.onclick = () => takeJuz(key);
+          card.appendChild(btn);
+        } else {
+          takenCount++;
+          if (item.done) {
+            doneCount++;
+            card.classList.add("done");
+          } else {
+            card.classList.add("taken");
+          }
+
+          const holderEl = document.createElement("div");
+          holderEl.className = "juz-holder";
+          holderEl.textContent = item.done ? `✓ ${item.name} (Oxundu)` : `📖 ${item.name}`;
+          card.appendChild(holderEl);
+
+          if (!item.done) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-done";
+            btn.textContent = "Tamamladım";
+            btn.onclick = () => completeJuz(key);
+            card.appendChild(btn);
+          }
+        }
+
+        grid.appendChild(card);
+      }
+
+      document.getElementById("statTaken").textContent = `${takenCount} / 30`;
+      document.getElementById("statDone").textContent = `${doneCount} / 30`;
+      document.getElementById("statFree").textContent = String(30 - takenCount);
+    }
+
+    async function takeJuz(key) {
+      clearErr();
+      const name = document.getElementById("readerName").value.trim().replace(/\s+/g, " ");
+      if (!name) {
+        showErr("Zəhmət olmasa əvvəlcə ad və soyadınızı yazın.");
+        return;
+      }
+      state.juz[key] = { name, done: false };
+      await saveState();
+    }
+
+    async function completeJuz(key) {
+      clearErr();
+      const current = state.juz[key];
+      if (!current) return;
+      state.juz[key] = { ...current, done: true };
+      await saveState();
+    }
+
+    function toggleAdminBox() {
+      document.getElementById("adminBox").classList.toggle("hidden");
+    }
+
+    function checkPin() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === ADMIN_PIN) {
+        document.getElementById("pinStep").classList.add("hidden");
+        document.getElementById("adminControls").classList.remove("hidden");
+        document.getElementById("newTitleInput").value = state.title;
+      } else {
+        alert("PİN kod yanlışdır.");
+      }
+    }
+
+    async function saveTitle() {
+      const t = document.getElementById("newTitleInput").value.trim();
+      if (!t) return;
+      state.title = t;
+      await saveState();
+      alert("Başlıq yeniləndi.");
+    }
+
+    async function resetAllJuz() {
+      if (!confirm("Bütün 30 cüzü sıfırlayıb yeni xətm açmaq istəyirsiniz?")) return;
+      state.juz = {};
+      await saveState();
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
