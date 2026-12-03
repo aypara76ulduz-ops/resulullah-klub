@@ -620,10 +620,13 @@
     const LEGACY_KEY = "maarif_xetm_v1";
     const GENERAL_INTENTION = "Ümumi mərhum və mərhumələrin ruhuna";
 
-    const firebaseConfig = {
-      databaseURL: DB_URL
-    };
-
+    const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
+const firebaseConfig = {
+  apiKey: FIREBASE_API_KEY,
+  authDomain: "resulullah-klub.firebaseapp.com",
+  databaseURL: DB_URL,
+  projectId: "resulullah-klub"
+};
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     let currentUser = null;
