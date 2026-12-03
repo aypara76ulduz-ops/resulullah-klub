@@ -38,15 +38,25 @@
       margin: 0 auto;
     }
 
-        <div class="top-bar">
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <a class="nav-link" href="./">← Yarışma səhifəsinə qayıt</a>
-        <a class="nav-link" href="./elanlar.html">📢 Məclislər və Elanlar</a>
-      </div>
-      <button class="admin-btn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
-    </div>
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
     .nav-link, .admin-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       background: rgba(235, 208, 162, 0.14);
       color: var(--gold);
       border: 1px solid var(--border);
@@ -464,7 +474,10 @@
 <body>
   <div class="container">
     <div class="top-bar">
-      <a class="nav-link" href="./">← Yarışma səhifəsinə qayıt</a>
+      <div class="nav-group">
+        <a class="nav-link" href="./">← Yarışma səhifəsinə qayıt</a>
+        <a class="nav-link" href="./elanlar.html">📢 Məclislər və Elanlar</a>
+      </div>
       <button class="admin-btn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
     </div>
 
