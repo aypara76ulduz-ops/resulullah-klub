@@ -186,6 +186,7 @@
     }
 
     input[type="text"],
+    input[type="email"],
     input[type="password"],
     input[type="number"],
     input[type="time"],
@@ -506,17 +507,24 @@
       <button class="btn-primary" type="button" onclick="goHome()">Əsas səhifəyə qayıt</button>
     </section>
 
-    <section id="pinScreen" class="card hidden">
+    <section id="authScreen" class="card hidden">
       <h2>İdarəçi girişi</h2>
-      <label for="pinInput">PİN kod</label>
-      <input type="password" id="pinInput" placeholder="PİN kodu daxil edin" />
-      <div id="pinErr" class="msg-err hidden">PİN kod yanlışdır.</div>
-      <button class="btn-primary" type="button" onclick="checkPin()">Daxil ol</button>
+      <label for="authEmail">İdarəçi e-poçtu</label>
+      <input type="email" id="authEmail" placeholder="admin@example.com" autocomplete="username" />
+
+      <label for="authPassword">Şifrə</label>
+      <input type="password" id="authPassword" placeholder="Şifrənizi daxil edin" autocomplete="current-password" />
+
+      <div id="authErr" class="msg-err hidden">Giriş məlumatları yanlışdır.</div>
+      <button class="btn-primary" type="button" id="loginBtn" onclick="signInAdmin()">Daxil ol</button>
       <button class="btn-secondary" type="button" onclick="goHome()">Geri qayıt</button>
     </section>
 
     <section id="adminScreen" class="card hidden">
-      <h2>İdarəçi paneli</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <h2 style="margin-bottom:0;">İdarəçi paneli</h2>
+        <button type="button" class="btn-small" onclick="signOutAdmin()">Çıxış et</button>
+      </div>
 
       <label for="adminStatus">Yarışma vəziyyəti</label>
       <select id="adminStatus">
@@ -603,10 +611,13 @@
   </div>
 
   <script>
-    const ADMIN_PIN = "1453";
+    // Firebase Console -> Project settings -> General -> Web API key dəyərini buraya yaz:
+    const FIREBASE_API_KEY = "BURAYA_FIREBASE_WEB_API_KEY_YAZ";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
+
     const STORAGE_CONFIG_KEY = "resulullah_klub_config_v5";
     const STORAGE_SCORES_KEY = "resulullah_klub_scores_v5";
+    const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
     const LETTERS = ["A", "B", "C", "D"];
 
     const defaultConfig = {
@@ -622,6 +633,132 @@
         }
       ]
     };
+
+    let adminSession = loadAdminSession();
+
+    function loadAdminSession() {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_AUTH_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.idToken || !parsed.expiresAt) return null;
+        if (Date.now() >= Number(parsed.expiresAt)) {
+          sessionStorage.removeItem(STORAGE_AUTH_KEY);
+          return null;
+        }
+        return parsed;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveAdminSession(authResp) {
+      const expiresInSec = Number(authResp.expiresIn) || 3600;
+      const session = {
+        idToken: authResp.idToken,
+        refreshToken: authResp.refreshToken || "",
+        email: authResp.email || "",
+        expiresAt: Date.now() + Math.max(60, expiresInSec - 30) * 1000
+      };
+      adminSession = session;
+      sessionStorage.setItem(STORAGE_AUTH_KEY, JSON.stringify(session));
+    }
+
+    function clearAdminSession() {
+      adminSession = null;
+      sessionStorage.removeItem(STORAGE_AUTH_KEY);
+    }
+
+    async function refreshAdminTokenIfNeeded() {
+      if (!adminSession) return null;
+      if (Date.now() < Number(adminSession.expiresAt)) {
+        return adminSession.idToken;
+      }
+      if (!adminSession.refreshToken || !FIREBASE_API_KEY || FIREBASE_API_KEY.startsWith("BURAYA_")) {
+        clearAdminSession();
+        return null;
+      }
+      try {
+        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            grant_type: "refresh_token",
+            refresh_token: adminSession.refreshToken
+          })
+        });
+        if (!res.ok) {
+          clearAdminSession();
+          return null;
+        }
+        const data = await res.json();
+        saveAdminSession({
+          idToken: data.id_token,
+          refreshToken: data.refresh_token,
+          expiresIn: data.expires_in,
+          email: adminSession.email
+        });
+        return adminSession.idToken;
+      } catch {
+        return null;
+      }
+    }
+
+    async function signInAdmin() {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const errEl = document.getElementById("authErr");
+      const loginBtn = document.getElementById("loginBtn");
+
+      errEl.classList.add("hidden");
+
+      if (!FIREBASE_API_KEY || FIREBASE_API_KEY.startsWith("BURAYA_")) {
+        errEl.textContent = "Əvvəlcə kodda FIREBASE_API_KEY dəyərini daxil edin.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      if (!email || !password) {
+        errEl.textContent = "Zəhmət olmasa e-poçt və şifrəni daxil edin.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      loginBtn.disabled = true;
+      try {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email,
+            password,
+            returnSecureToken: true
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.idToken) {
+          errEl.textContent = "E-poçt və ya şifrə yanlışdır.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        saveAdminSession(data);
+        document.getElementById("authPassword").value = "";
+        await loadAdminPanel();
+        showScreen("adminScreen");
+      } catch {
+        errEl.textContent = "Giriş zamanı şəbəkə xətası baş verdi.";
+        errEl.classList.remove("hidden");
+      } finally {
+        loginBtn.disabled = false;
+      }
+    }
+
+    function signOutAdmin() {
+      clearAdminSession();
+      goHome();
+    }
 
     function normalizeName(name) {
       return String(name || "")
@@ -703,42 +840,84 @@
       localStorage.setItem(STORAGE_SCORES_KEY, JSON.stringify(list));
     }
 
-    async function dbGet(path) {
-      const res = await fetch(`${DB_URL}/${path}.json`, { cache: "no-store" });
+    async function buildDbUrl(path, useAuthToken = false) {
+      let url = `${DB_URL}/${path}.json`;
+      if (useAuthToken) {
+        const token = await refreshAdminTokenIfNeeded();
+        if (!token) {
+          throw new Error("AUTH_REQUIRED");
+        }
+        url += `?auth=${encodeURIComponent(token)}`;
+      }
+      return url;
+    }
+
+    function handleAuthError(err) {
+      if (err && err.message === "AUTH_REQUIRED") {
+        clearAdminSession();
+        alert("İdarəçi sessiyası bitib. Zəhmət olmasa yenidən daxil olun.");
+        openAdminModal();
+        return true;
+      }
+      return false;
+    }
+
+    async function dbGet(path, useAuthToken = false) {
+      const url = await buildDbUrl(path, useAuthToken);
+      const res = await fetch(url, { cache: "no-store" });
+      if (res.status === 401 && useAuthToken) {
+        clearAdminSession();
+        throw new Error("AUTH_REQUIRED");
+      }
       if (!res.ok) throw new Error("DB oxuma xətası");
       return await res.json();
     }
 
-    async function dbPut(path, data) {
-      const res = await fetch(`${DB_URL}/${path}.json`, {
+    async function dbPut(path, data, useAuthToken = false) {
+      const url = await buildDbUrl(path, useAuthToken);
+      const res = await fetch(url, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data)
       });
+      if (res.status === 401 && useAuthToken) {
+        clearAdminSession();
+        throw new Error("AUTH_REQUIRED");
+      }
       if (!res.ok) throw new Error("DB yazma xətası");
       return await res.json();
     }
 
-    async function dbPost(path, data) {
-      const res = await fetch(`${DB_URL}/${path}.json`, {
+    async function dbPost(path, data, useAuthToken = false) {
+      const url = await buildDbUrl(path, useAuthToken);
+      const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data)
       });
+      if (res.status === 401 && useAuthToken) {
+        clearAdminSession();
+        throw new Error("AUTH_REQUIRED");
+      }
       if (!res.ok) throw new Error("DB əlavə etmə xətası");
       return await res.json();
     }
 
-    async function dbDelete(path) {
-      const res = await fetch(`${DB_URL}/${path}.json`, {
+    async function dbDelete(path, useAuthToken = false) {
+      const url = await buildDbUrl(path, useAuthToken);
+      const res = await fetch(url, {
         method: "DELETE"
       });
+      if (res.status === 401 && useAuthToken) {
+        clearAdminSession();
+        throw new Error("AUTH_REQUIRED");
+      }
       if (!res.ok) throw new Error("DB silmə xətası");
     }
 
     async function fetchRemoteConfig() {
       try {
-        const data = await dbGet("config");
+        const data = await dbGet("config", false);
         if (data && typeof data === "object") {
           const cfg = normalizeConfig(data);
           saveLocalConfig(cfg);
@@ -750,21 +929,17 @@
       }
     }
 
-    async function fetchRemoteScoresWithKeys() {
-      try {
-        const data = await dbGet("scores");
-        if (!data || typeof data !== "object") {
-          return [];
-        }
-        const entries = Object.entries(data)
-          .filter(([, val]) => val && typeof val === "object")
-          .map(([key, val]) => ({ ...val, _key: key }));
-        entries.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-        saveLocalScores(entries);
-        return entries;
-      } catch {
-        return loadLocalScores().map((item, idx) => ({ ...item, _key: item._key || `local_${idx}` }));
+    async function fetchAdminScoresWithKeys() {
+      const data = await dbGet("scores", true);
+      if (!data || typeof data !== "object") {
+        return [];
       }
+      const entries = Object.entries(data)
+        .filter(([, val]) => val && typeof val === "object")
+        .map(([key, val]) => ({ ...val, _key: key }));
+      entries.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      saveLocalScores(entries);
+      return entries;
     }
 
     let config = loadLocalConfig();
@@ -781,7 +956,7 @@
     let answered = false;
     let isSubmittingQuiz = false;
 
-    const screens = ["homeScreen", "quizScreen", "resultScreen", "pinScreen", "adminScreen"];
+    const screens = ["homeScreen", "quizScreen", "resultScreen", "authScreen", "adminScreen"];
 
     function showScreen(id) {
       screens.forEach(s => {
@@ -864,13 +1039,13 @@
           return;
         }
 
-        const allScores = await fetchRemoteScoresWithKeys();
-        const alreadyPlayed = allScores.some(item =>
+        const localScores = loadLocalScores();
+        const alreadyPlayedLocal = localScores.some(item =>
           (item.quizId || "tur_ilk_001") === activeQuizId &&
           normalizeName(item.name) === normName
         );
 
-        if (alreadyPlayed) {
+        if (alreadyPlayedLocal) {
           localStorage.setItem(localKey, "1");
           errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.`;
           errEl.classList.remove("hidden");
@@ -1023,13 +1198,7 @@
         }
 
         try {
-          const remoteList = await fetchRemoteScoresWithKeys();
-          const existsRemote = remoteList.some(
-            item => (item.quizId || "tur_ilk_001") === currentQuizId && normalizeName(item.name) === normName
-          );
-          if (!existsRemote) {
-            await dbPost("scores", entry);
-          }
+          await dbPost("scores", entry, false);
         } catch {}
       }
 
@@ -1037,21 +1206,17 @@
       showScreen("resultScreen");
     }
 
-    function openAdminModal() {
+    async function openAdminModal() {
       clearInterval(timer);
-      document.getElementById("pinInput").value = "";
-      document.getElementById("pinErr").classList.add("hidden");
-      showScreen("pinScreen");
-    }
-
-    async function checkPin() {
-      const val = document.getElementById("pinInput").value.trim();
-      if (val === ADMIN_PIN) {
+      const token = await refreshAdminTokenIfNeeded();
+      if (token) {
         await loadAdminPanel();
         showScreen("adminScreen");
-      } else {
-        document.getElementById("pinErr").classList.remove("hidden");
+        return;
       }
+      document.getElementById("authPassword").value = "";
+      document.getElementById("authErr").classList.add("hidden");
+      showScreen("authScreen");
     }
 
     function clearQuestionEditor() {
@@ -1208,18 +1373,19 @@
         questions: structuredClone(draftQuestions)
       };
 
-      config = updated;
-      saveLocalConfig(updated);
-      applyConfigToHome(updated);
-
       const msg = document.getElementById("adminSaveMsg");
       try {
-        await dbPut("config", updated);
+        await dbPut("config", updated, true);
+        config = updated;
+        saveLocalConfig(updated);
+        applyConfigToHome(updated);
         msg.textContent = `✓ ${updated.questions.length} suallı yeni tur yadda saxlanıldı (Avtomatik bağlanma: ${updated.autoCloseTime}).`;
-      } catch {
-        msg.textContent = "✓ Yerli yadda saxlanıldı (bazaya qoşulmada fasilə yarandı).";
+        msg.classList.remove("hidden");
+      } catch (err) {
+        if (handleAuthError(err)) return;
+        msg.textContent = "✕ Bazaya yazmaq mümkün olmadı. Firebase Rules və girişi yoxlayın.";
+        msg.classList.remove("hidden");
       }
-      msg.classList.remove("hidden");
     }
 
     function formatDetailsHtml(item) {
@@ -1280,7 +1446,15 @@
       cumBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#b9a892;">Yüklənir...</td></tr>`;
       tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#b9a892;">Yüklənir...</td></tr>`;
 
-      const scores = await fetchRemoteScoresWithKeys();
+      let scores = [];
+      try {
+        scores = await fetchAdminScoresWithKeys();
+      } catch (err) {
+        if (handleAuthError(err)) return;
+        cumBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#ff9c92;">Nəticələri oxumaq mümkün olmadı</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#ff9c92;">Nəticələri oxumaq mümkün olmadı</td></tr>`;
+        return;
+      }
 
       const cumRows = buildCumulativeRows(scores);
       cumBody.innerHTML = "";
@@ -1328,22 +1502,27 @@
       if (!recordKey) return;
       if (!confirm("Bu iştirakçının həmin turdakı qeydini silib təkrar girişinə icazə vermək istəyirsiniz?")) return;
 
-      const list = loadLocalScores().filter(x => x._key !== recordKey);
-      saveLocalScores(list);
-
       try {
-        await dbDelete(`scores/${recordKey}`);
-      } catch {}
-      await renderAdminLeaderboards();
+        await dbDelete(`scores/${recordKey}`, true);
+        const list = loadLocalScores().filter(x => x._key !== recordKey);
+        saveLocalScores(list);
+        await renderAdminLeaderboards();
+      } catch (err) {
+        if (handleAuthError(err)) return;
+        alert("Qeydi silmək mümkün olmadı.");
+      }
     }
 
     async function clearLeaderboard() {
       if (!confirm("Bütün nəticələri silmək istəyirsiniz?")) return;
-      saveLocalScores([]);
       try {
-        await dbDelete("scores");
-      } catch {}
-      await renderAdminLeaderboards();
+        await dbDelete("scores", true);
+        saveLocalScores([]);
+        await renderAdminLeaderboards();
+      } catch (err) {
+        if (handleAuthError(err)) return;
+        alert("Nəticələri silmək mümkün olmadı.");
+      }
     }
 
     function escapeHtml(str) {
