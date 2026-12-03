@@ -261,6 +261,7 @@
     }
 
     input[type="text"],
+    input[type="email"],
     input[type="password"],
     select {
       width: 100%;
@@ -443,6 +444,20 @@
       gap: 10px;
     }
 
+    .admin-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #0b1c15;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+    }
+
     .msg-err {
       color: #ff9c92;
       font-size: 0.88rem;
@@ -473,7 +488,7 @@
         <a class="nav-link" href="./">← Yarışma səhifəsinə qayıt</a>
         <a class="nav-link" href="./elanlar.html">📢 Məclislər və Elanlar</a>
       </div>
-      <button class="admin-btn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
+      <button class="admin-btn" id="topAdminBtn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
     </div>
 
     <section class="card">
@@ -538,14 +553,24 @@
 
     <section id="adminBox" class="card hidden">
       <h2>Xətm İdarəetməsi</h2>
-      <div id="pinStep">
-        <label for="pinInput">PİN kod</label>
-        <input type="password" id="pinInput" placeholder="1453" />
-        <div id="pinErr" class="msg-err hidden">PİN kod yanlışdır.</div>
-        <button class="btn-secondary" type="button" onclick="checkPin()">Daxil ol</button>
+
+      <div id="loginStep">
+        <label for="adminEmailInput">İdarəçi E-poçtu</label>
+        <input type="email" id="adminEmailInput" value="rasulullah2014@gmail.com" autocomplete="username" />
+
+        <label for="adminPasswordInput">Şifrə</label>
+        <input type="password" id="adminPasswordInput" placeholder="Şifrənizi daxil edin" autocomplete="current-password" />
+
+        <div id="loginErr" class="msg-err hidden"></div>
+        <button class="btn-secondary" id="loginBtn" type="button" onclick="loginAdmin()">Daxil ol</button>
       </div>
 
       <div id="adminControls" class="hidden">
+        <div class="admin-status-bar">
+          <div>Daxil olundu: <strong id="loggedAdminEmail">rasulullah2014@gmail.com</strong></div>
+          <button type="button" class="btn-small-del" onclick="logoutAdmin()">Çıxış et</button>
+        </div>
+
         <label for="xetmTitleInput">Aktiv xətmin başlığı</label>
         <input type="text" id="xetmTitleInput" placeholder="Məsələn: Xətm Lövhəsi (30 Cüz)" />
 
@@ -580,12 +605,36 @@
     </section>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
-    const ADMIN_PIN = "1453";
+    const ADMIN_EMAIL = "rasulullah2014@gmail.com";
     const LOCAL_KEY = "maarif_xetm_v2";
     const LEGACY_KEY = "maarif_xetm_v1";
     const GENERAL_INTENTION = "Ümumi mərhum və mərhumələrin ruhuna";
+
+    const firebaseConfig = {
+      databaseURL: DB_URL
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    let currentUser = null;
+
+    function isAuthorizedAdmin(user) {
+      return Boolean(
+        user &&
+        user.email &&
+        user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
+      );
+    }
 
     function createDefaultKhatm(id = "xetm_1", title = "Xətm Lövhəsi (30 Cüz)") {
       return {
@@ -625,6 +674,16 @@
 
     function clearErr() {
       document.getElementById("errBox").classList.add("hidden");
+    }
+
+    function showLoginErr(text) {
+      const el = document.getElementById("loginErr");
+      el.textContent = text;
+      el.classList.remove("hidden");
+    }
+
+    function clearLoginErr() {
+      document.getElementById("loginErr").classList.add("hidden");
     }
 
     function showAdminMsg(text) {
@@ -713,17 +772,33 @@
     }
 
     async function saveState() {
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(appData));
+      if (!isAuthorizedAdmin(currentUser)) {
+        showErr("Bu əməliyyat yalnız daxil olmuş idarəçi (rasulullah2014@gmail.com) üçün icazəlidir.");
+        return false;
+      }
+
       try {
-        await fetch(`${DB_URL}/xetm.json`, {
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch(`${DB_URL}/xetm.json?auth=${encodeURIComponent(idToken)}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(appData)
         });
-      } catch {}
-      render();
-      if (!document.getElementById("adminControls").classList.contains("hidden")) {
-        syncAdminInputs();
+
+        if (!res.ok) {
+          showErr("Bazaya yazma zamanı icazə xətası baş verdi. İdarəçi hesabıyla daxil olduğunuzdan əmin olun.");
+          return false;
+        }
+
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(appData));
+        render();
+        if (!document.getElementById("adminControls").classList.contains("hidden")) {
+          syncAdminInputs();
+        }
+        return true;
+      } catch {
+        showErr("Şəbəkə və ya Firebase bağlantısında xəta baş verdi.");
+        return false;
       }
     }
 
@@ -896,6 +971,11 @@
 
     async function takeJuz(key) {
       clearErr();
+      if (!isAuthorizedAdmin(currentUser)) {
+        showErr("Cüz qeydiyyatı yalnız daxil olmuş idarəçi (rasulullah2014@gmail.com) tərəfindən aparılır. Yuxarıdakı '🔒 İdarəçi' düyməsi ilə daxil olun.");
+        return;
+      }
+
       const khatm = getActiveKhatm();
       if (!khatm) return;
 
@@ -906,18 +986,36 @@
       }
 
       const dedication = document.getElementById("readerDedicationSelect").value || GENERAL_INTENTION;
+      const previous = khatm.juz[key];
       khatm.juz[key] = { name, dedication, done: false };
-      await saveState();
+      const saved = await saveState();
+      if (!saved) {
+        if (previous) {
+          khatm.juz[key] = previous;
+        } else {
+          delete khatm.juz[key];
+        }
+        render();
+      }
     }
 
     async function completeJuz(key) {
       clearErr();
+      if (!isAuthorizedAdmin(currentUser)) {
+        showErr("Cüz statusunun yenilənməsi yalnız daxil olmuş idarəçi üçün icazəlidir.");
+        return;
+      }
+
       const khatm = getActiveKhatm();
       if (!khatm) return;
       const current = khatm.juz[key];
       if (!current) return;
       khatm.juz[key] = { ...current, done: true };
-      await saveState();
+      const saved = await saveState();
+      if (!saved) {
+        khatm.juz[key] = current;
+        render();
+      }
     }
 
     function toggleAdminBox() {
@@ -926,26 +1024,41 @@
       box.classList.toggle("hidden");
 
       if (willOpen) {
-        document.getElementById("pinErr").classList.add("hidden");
+        clearLoginErr();
         document.getElementById("adminMsg").classList.add("hidden");
-        const pinInput = document.getElementById("pinInput");
-        pinInput.value = "";
         box.scrollIntoView({ behavior: "smooth", block: "start" });
-        setTimeout(() => pinInput.focus(), 120);
+        if (!isAuthorizedAdmin(currentUser)) {
+          setTimeout(() => document.getElementById("adminPasswordInput").focus(), 120);
+        }
       }
     }
 
-    function checkPin() {
-      const val = document.getElementById("pinInput").value.trim();
-      const pinErr = document.getElementById("pinErr");
-      if (val === ADMIN_PIN) {
-        pinErr.classList.add("hidden");
-        document.getElementById("pinStep").classList.add("hidden");
-        document.getElementById("adminControls").classList.remove("hidden");
-        syncAdminInputs();
-      } else {
-        pinErr.classList.remove("hidden");
+    async function loginAdmin() {
+      clearLoginErr();
+      const email = document.getElementById("adminEmailInput").value.trim();
+      const password = document.getElementById("adminPasswordInput").value;
+
+      if (!email || !password) {
+        showLoginErr("Zəhmət olmasa e-poçt və şifrəni daxil edin.");
+        return;
       }
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        if (!isAuthorizedAdmin(cred.user)) {
+          await signOut(auth);
+          showLoginErr("Bu hesab idarəçi (rasulullah2014@gmail.com) deyil.");
+          return;
+        }
+        document.getElementById("adminPasswordInput").value = "";
+      } catch (err) {
+        showLoginErr("Giriş uğursuz oldu. E-poçt və ya şifrə yanlışdır.");
+      }
+    }
+
+    async function logoutAdmin() {
+      clearLoginErr();
+      await signOut(auth);
     }
 
     function syncAdminInputs() {
@@ -958,15 +1071,21 @@
     async function saveCurrentKhatmMeta() {
       const khatm = getActiveKhatm();
       if (!khatm) return;
+      const prevTitle = khatm.title;
       const title = document.getElementById("xetmTitleInput").value.trim();
       if (title) {
         khatm.title = title;
       }
-      await saveState();
-      showAdminMsg("✓ Xətm başlığı yadda saxlanıldı.");
+      const saved = await saveState();
+      if (saved) {
+        showAdminMsg("✓ Xətm başlığı yadda saxlanıldı.");
+      } else {
+        khatm.title = prevTitle;
+      }
     }
 
     async function createNewKhatm() {
+      const prevActiveId = appData.activeId;
       const count = Object.keys(appData.khatms).length + 1;
       const newId = "xetm_" + Date.now().toString(36);
       const customTitle = document.getElementById("xetmTitleInput").value.trim();
@@ -974,8 +1093,13 @@
 
       appData.khatms[newId] = createDefaultKhatm(newId, newTitle);
       appData.activeId = newId;
-      await saveState();
-      showAdminMsg(`✓ Yeni xətm yaradıldı: "${newTitle}"`);
+      const saved = await saveState();
+      if (saved) {
+        showAdminMsg(`✓ Yeni xətm yaradıldı: "${newTitle}"`);
+      } else {
+        delete appData.khatms[newId];
+        appData.activeId = prevActiveId;
+      }
     }
 
     async function addOrUpdateDeceased() {
@@ -989,6 +1113,7 @@
       }
 
       const deadline = document.getElementById("deadlineInput").value.trim();
+      const prevDeceased = Array.isArray(khatm.deceased) ? [...khatm.deceased] : [];
 
       const record = {
         id: "d_" + Date.now().toString(36),
@@ -996,25 +1121,26 @@
         deadline
       };
 
-      if (!Array.isArray(khatm.deceased)) {
-        khatm.deceased = [];
-      }
-
-      const existingIdx = khatm.deceased.findIndex(
+      const nextDeceased = [...prevDeceased];
+      const existingIdx = nextDeceased.findIndex(
         d => String(d.name || "").toLowerCase() === name.toLowerCase()
       );
 
       if (existingIdx >= 0) {
-        khatm.deceased[existingIdx] = { ...khatm.deceased[existingIdx], ...record };
+        nextDeceased[existingIdx] = { ...nextDeceased[existingIdx], ...record };
       } else {
-        khatm.deceased.push(record);
+        nextDeceased.push(record);
       }
 
-      document.getElementById("deceasedNameInput").value = "";
-      document.getElementById("deadlineInput").value = "";
-
-      await saveState();
-      showAdminMsg(`✓ "${name}" siyahıya əlavə edildi / yeniləndi.`);
+      khatm.deceased = nextDeceased;
+      const saved = await saveState();
+      if (saved) {
+        document.getElementById("deceasedNameInput").value = "";
+        document.getElementById("deadlineInput").value = "";
+        showAdminMsg(`✓ "${name}" siyahıya əlavə edildi / yeniləndi.`);
+      } else {
+        khatm.deceased = prevDeceased;
+      }
     }
 
     function renderAdminDeceasedList() {
@@ -1058,26 +1184,67 @@
     async function removeDeceased(idx) {
       const khatm = getActiveKhatm();
       if (!khatm || !Array.isArray(khatm.deceased)) return;
+      const prevDeceased = [...khatm.deceased];
       khatm.deceased.splice(idx, 1);
-      await saveState();
-      showAdminMsg("✓ Qeyd siyahıdan silindi.");
+      const saved = await saveState();
+      if (saved) {
+        showAdminMsg("✓ Qeyd siyahıdan silindi.");
+      } else {
+        khatm.deceased = prevDeceased;
+      }
     }
 
     async function resetCurrentJuz() {
       const khatm = getActiveKhatm();
       if (!khatm) return;
       if (!confirm("Bu xətmin bütün 30 cüzünü sıfırlayıb yenidən açmaq istəyirsiniz?")) return;
+      const prevJuz = { ...khatm.juz };
       khatm.juz = {};
-      await saveState();
-      showAdminMsg("✓ Aktiv xətmin bütün 30 cüzü sıfırlandı.");
+      const saved = await saveState();
+      if (saved) {
+        showAdminMsg("✓ Aktiv xətmin bütün 30 cüzü sıfırlandı.");
+      } else {
+        khatm.juz = prevJuz;
+      }
     }
 
-    document.getElementById("pinInput").addEventListener("keydown", function (e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        checkPin();
+    onAuthStateChanged(auth, (user) => {
+      currentUser = isAuthorizedAdmin(user) ? user : null;
+      const loginStep = document.getElementById("loginStep");
+      const adminControls = document.getElementById("adminControls");
+      const topAdminBtn = document.getElementById("topAdminBtn");
+      const loggedEmailEl = document.getElementById("loggedAdminEmail");
+
+      if (currentUser) {
+        loginStep.classList.add("hidden");
+        adminControls.classList.remove("hidden");
+        loggedEmailEl.textContent = currentUser.email;
+        topAdminBtn.textContent = "🔓 İdarəçi (Aktiv)";
+        syncAdminInputs();
+      } else {
+        loginStep.classList.remove("hidden");
+        adminControls.classList.add("hidden");
+        topAdminBtn.textContent = "🔒 İdarəçi";
       }
     });
+
+    document.getElementById("adminPasswordInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        loginAdmin();
+      }
+    });
+
+    window.toggleAdminBox = toggleAdminBox;
+    window.loginAdmin = loginAdmin;
+    window.logoutAdmin = logoutAdmin;
+    window.saveCurrentKhatmMeta = saveCurrentKhatmMeta;
+    window.createNewKhatm = createNewKhatm;
+    window.addOrUpdateDeceased = addOrUpdateDeceased;
+    window.fillDeceasedForEdit = fillDeceasedForEdit;
+    window.removeDeceased = removeDeceased;
+    window.resetCurrentJuz = resetCurrentJuz;
+    window.render = render;
 
     loadState();
   </script>
