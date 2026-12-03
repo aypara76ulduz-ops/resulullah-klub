@@ -1,1 +1,796 @@
 
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>"Rəsulullah" adına Maarif Klubu — Məclislər və Elanlar</title>
+  <style>
+    :root {
+      --bg: #081510;
+      --card: #0f241c;
+      --card-2: #163328;
+      --border: #285241;
+      --gold: #ebd0a2;
+      --gold-soft: #c9a76e;
+      --text: #f3f7f4;
+      --muted: #a6bdb2;
+      --ok: #2e7d5b;
+      --urgent-bg: rgba(158, 59, 51, 0.22);
+      --urgent-border: rgba(255, 130, 118, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top, #15382b 0%, var(--bg) 68%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link, .admin-btn {
+      background: rgba(235, 208, 162, 0.14);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .nav-link:hover, .admin-btn:hover {
+      background: rgba(235, 208, 162, 0.25);
+      border-color: var(--gold);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      text-align: center;
+      font-size: 0.78rem;
+      letter-spacing: 2px;
+      color: var(--gold-soft);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.5rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    h3 {
+      font-size: 0.98rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+    }
+
+    .section-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(235, 208, 162, 0.24), rgba(46, 125, 91, 0.35));
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .item-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .majlis-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .majlis-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .majlis-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .type-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(235, 208, 162, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(235, 208, 162, 0.35);
+    }
+
+    .majlis-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px 12px;
+      background: #0b1c15;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .majlis-meta span strong {
+      color: var(--gold);
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 2px;
+    }
+
+    .majlis-note {
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .notice-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .notice-card.urgent {
+      background: var(--urgent-bg);
+      border-color: var(--urgent-border);
+    }
+
+    .notice-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .notice-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .notice-date {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .urgent-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #ffd1cc;
+      background: rgba(158, 59, 51, 0.45);
+      border: 1px solid rgba(255, 130, 118, 0.5);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+
+    .empty-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--gold);
+      margin-bottom: 5px;
+      margin-top: 10px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    textarea,
+    select {
+      width: 100%;
+      background: #091812;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--gold);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 12px;
+      font-weight: 600;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--gold);
+    }
+
+    .admin-entry {
+      background: #0b1c15;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .btn-small {
+      background: var(--card-2);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .btn-small-del {
+      background: rgba(158, 59, 51, 0.22);
+      color: #ffb4ac;
+      border: 1px solid rgba(255, 130, 118, 0.35);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .msg-err {
+      color: #ff9c92;
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+
+    .msg-ok {
+      color: #7ee0b3;
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 640px) {
+      .form-row, .majlis-meta {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div class="nav-group">
+        <a class="nav-link" href="./">← Bilik yarışması</a>
+        <a class="nav-link" href="./xetm.html">📖 Xətm lövhəsi</a>
+      </div>
+      <button class="admin-btn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
+    </div>
+
+    <section class="card">
+      <div class="badge">✦ Camaat və Maarif ✦</div>
+      <h1>"Rəsulullah" adına Maarif Klubu</h1>
+      <p class="subtitle">Məclislər və Elanlar Lövhəsi</p>
+
+      <div class="section-tabs">
+        <button type="button" class="tab-btn active" id="tabAll" onclick="setFilterTab('all')">Hamısı</button>
+        <button type="button" class="tab-btn" id="tabMajlis" onclick="setFilterTab('majlis')">Məclislər</button>
+        <button type="button" class="tab-btn" id="tabNotices" onclick="setFilterTab('notices')">Elanlar</button>
+      </div>
+
+      <div id="majlisSection">
+        <h2>Məclislər</h2>
+        <div class="item-grid" id="majlisList"></div>
+      </div>
+
+      <hr id="sectionDivider" style="border: none; border-top: 1px solid var(--border); margin: 20px 0;" />
+
+      <div id="noticesSection">
+        <h2>Elanlar</h2>
+        <div class="item-grid" id="noticesList"></div>
+      </div>
+    </section>
+
+    <section id="adminBox" class="card hidden">
+      <h2>Məclis və Elan İdarəetməsi</h2>
+
+      <div id="pinStep">
+        <label for="pinInput">PİN kod</label>
+        <input type="password" id="pinInput" placeholder="1453" />
+        <div id="pinErr" class="msg-err hidden">PİN kod yanlışdır.</div>
+        <button class="btn-secondary" type="button" onclick="checkPin()">Daxil ol</button>
+      </div>
+
+      <div id="adminControls" class="hidden">
+        <h3>Yeni məclis əlavə et / yenilə</h3>
+
+        <div class="form-row">
+          <div>
+            <label for="majlisTitleInput">Məclisin adı / kimə aid olduğu</label>
+            <input type="text" id="majlisTitleInput" placeholder="Məsələn: Mərhum Əli bəyin üç məclisi" />
+          </div>
+          <div>
+            <label for="majlisTypeInput">Məclis növü</label>
+            <input type="text" id="majlisTypeInput" placeholder="Məsələn: Üç məclisi / Cümə axşamı / Qırxı / İl" />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="majlisDateInput">Tarix</label>
+            <input type="text" id="majlisDateInput" placeholder="Məsələn: 05.12.2026" />
+          </div>
+          <div>
+            <label for="majlisTimeInput">Saat</label>
+            <input type="text" id="majlisTimeInput" placeholder="Məsələn: 14:00" />
+          </div>
+        </div>
+
+        <label for="majlisPlaceInput">Məkan / Ünvan</label>
+        <input type="text" id="majlisPlaceInput" placeholder="Məsələn: Güzdək qəsəbəsi, məscid / ev ünvanı" />
+
+        <label for="majlisNoteInput">Qeyd</label>
+        <textarea id="majlisNoteInput" rows="2" placeholder="Əlavə məlumat, ehsan qeydi və s..."></textarea>
+
+        <button class="btn-secondary" type="button" onclick="saveMajlisItem()">➕ Məclisi yadda saxla</button>
+        <div id="adminMajlisList"></div>
+
+        <hr style="border: none; border-top: 1px solid var(--border); margin: 20px 0;" />
+
+        <h3>Yeni elan əlavə et</h3>
+
+        <label for="noticeTitleInput">Elanın başlığı</label>
+        <input type="text" id="noticeTitleInput" placeholder="Məsələn: Cümə xətmi və bilik yarışması" />
+
+        <label for="noticeTextInput">Elanın mətni</label>
+        <textarea id="noticeTextInput" rows="2" placeholder="Elan mətnini yazın..."></textarea>
+
+        <label class="check-row">
+          <input type="checkbox" id="noticeUrgentInput" />
+          <span>Vacib elan kimi işarələ</span>
+        </label>
+
+        <button class="btn-secondary" type="button" onclick="addNoticeItem()">📢 Elanı əlavə et</button>
+        <div id="adminNoticesList"></div>
+
+        <div id="adminMsg" class="msg-ok hidden"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
+    const ADMIN_PIN = "1453";
+    const LOCAL_KEY = "maarif_elanlar_v1";
+
+    let boardData = {
+      majlis: [],
+      notices: []
+    };
+
+    let activeTab = "all";
+    let editingMajlisId = null;
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function showAdminMsg(text) {
+      const el = document.getElementById("adminMsg");
+      el.textContent = text;
+      el.classList.remove("hidden");
+    }
+
+    function normalizeBoardData(raw) {
+      if (!raw || typeof raw !== "object") {
+        return { majlis: [], notices: [] };
+      }
+      return {
+        majlis: Array.isArray(raw.majlis) ? raw.majlis : [],
+        notices: Array.isArray(raw.notices) ? raw.notices : []
+      };
+    }
+
+    async function loadBoard() {
+      try {
+        const res = await fetch(`${DB_URL}/elanlar.json`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === "object") {
+            boardData = normalizeBoardData(data);
+            localStorage.setItem(LOCAL_KEY, JSON.stringify(boardData));
+            renderBoard();
+            return;
+          }
+        }
+      } catch {}
+
+      try {
+        const cached = localStorage.getItem(LOCAL_KEY);
+        if (cached) {
+          boardData = normalizeBoardData(JSON.parse(cached));
+        }
+      } catch {}
+
+      renderBoard();
+    }
+
+    async function saveBoard() {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(boardData));
+      try {
+        await fetch(`${DB_URL}/elanlar.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(boardData)
+        });
+      } catch {}
+      renderBoard();
+      if (!document.getElementById("adminControls").classList.contains("hidden")) {
+        renderAdminLists();
+      }
+    }
+
+    function setFilterTab(tab) {
+      activeTab = tab;
+      document.getElementById("tabAll").classList.toggle("active", tab === "all");
+      document.getElementById("tabMajlis").classList.toggle("active", tab === "majlis");
+      document.getElementById("tabNotices").classList.toggle("active", tab === "notices");
+
+      const majlisSec = document.getElementById("majlisSection");
+      const noticesSec = document.getElementById("noticesSection");
+      const divider = document.getElementById("sectionDivider");
+
+      majlisSec.classList.toggle("hidden", tab === "notices");
+      noticesSec.classList.toggle("hidden", tab === "majlis");
+      divider.classList.toggle("hidden", tab !== "all");
+    }
+
+    function renderBoard() {
+      const majlisEl = document.getElementById("majlisList");
+      majlisEl.innerHTML = "";
+
+      if (!boardData.majlis.length) {
+        majlisEl.innerHTML = `<div class="empty-box">Hazırda qeyd olunmuş məclis yoxdur.</div>`;
+      } else {
+        boardData.majlis.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "majlis-card";
+          card.innerHTML = `
+            <div class="majlis-top">
+              <div class="majlis-title">${escapeHtml(item.title)}</div>
+              ${item.type ? `<span class="type-pill">${escapeHtml(item.type)}</span>` : ""}
+            </div>
+            <div class="majlis-meta">
+              <span><strong>Tarix</strong>${escapeHtml(item.date || "—")}</span>
+              <span><strong>Saat</strong>${escapeHtml(item.time || "—")}</span>
+              <span><strong>Məkan / Ünvan</strong>${escapeHtml(item.place || "—")}</span>
+            </div>
+            <div class="majlis-note"><strong style="color:var(--gold-soft);">Qeyd:</strong> ${escapeHtml(item.note || "—")}</div>
+          `;
+          majlisEl.appendChild(card);
+        });
+      }
+
+      const noticesEl = document.getElementById("noticesList");
+      noticesEl.innerHTML = "";
+
+      if (!boardData.notices.length) {
+        noticesEl.innerHTML = `<div class="empty-box">Hazırda yeni elan yoxdur.</div>`;
+      } else {
+        boardData.notices.forEach(item => {
+          const card = document.createElement("div");
+          card.className = `notice-card ${item.urgent ? "urgent" : ""}`;
+          card.innerHTML = `
+            <div class="notice-header">
+              <div class="notice-title">
+                ${item.urgent ? `<span class="urgent-tag">VACİB</span>` : ""}
+                ${escapeHtml(item.title)}
+              </div>
+              <div class="notice-date">${escapeHtml(item.createdAt || "")}</div>
+            </div>
+            <div class="majlis-note">${escapeHtml(item.text || "")}</div>
+          `;
+          noticesEl.appendChild(card);
+        });
+      }
+    }
+
+    function toggleAdminBox() {
+      const box = document.getElementById("adminBox");
+      const willOpen = box.classList.contains("hidden");
+      box.classList.toggle("hidden");
+
+      if (willOpen) {
+        document.getElementById("pinErr").classList.add("hidden");
+        document.getElementById("adminMsg").classList.add("hidden");
+        const pinInput = document.getElementById("pinInput");
+        pinInput.value = "";
+        box.scrollIntoView({ behavior: "smooth", block: "start" });
+        setTimeout(() => pinInput.focus(), 120);
+      }
+    }
+
+    function checkPin() {
+      const val = document.getElementById("pinInput").value.trim();
+      const pinErr = document.getElementById("pinErr");
+      if (val === ADMIN_PIN) {
+        pinErr.classList.add("hidden");
+        document.getElementById("pinStep").classList.add("hidden");
+        document.getElementById("adminControls").classList.remove("hidden");
+        renderAdminLists();
+      } else {
+        pinErr.classList.remove("hidden");
+      }
+    }
+
+    function clearMajlisForm() {
+      editingMajlisId = null;
+      document.getElementById("majlisTitleInput").value = "";
+      document.getElementById("majlisTypeInput").value = "";
+      document.getElementById("majlisDateInput").value = "";
+      document.getElementById("majlisTimeInput").value = "";
+      document.getElementById("majlisPlaceInput").value = "";
+      document.getElementById("majlisNoteInput").value = "";
+    }
+
+    async function saveMajlisItem() {
+      const title = document.getElementById("majlisTitleInput").value.trim();
+      if (!title) {
+        alert("Zəhmət olmasa məclisin adını yazın.");
+        return;
+      }
+
+      const entry = {
+        id: editingMajlisId || ("m_" + Date.now().toString(36)),
+        title,
+        type: document.getElementById("majlisTypeInput").value.trim(),
+        date: document.getElementById("majlisDateInput").value.trim(),
+        time: document.getElementById("majlisTimeInput").value.trim(),
+        place: document.getElementById("majlisPlaceInput").value.trim(),
+        note: document.getElementById("majlisNoteInput").value.trim()
+      };
+
+      if (editingMajlisId) {
+        const idx = boardData.majlis.findIndex(x => x.id === editingMajlisId);
+        if (idx >= 0) {
+          boardData.majlis[idx] = entry;
+        } else {
+          boardData.majlis.unshift(entry);
+        }
+      } else {
+        boardData.majlis.unshift(entry);
+      }
+
+      clearMajlisForm();
+      await saveBoard();
+      showAdminMsg("✓ Məclis məlumatı yadda saxlanıldı.");
+    }
+
+    function editMajlisItem(id) {
+      const item = boardData.majlis.find(x => x.id === id);
+      if (!item) return;
+      editingMajlisId = item.id;
+      document.getElementById("majlisTitleInput").value = item.title || "";
+      document.getElementById("majlisTypeInput").value = item.type || "";
+      document.getElementById("majlisDateInput").value = item.date || "";
+      document.getElementById("majlisTimeInput").value = item.time || "";
+      document.getElementById("majlisPlaceInput").value = item.place || "";
+      document.getElementById("majlisNoteInput").value = item.note || "";
+    }
+
+    async function deleteMajlisItem(id) {
+      if (!confirm("Bu məclisi silmək istəyirsiniz?")) return;
+      boardData.majlis = boardData.majlis.filter(x => x.id !== id);
+      if (editingMajlisId === id) clearMajlisForm();
+      await saveBoard();
+      showAdminMsg("✓ Məclis silindi.");
+    }
+
+    async function addNoticeItem() {
+      const title = document.getElementById("noticeTitleInput").value.trim();
+      const text = document.getElementById("noticeTextInput").value.trim();
+      const urgent = document.getElementById("noticeUrgentInput").checked;
+
+      if (!title || !text) {
+        alert("Zəhmət olmasa elanın başlığını və mətnini yazın.");
+        return;
+      }
+
+      const now = new Date();
+      const createdAt = now.toLocaleDateString("az-AZ") + " " + now.toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" });
+
+      boardData.notices.unshift({
+        id: "n_" + Date.now().toString(36),
+        title,
+        text,
+        urgent,
+        createdAt
+      });
+
+      document.getElementById("noticeTitleInput").value = "";
+      document.getElementById("noticeTextInput").value = "";
+      document.getElementById("noticeUrgentInput").checked = false;
+
+      await saveBoard();
+      showAdminMsg("✓ Yeni elan əlavə edildi.");
+    }
+
+    async function deleteNoticeItem(id) {
+      if (!confirm("Bu elanı silmək istəyirsiniz?")) return;
+      boardData.notices = boardData.notices.filter(x => x.id !== id);
+      await saveBoard();
+      showAdminMsg("✓ Elan silindi.");
+    }
+
+    function renderAdminLists() {
+      const mList = document.getElementById("adminMajlisList");
+      mList.innerHTML = "";
+      boardData.majlis.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "admin-entry";
+        div.innerHTML = `
+          <div style="font-size:0.82rem;">
+            <strong style="color:var(--gold);">${escapeHtml(item.title)}</strong>
+            <div style="color:var(--muted);">
+              Tarix: ${escapeHtml(item.date || "—")} | Saat: ${escapeHtml(item.time || "—")} | Məkan: ${escapeHtml(item.place || "—")}
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button type="button" class="btn-small" onclick="editMajlisItem('${escapeHtml(item.id)}')">Dəyiş</button>
+            <button type="button" class="btn-small-del" onclick="deleteMajlisItem('${escapeHtml(item.id)}')">Sil</button>
+          </div>
+        `;
+        mList.appendChild(div);
+      });
+
+      const nList = document.getElementById("adminNoticesList");
+      nList.innerHTML = "";
+      boardData.notices.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "admin-entry";
+        div.innerHTML = `
+          <div style="font-size:0.82rem;">
+            <strong style="color:var(--gold);">${escapeHtml(item.title)}</strong>
+            <div style="color:var(--muted);">${escapeHtml(item.text || "")}</div>
+          </div>
+          <button type="button" class="btn-small-del" onclick="deleteNoticeItem('${escapeHtml(item.id)}')">Sil</button>
+        `;
+        nList.appendChild(div);
+      });
+    }
+
+    document.getElementById("pinInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        checkPin();
+      }
+    });
+
+    loadBoard();
+  </script>
+</body>
+</html>
