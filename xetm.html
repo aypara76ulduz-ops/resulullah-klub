@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>"Rəsulullah" adına Maarif Klubu — Məclislər və Elanlar</title>
+  <title>"Rəsulullah" adına Maarif Klubu — Xətm Lövhəsi</title>
   <style>
     :root {
       --bg: #081510;
@@ -15,8 +15,7 @@
       --text: #f3f7f4;
       --muted: #a6bdb2;
       --ok: #2e7d5b;
-      --urgent-bg: rgba(158, 59, 51, 0.22);
-      --urgent-border: rgba(255, 130, 118, 0.45);
+      --taken: #8a6428;
     }
 
     * {
@@ -39,17 +38,12 @@
       margin: 0 auto;
     }
 
-    <div class="top-bar">
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <a class="nav-link" href="./">← Yarışma səhifəsinə qayıt</a>
-        <a class="nav-link" href="./elanlar.html">📢 Məclislər və Elanlar</a>
-      </div>
-      <button class="admin-btn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
-    </div>
-
-    .nav-group {
+    .top-bar {
       display: flex;
-      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
     }
 
@@ -99,7 +93,7 @@
     h2 {
       font-size: 1.15rem;
       color: var(--gold);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     h3 {
@@ -112,150 +106,139 @@
       text-align: center;
       color: var(--muted);
       font-size: 0.92rem;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    .section-tabs {
+    .khatm-tabs {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    .tab-btn {
+    .khatm-tab {
       background: var(--card-2);
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 7px 15px;
-      font-size: 0.85rem;
+      padding: 6px 14px;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       transition: 0.2s;
     }
 
-    .tab-btn.active {
+    .khatm-tab.active {
       background: linear-gradient(135deg, rgba(235, 208, 162, 0.24), rgba(46, 125, 91, 0.35));
       color: var(--gold);
       border-color: var(--gold);
     }
 
-    .item-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    .majlis-card {
+    .dedication-box {
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
     }
 
-    .majlis-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+    .dedication-label {
+      color: var(--gold-soft);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: block;
       margin-bottom: 8px;
+      text-align: center;
     }
 
-    .majlis-title {
-      font-size: 1.04rem;
-      font-weight: 700;
-      color: var(--gold);
-    }
-
-    .type-pill {
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: rgba(235, 208, 162, 0.14);
-      color: var(--gold);
-      border: 1px solid rgba(235, 208, 162, 0.35);
-    }
-
-    .majlis-meta {
+    .deceased-list {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px 12px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .deceased-card {
       background: #0b1c15;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
-      margin-bottom: 8px;
-      font-size: 0.85rem;
-      color: var(--muted);
     }
 
-    .majlis-meta span strong {
+    .deceased-name {
       color: var(--gold);
-      display: block;
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 2px;
-    }
-
-    .majlis-note {
-      font-size: 0.9rem;
-      color: var(--text);
-    }
-
-    .notice-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-    }
-
-    .notice-card.urgent {
-      background: var(--urgent-bg);
-      border-color: var(--urgent-border);
-    }
-
-    .notice-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      font-weight: 700;
+      font-size: 0.98rem;
       margin-bottom: 6px;
     }
 
-    .notice-title {
-      font-size: 1.02rem;
-      font-weight: 700;
-      color: var(--gold);
-    }
-
-    .notice-date {
-      font-size: 0.78rem;
+    .ceremony-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 10px;
+      font-size: 0.8rem;
       color: var(--muted);
     }
 
-    .urgent-tag {
-      font-size: 0.74rem;
-      font-weight: 700;
-      color: #ffd1cc;
-      background: rgba(158, 59, 51, 0.45);
-      border: 1px solid rgba(255, 130, 118, 0.5);
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-right: 6px;
+    .ceremony-grid span strong {
+      color: var(--text);
+      font-weight: 600;
     }
 
-    .empty-box {
+    .progress-wrap {
+      margin-bottom: 16px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #091812;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2e7d5b, #ebd0a2);
+      transition: width 0.25s ease;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
+      padding: 12px 8px;
       text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
       color: var(--muted);
-      font-size: 0.9rem;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold);
     }
 
     .form-row {
@@ -274,7 +257,7 @@
 
     input[type="text"],
     input[type="password"],
-    textarea,
+    input[type="date"],
     select {
       width: 100%;
       background: #091812;
@@ -287,21 +270,115 @@
     }
 
     input:focus,
-    textarea:focus,
     select:focus {
       outline: none;
       border-color: var(--gold);
     }
 
-    .check-row {
+    .toolbar-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .toolbar-row input[type="text"] {
+      flex: 1;
+      min-width: 190px;
+      margin-top: 0;
+    }
+
+    .filter-check {
       display: flex;
       align-items: center;
-      gap: 8px;
-      margin-top: 10px;
-      font-size: 0.88rem;
+      gap: 6px;
+      font-size: 0.86rem;
       color: var(--gold);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      border-radius: 10px;
       cursor: pointer;
       user-select: none;
+    }
+
+    .juz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .juz-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .juz-card.taken {
+      border-color: rgba(235, 208, 162, 0.55);
+      background: rgba(138, 100, 40, 0.24);
+    }
+
+    .juz-card.done {
+      border-color: rgba(88, 214, 157, 0.65);
+      background: rgba(46, 125, 91, 0.34);
+    }
+
+    .juz-num {
+      font-weight: 700;
+      color: var(--gold);
+      font-size: 1rem;
+    }
+
+    .juz-holder {
+      font-size: 0.8rem;
+      color: var(--text);
+      min-height: 2.2em;
+      word-break: break-word;
+    }
+
+    .juz-dedication-tag {
+      font-size: 0.74rem;
+      color: var(--gold-soft);
+      background: rgba(9, 24, 18, 0.65);
+      border: 1px solid rgba(235, 208, 162, 0.22);
+      border-radius: 6px;
+      padding: 3px 6px;
+      word-break: break-word;
+    }
+
+    .juz-free {
+      font-size: 0.8rem;
+      color: var(--muted);
+      min-height: 2.2em;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-take {
+      background: linear-gradient(135deg, #ebd0a2, #c89d5e);
+      color: #0d1d16;
+    }
+
+    .btn-done {
+      background: rgba(46, 125, 91, 0.45);
+      color: #b7f7da;
+      border: 1px solid rgba(88, 214, 157, 0.55);
     }
 
     .btn-secondary {
@@ -311,7 +388,7 @@
       padding: 10px 14px;
       border-radius: 10px;
       cursor: pointer;
-      margin-top: 12px;
+      margin-top: 10px;
       font-weight: 600;
     }
 
@@ -319,16 +396,15 @@
       border-color: var(--gold);
     }
 
-    .admin-entry {
-      background: #0b1c15;
-      border: 1px solid var(--border);
+    .btn-danger {
+      background: rgba(158, 59, 51, 0.28);
+      color: #ffb4ac;
+      border: 1px solid rgba(255, 130, 118, 0.4);
+      padding: 10px 14px;
       border-radius: 10px;
-      padding: 10px 12px;
-      margin-top: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-weight: 600;
     }
 
     .btn-small {
@@ -351,6 +427,18 @@
       cursor: pointer;
     }
 
+    .admin-deceased-item {
+      background: #0b1c15;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
     .msg-err {
       color: #ff9c92;
       font-size: 0.88rem;
@@ -367,8 +455,8 @@
       display: none !important;
     }
 
-    @media (max-width: 640px) {
-      .form-row, .majlis-meta {
+    @media (max-width: 600px) {
+      .form-row, .ceremony-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -377,40 +465,72 @@
 <body>
   <div class="container">
     <div class="top-bar">
-      <div class="nav-group">
-        <a class="nav-link" href="./">← Bilik yarışması</a>
-        <a class="nav-link" href="./xetm.html">📖 Xətm lövhəsi</a>
-      </div>
+      <a class="nav-link" href="./">← Yarışma səhifəsinə qayıt</a>
       <button class="admin-btn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
     </div>
 
     <section class="card">
-      <div class="badge">✦ Camaat və Maarif ✦</div>
+      <div class="badge">✦ İbadət və Maarif ✦</div>
       <h1>"Rəsulullah" adına Maarif Klubu</h1>
-      <p class="subtitle">Məclislər və Elanlar Lövhəsi</p>
+      <p class="subtitle" id="xetmTitle">Cümə Xətm Lövhəsi (30 Cüz)</p>
 
-      <div class="section-tabs">
-        <button type="button" class="tab-btn active" id="tabAll" onclick="setFilterTab('all')">Hamısı</button>
-        <button type="button" class="tab-btn" id="tabMajlis" onclick="setFilterTab('majlis')">Məclislər</button>
-        <button type="button" class="tab-btn" id="tabNotices" onclick="setFilterTab('notices')">Elanlar</button>
+      <div class="khatm-tabs" id="khatmTabs"></div>
+
+      <div class="dedication-box">
+        <span class="dedication-label">Ay ərzində anılan mərhum və mərhumələr / mərasim vaxtları</span>
+        <div class="deceased-list" id="deceasedDisplayList"></div>
       </div>
 
-      <div id="majlisSection">
-        <h2>Məclislər</h2>
-        <div class="item-grid" id="majlisList"></div>
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="progressTakenLabel">Götürülmə: 0%</span>
+          <span id="progressDoneLabel">Tamamlanma: 0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressBarFill"></div>
+        </div>
       </div>
 
-      <hr id="sectionDivider" style="border: none; border-top: 1px solid var(--border); margin: 20px 0;" />
-
-      <div id="noticesSection">
-        <h2>Elanlar</h2>
-        <div class="item-grid" id="noticesList"></div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Götürülüb</div>
+          <div class="stat-val" id="statTaken">0 / 30</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Tamamlanıb</div>
+          <div class="stat-val" id="statDone">0 / 30</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Boş cüz</div>
+          <div class="stat-val" id="statFree">30</div>
+        </div>
       </div>
+
+      <div class="form-row">
+        <div>
+          <label for="readerName">Ad və Soyadınız</label>
+          <input type="text" id="readerName" placeholder="Məsələn: Mirkazım Kazımlı" />
+        </div>
+        <div>
+          <label for="readerDedicationSelect">Kimin ruhuna oxuyursunuz?</label>
+          <select id="readerDedicationSelect"></select>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <input type="text" id="searchInput" placeholder="Cüz nömrəsi və ya oxuyan şəxsin adı üzrə axtar..." oninput="render()" />
+        <label class="filter-check">
+          <input type="checkbox" id="onlyFreeCheck" onchange="render()" />
+          <span>Yalnız boş cüzlər</span>
+        </label>
+      </div>
+
+      <div id="errBox" class="msg-err hidden"></div>
+      <div class="juz-grid" id="juzGrid"></div>
     </section>
 
     <section id="adminBox" class="card hidden">
-      <h2>Məclis və Elan İdarəetməsi</h2>
-
+      <h2>Xətm və Mərasim İdarəetməsi</h2>
       <div id="pinStep">
         <label for="pinInput">PİN kod</label>
         <input type="password" id="pinInput" placeholder="1453" />
@@ -419,57 +539,52 @@
       </div>
 
       <div id="adminControls" class="hidden">
-        <h3>Yeni məclis əlavə et / yenilə</h3>
+        <label for="xetmTitleInput">Aktiv xətmin başlığı</label>
+        <input type="text" id="xetmTitleInput" placeholder="Məsələn: Dekabr Xətmi — 1" />
+
+        <div class="toolbar-row">
+          <button class="btn-secondary" type="button" onclick="createNewKhatm()">➕ Yeni paralel / növbəti xətm yarat</button>
+          <button class="btn-secondary" type="button" onclick="saveCurrentKhatmMeta()">💾 Başlığı yadda saxla</button>
+        </div>
+
+        <hr style="border: none; border-top: 1px solid var(--border); margin: 18px 0;" />
+
+        <h3>Mərhum / Mərhumə əlavə et və ya yenilə</h3>
+        <label for="deceasedNameInput">Mərhum / Mərhumənin adı</label>
+        <input type="text" id="deceasedNameInput" placeholder="Məsələn: Mərhum Əli bəy / Mərhumə Leyla xanım" />
 
         <div class="form-row">
           <div>
-            <label for="majlisTitleInput">Məclisin adı / kimə aid olduğu</label>
-            <input type="text" id="majlisTitleInput" placeholder="Məsələn: Mərhum Əli bəyin üç məclisi" />
+            <label for="funeralDateInput">Dəfn günü</label>
+            <input type="text" id="funeralDateInput" placeholder="Məsələn: 02.12.2026" />
           </div>
           <div>
-            <label for="majlisTypeInput">Məclis növü</label>
-            <input type="text" id="majlisTypeInput" placeholder="Məsələn: Üç məclisi / Cümə axşamı / Qırxı / İl" />
+            <label for="thirdDayInput">Üç məclisi</label>
+            <input type="text" id="thirdDayInput" placeholder="Məsələn: 05.12.2026" />
           </div>
         </div>
 
         <div class="form-row">
           <div>
-            <label for="majlisDateInput">Tarix</label>
-            <input type="text" id="majlisDateInput" placeholder="Məsələn: 05.12.2026" />
+            <label for="thursdayInput">Cümə axşamı</label>
+            <input type="text" id="thursdayInput" placeholder="Məsələn: 03.12.2026 (Bu axşam)" />
           </div>
           <div>
-            <label for="majlisTimeInput">Saat</label>
-            <input type="text" id="majlisTimeInput" placeholder="Məsələn: 14:00" />
+            <label for="fortiethDayInput">Qırxı</label>
+            <input type="text" id="fortiethDayInput" placeholder="Məsələn: 11.01.2027" />
           </div>
         </div>
 
-        <label for="majlisPlaceInput">Məkan / Ünvan</label>
-        <input type="text" id="majlisPlaceInput" placeholder="Məsələn: Güzdək qəsəbəsi, məscid / ev ünvanı" />
+        <label for="firstYearInput">İli (1 illik mərasim)</label>
+        <input type="text" id="firstYearInput" placeholder="Məsələn: 02.12.2027" />
 
-        <label for="majlisNoteInput">Qeyd</label>
-        <textarea id="majlisNoteInput" rows="2" placeholder="Əlavə məlumat, ehsan qeydi və s..."></textarea>
+        <button class="btn-secondary" type="button" onclick="addOrUpdateDeceased()">➕ Mərhum / Mərhuməni siyahıya əlavə et</button>
 
-        <button class="btn-secondary" type="button" onclick="saveMajlisItem()">➕ Məclisi yadda saxla</button>
-        <div id="adminMajlisList"></div>
+        <div id="adminDeceasedList"></div>
 
-        <hr style="border: none; border-top: 1px solid var(--border); margin: 20px 0;" />
+        <hr style="border: none; border-top: 1px solid var(--border); margin: 18px 0;" />
 
-        <h3>Yeni elan əlavə et</h3>
-
-        <label for="noticeTitleInput">Elanın başlığı</label>
-        <input type="text" id="noticeTitleInput" placeholder="Məsələn: Cümə xətmi və bilik yarışması" />
-
-        <label for="noticeTextInput">Elanın mətni</label>
-        <textarea id="noticeTextInput" rows="2" placeholder="Elan mətnini yazın..."></textarea>
-
-        <label class="check-row">
-          <input type="checkbox" id="noticeUrgentInput" />
-          <span>Vacib elan kimi işarələ</span>
-        </label>
-
-        <button class="btn-secondary" type="button" onclick="addNoticeItem()">📢 Elanı əlavə et</button>
-        <div id="adminNoticesList"></div>
-
+        <button class="btn-danger" type="button" onclick="resetCurrentJuz()">🗑️ Aktiv xətmin bütün 30 cüzünü sıfırla</button>
         <div id="adminMsg" class="msg-ok hidden"></div>
       </div>
     </section>
@@ -478,15 +593,139 @@
   <script>
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
     const ADMIN_PIN = "1453";
-    const LOCAL_KEY = "maarif_elanlar_v1";
+    const LOCAL_KEY = "maarif_xetm_v2";
+    const LEGACY_KEY = "maarif_xetm_v1";
+    const GENERAL_INTENTION = "Ümumi mərhum və mərhumələrin ruhuna";
 
-    let boardData = {
-      majlis: [],
-      notices: []
+    function createDefaultKhatm(id = "xetm_1", title = "Cümə Xətm Lövhəsi (30 Cüz)") {
+      return {
+        id,
+        title,
+        deceased: [],
+        juz: {}
+      };
+    }
+
+    let appData = {
+      activeId: "xetm_1",
+      khatms: {
+        xetm_1: createDefaultKhatm("xetm_1", "Cümə Xətm Lövhəsi (30 Cüz)")
+      }
     };
 
-    let activeTab = "all";
-    let editingMajlisId = null;
+    function showErr(text) {
+      const el = document.getElementById("errBox");
+      el.textContent = text;
+      el.classList.remove("hidden");
+    }
+
+    function clearErr() {
+      document.getElementById("errBox").classList.add("hidden");
+    }
+
+    function showAdminMsg(text) {
+      const el = document.getElementById("adminMsg");
+      el.textContent = text;
+      el.classList.remove("hidden");
+    }
+
+    function normalizeAppData(raw) {
+      if (!raw || typeof raw !== "object") {
+        return {
+          activeId: "xetm_1",
+          khatms: { xetm_1: createDefaultKhatm() }
+        };
+      }
+
+      if (raw.khatms && typeof raw.khatms === "object" && Object.keys(raw.khatms).length > 0) {
+        const khatms = {};
+        for (const [k, v] of Object.entries(raw.khatms)) {
+          if (v && typeof v === "object") {
+            khatms[k] = {
+              id: k,
+              title: String(v.title || "Xətm Lövhəsi (30 Cüz)"),
+              deceased: Array.isArray(v.deceased) ? v.deceased : [],
+              juz: v.juz && typeof v.juz === "object" ? v.juz : {}
+            };
+          }
+        }
+        const keys = Object.keys(khatms);
+        const activeId = keys.includes(raw.activeId) ? raw.activeId : keys[0];
+        return { activeId, khatms };
+      }
+
+      const legacyDeceased = [];
+      if (raw.dedication && String(raw.dedication).trim() && String(raw.dedication).trim() !== GENERAL_INTENTION) {
+        legacyDeceased.push({
+          id: "d_legacy",
+          name: String(raw.dedication).trim(),
+          funeralDate: "",
+          thirdDay: "",
+          thursday: "",
+          fortiethDay: "",
+          firstYear: ""
+        });
+      }
+
+      return {
+        activeId: "xetm_1",
+        khatms: {
+          xetm_1: {
+            id: "xetm_1",
+            title: String(raw.title || "Cümə Xətm Lövhəsi (30 Cüz)"),
+            deceased: legacyDeceased,
+            juz: raw.juz && typeof raw.juz === "object" ? raw.juz : {}
+          }
+        }
+      };
+    }
+
+    function getActiveKhatm() {
+      const keys = Object.keys(appData.khatms);
+      if (!keys.includes(appData.activeId) && keys.length > 0) {
+        appData.activeId = keys[0];
+      }
+      return appData.khatms[appData.activeId];
+    }
+
+    async function loadState() {
+      try {
+        const res = await fetch(`${DB_URL}/xetm.json`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === "object") {
+            appData = normalizeAppData(data);
+            localStorage.setItem(LOCAL_KEY, JSON.stringify(appData));
+            render();
+            return;
+          }
+        }
+      } catch {}
+
+      try {
+        const cached = localStorage.getItem(LOCAL_KEY) || localStorage.getItem(LEGACY_KEY);
+        if (cached) {
+          appData = normalizeAppData(JSON.parse(cached));
+        }
+      } catch {}
+
+      render();
+    }
+
+    async function saveState() {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(appData));
+      try {
+        await fetch(`${DB_URL}/xetm.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(appData)
+        });
+      } catch {}
+      render();
+      if (!document.getElementById("adminControls").classList.contains("hidden")) {
+        syncAdminInputs();
+      }
+    }
 
     function escapeHtml(str) {
       return String(str || "")
@@ -497,124 +736,188 @@
         .replaceAll("'", "&#39;");
     }
 
-    function showAdminMsg(text) {
-      const el = document.getElementById("adminMsg");
-      el.textContent = text;
-      el.classList.remove("hidden");
-    }
+    function render() {
+      const khatm = getActiveKhatm();
+      if (!khatm) return;
 
-    function normalizeBoardData(raw) {
-      if (!raw || typeof raw !== "object") {
-        return { majlis: [], notices: [] };
+      document.getElementById("xetmTitle").textContent = khatm.title;
+
+      const tabsEl = document.getElementById("khatmTabs");
+      tabsEl.innerHTML = "";
+      Object.values(appData.khatms).forEach((item, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `khatm-tab ${item.id === appData.activeId ? "active" : ""}`;
+        btn.textContent = item.title || `Xətm ${idx + 1}`;
+        btn.onclick = () => {
+          appData.activeId = item.id;
+          clearErr();
+          render();
+          if (!document.getElementById("adminControls").classList.contains("hidden")) {
+            syncAdminInputs();
+          }
+        };
+        tabsEl.appendChild(btn);
+      });
+
+      const deceasedListEl = document.getElementById("deceasedDisplayList");
+      deceasedListEl.innerHTML = "";
+      if (!Array.isArray(khatm.deceased) || khatm.deceased.length === 0) {
+        deceasedListEl.innerHTML = `
+          <div class="deceased-card">
+            <div class="deceased-name">${escapeHtml(GENERAL_INTENTION)}</div>
+            <div style="font-size:0.8rem; color:var(--muted);">İdarəçi panelindən mərhum və mərhumələrin adlarını və mərasim vaxtlarını əlavə edə bilərsiniz.</div>
+          </div>
+        `;
+      } else {
+        khatm.deceased.forEach(person => {
+          const card = document.createElement("div");
+          card.className = "deceased-card";
+          card.innerHTML = `
+            <div class="deceased-name">${escapeHtml(person.name)}</div>
+            <div class="ceremony-grid">
+              <span><strong>Dəfn günü:</strong> ${escapeHtml(person.funeralDate || "—")}</span>
+              <span><strong>Üç məclisi:</strong> ${escapeHtml(person.thirdDay || "—")}</span>
+              <span><strong>Cümə axşamı:</strong> ${escapeHtml(person.thursday || "—")}</span>
+              <span><strong>Qırxı:</strong> ${escapeHtml(person.fortiethDay || "—")}</span>
+              <span style="grid-column: 1 / -1;"><strong>İli:</strong> ${escapeHtml(person.firstYear || "—")}</span>
+            </div>
+          `;
+          deceasedListEl.appendChild(card);
+        });
       }
-      return {
-        majlis: Array.isArray(raw.majlis) ? raw.majlis : [],
-        notices: Array.isArray(raw.notices) ? raw.notices : []
-      };
-    }
 
-    async function loadBoard() {
-      try {
-        const res = await fetch(`${DB_URL}/elanlar.json`, { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && typeof data === "object") {
-            boardData = normalizeBoardData(data);
-            localStorage.setItem(LOCAL_KEY, JSON.stringify(boardData));
-            renderBoard();
-            return;
+      const selectEl = document.getElementById("readerDedicationSelect");
+      const prevSelectVal = selectEl.value;
+      selectEl.innerHTML = "";
+      const defOpt = document.createElement("option");
+      defOpt.value = GENERAL_INTENTION;
+      defOpt.textContent = GENERAL_INTENTION;
+      selectEl.appendChild(defOpt);
+
+      (khatm.deceased || []).forEach(person => {
+        const opt = document.createElement("option");
+        opt.value = person.name;
+        opt.textContent = person.name;
+        selectEl.appendChild(opt);
+      });
+
+      if ([...selectEl.options].some(o => o.value === prevSelectVal)) {
+        selectEl.value = prevSelectVal;
+      }
+
+      const searchVal = document.getElementById("searchInput").value.trim().toLowerCase();
+      const onlyFree = document.getElementById("onlyFreeCheck").checked;
+
+      const grid = document.getElementById("juzGrid");
+      grid.innerHTML = "";
+
+      let takenCount = 0;
+      let doneCount = 0;
+
+      for (let i = 1; i <= 30; i++) {
+        const key = String(i);
+        const item = khatm.juz[key];
+        const isTaken = Boolean(item && item.name);
+        const isDone = Boolean(isTaken && item.done);
+
+        if (isTaken) takenCount++;
+        if (isDone) doneCount++;
+
+        if (onlyFree && isTaken) continue;
+
+        if (searchVal) {
+          const numMatch = `${i}-ci cüz`.includes(searchVal) || String(i) === searchVal;
+          const holderMatch = isTaken && String(item.name).toLowerCase().includes(searchVal);
+          const dedMatch = isTaken && String(item.dedication || "").toLowerCase().includes(searchVal);
+          if (!numMatch && !holderMatch && !dedMatch) continue;
+        }
+
+        const card = document.createElement("div");
+        card.className = "juz-card";
+
+        const numEl = document.createElement("div");
+        numEl.className = "juz-num";
+        numEl.textContent = `${i}-ci cüz`;
+        card.appendChild(numEl);
+
+        if (!isTaken) {
+          const freeEl = document.createElement("div");
+          freeEl.className = "juz-free";
+          freeEl.textContent = "Boşdur";
+          card.appendChild(freeEl);
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn btn-take";
+          btn.textContent = "Götür";
+          btn.onclick = () => takeJuz(key);
+          card.appendChild(btn);
+        } else {
+          if (isDone) {
+            card.classList.add("done");
+          } else {
+            card.classList.add("taken");
+          }
+
+          const holderEl = document.createElement("div");
+          holderEl.className = "juz-holder";
+          holderEl.textContent = isDone ? `✓ ${item.name} (Oxundu)` : `📖 ${item.name}`;
+          card.appendChild(holderEl);
+
+          const tagEl = document.createElement("div");
+          tagEl.className = "juz-dedication-tag";
+          tagEl.textContent = item.dedication || GENERAL_INTENTION;
+          card.appendChild(tagEl);
+
+          if (!isDone) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-done";
+            btn.textContent = "Tamamladım";
+            btn.onclick = () => completeJuz(key);
+            card.appendChild(btn);
           }
         }
-      } catch {}
 
-      try {
-        const cached = localStorage.getItem(LOCAL_KEY);
-        if (cached) {
-          boardData = normalizeBoardData(JSON.parse(cached));
-        }
-      } catch {}
-
-      renderBoard();
-    }
-
-    async function saveBoard() {
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(boardData));
-      try {
-        await fetch(`${DB_URL}/elanlar.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(boardData)
-        });
-      } catch {}
-      renderBoard();
-      if (!document.getElementById("adminControls").classList.contains("hidden")) {
-        renderAdminLists();
-      }
-    }
-
-    function setFilterTab(tab) {
-      activeTab = tab;
-      document.getElementById("tabAll").classList.toggle("active", tab === "all");
-      document.getElementById("tabMajlis").classList.toggle("active", tab === "majlis");
-      document.getElementById("tabNotices").classList.toggle("active", tab === "notices");
-
-      const majlisSec = document.getElementById("majlisSection");
-      const noticesSec = document.getElementById("noticesSection");
-      const divider = document.getElementById("sectionDivider");
-
-      majlisSec.classList.toggle("hidden", tab === "notices");
-      noticesSec.classList.toggle("hidden", tab === "majlis");
-      divider.classList.toggle("hidden", tab !== "all");
-    }
-
-    function renderBoard() {
-      const majlisEl = document.getElementById("majlisList");
-      majlisEl.innerHTML = "";
-
-      if (!boardData.majlis.length) {
-        majlisEl.innerHTML = `<div class="empty-box">Hazırda qeyd olunmuş məclis yoxdur.</div>`;
-      } else {
-        boardData.majlis.forEach(item => {
-          const card = document.createElement("div");
-          card.className = "majlis-card";
-          card.innerHTML = `
-            <div class="majlis-top">
-              <div class="majlis-title">${escapeHtml(item.title)}</div>
-              ${item.type ? `<span class="type-pill">${escapeHtml(item.type)}</span>` : ""}
-            </div>
-            <div class="majlis-meta">
-              <span><strong>Tarix</strong>${escapeHtml(item.date || "—")}</span>
-              <span><strong>Saat</strong>${escapeHtml(item.time || "—")}</span>
-              <span><strong>Məkan / Ünvan</strong>${escapeHtml(item.place || "—")}</span>
-            </div>
-            <div class="majlis-note"><strong style="color:var(--gold-soft);">Qeyd:</strong> ${escapeHtml(item.note || "—")}</div>
-          `;
-          majlisEl.appendChild(card);
-        });
+        grid.appendChild(card);
       }
 
-      const noticesEl = document.getElementById("noticesList");
-      noticesEl.innerHTML = "";
+      const takenPct = Math.round((takenCount / 30) * 100);
+      const donePct = Math.round((doneCount / 30) * 100);
 
-      if (!boardData.notices.length) {
-        noticesEl.innerHTML = `<div class="empty-box">Hazırda yeni elan yoxdur.</div>`;
-      } else {
-        boardData.notices.forEach(item => {
-          const card = document.createElement("div");
-          card.className = `notice-card ${item.urgent ? "urgent" : ""}`;
-          card.innerHTML = `
-            <div class="notice-header">
-              <div class="notice-title">
-                ${item.urgent ? `<span class="urgent-tag">VACİB</span>` : ""}
-                ${escapeHtml(item.title)}
-              </div>
-              <div class="notice-date">${escapeHtml(item.createdAt || "")}</div>
-            </div>
-            <div class="majlis-note">${escapeHtml(item.text || "")}</div>
-          `;
-          noticesEl.appendChild(card);
-        });
+      document.getElementById("statTaken").textContent = `${takenCount} / 30`;
+      document.getElementById("statDone").textContent = `${doneCount} / 30`;
+      document.getElementById("statFree").textContent = String(30 - takenCount);
+      document.getElementById("progressTakenLabel").textContent = `Götürülmə: ${takenPct}%`;
+      document.getElementById("progressDoneLabel").textContent = `Tamamlanma: ${donePct}%`;
+      document.getElementById("progressBarFill").style.width = `${donePct}%`;
+    }
+
+    async function takeJuz(key) {
+      clearErr();
+      const khatm = getActiveKhatm();
+      if (!khatm) return;
+
+      const name = document.getElementById("readerName").value.trim().replace(/\s+/g, " ");
+      if (!name) {
+        showErr("Zəhmət olmasa əvvəlcə ad və soyadınızı yazın.");
+        return;
       }
+
+      const dedication = document.getElementById("readerDedicationSelect").value || GENERAL_INTENTION;
+      khatm.juz[key] = { name, dedication, done: false };
+      await saveState();
+    }
+
+    async function completeJuz(key) {
+      clearErr();
+      const khatm = getActiveKhatm();
+      if (!khatm) return;
+      const current = khatm.juz[key];
+      if (!current) return;
+      khatm.juz[key] = { ...current, done: true };
+      await saveState();
     }
 
     function toggleAdminBox() {
@@ -639,146 +942,147 @@
         pinErr.classList.add("hidden");
         document.getElementById("pinStep").classList.add("hidden");
         document.getElementById("adminControls").classList.remove("hidden");
-        renderAdminLists();
+        syncAdminInputs();
       } else {
         pinErr.classList.remove("hidden");
       }
     }
 
-    function clearMajlisForm() {
-      editingMajlisId = null;
-      document.getElementById("majlisTitleInput").value = "";
-      document.getElementById("majlisTypeInput").value = "";
-      document.getElementById("majlisDateInput").value = "";
-      document.getElementById("majlisTimeInput").value = "";
-      document.getElementById("majlisPlaceInput").value = "";
-      document.getElementById("majlisNoteInput").value = "";
+    function syncAdminInputs() {
+      const khatm = getActiveKhatm();
+      if (!khatm) return;
+      document.getElementById("xetmTitleInput").value = khatm.title || "";
+      renderAdminDeceasedList();
     }
 
-    async function saveMajlisItem() {
-      const title = document.getElementById("majlisTitleInput").value.trim();
-      if (!title) {
-        alert("Zəhmət olmasa məclisin adını yazın.");
+    async function saveCurrentKhatmMeta() {
+      const khatm = getActiveKhatm();
+      if (!khatm) return;
+      const title = document.getElementById("xetmTitleInput").value.trim();
+      if (title) {
+        khatm.title = title;
+      }
+      await saveState();
+      showAdminMsg("✓ Xətm başlığı yadda saxlanıldı.");
+    }
+
+    async function createNewKhatm() {
+      const count = Object.keys(appData.khatms).length + 1;
+      const newId = "xetm_" + Date.now().toString(36);
+      const customTitle = document.getElementById("xetmTitleInput").value.trim();
+      const newTitle = customTitle || `Xətm Lövhəsi — ${count} (30 Cüz)`;
+
+      appData.khatms[newId] = createDefaultKhatm(newId, newTitle);
+      appData.activeId = newId;
+      await saveState();
+      showAdminMsg(`✓ Yeni xətm yaradıldı: "${newTitle}"`);
+    }
+
+    async function addOrUpdateDeceased() {
+      const khatm = getActiveKhatm();
+      if (!khatm) return;
+
+      const name = document.getElementById("deceasedNameInput").value.trim();
+      if (!name) {
+        alert("Zəhmət olmasa mərhum və ya mərhumənin adını daxil edin.");
         return;
       }
 
-      const entry = {
-        id: editingMajlisId || ("m_" + Date.now().toString(36)),
-        title,
-        type: document.getElementById("majlisTypeInput").value.trim(),
-        date: document.getElementById("majlisDateInput").value.trim(),
-        time: document.getElementById("majlisTimeInput").value.trim(),
-        place: document.getElementById("majlisPlaceInput").value.trim(),
-        note: document.getElementById("majlisNoteInput").value.trim()
+      const record = {
+        id: "d_" + Date.now().toString(36),
+        name,
+        funeralDate: document.getElementById("funeralDateInput").value.trim(),
+        thirdDay: document.getElementById("thirdDayInput").value.trim(),
+        thursday: document.getElementById("thursdayInput").value.trim(),
+        fortiethDay: document.getElementById("fortiethDayInput").value.trim(),
+        firstYear: document.getElementById("firstYearInput").value.trim()
       };
 
-      if (editingMajlisId) {
-        const idx = boardData.majlis.findIndex(x => x.id === editingMajlisId);
-        if (idx >= 0) {
-          boardData.majlis[idx] = entry;
-        } else {
-          boardData.majlis.unshift(entry);
-        }
-      } else {
-        boardData.majlis.unshift(entry);
+      if (!Array.isArray(khatm.deceased)) {
+        khatm.deceased = [];
       }
 
-      clearMajlisForm();
-      await saveBoard();
-      showAdminMsg("✓ Məclis məlumatı yadda saxlanıldı.");
+      const existingIdx = khatm.deceased.findIndex(
+        d => String(d.name || "").toLowerCase() === name.toLowerCase()
+      );
+
+      if (existingIdx >= 0) {
+        khatm.deceased[existingIdx] = { ...khatm.deceased[existingIdx], ...record };
+      } else {
+        khatm.deceased.push(record);
+      }
+
+      document.getElementById("deceasedNameInput").value = "";
+      document.getElementById("funeralDateInput").value = "";
+      document.getElementById("thirdDayInput").value = "";
+      document.getElementById("thursdayInput").value = "";
+      document.getElementById("fortiethDayInput").value = "";
+      document.getElementById("firstYearInput").value = "";
+
+      await saveState();
+      showAdminMsg(`✓ "${name}" siyahıya əlavə edildi / yeniləndi.`);
     }
 
-    function editMajlisItem(id) {
-      const item = boardData.majlis.find(x => x.id === id);
-      if (!item) return;
-      editingMajlisId = item.id;
-      document.getElementById("majlisTitleInput").value = item.title || "";
-      document.getElementById("majlisTypeInput").value = item.type || "";
-      document.getElementById("majlisDateInput").value = item.date || "";
-      document.getElementById("majlisTimeInput").value = item.time || "";
-      document.getElementById("majlisPlaceInput").value = item.place || "";
-      document.getElementById("majlisNoteInput").value = item.note || "";
-    }
+    function renderAdminDeceasedList() {
+      const khatm = getActiveKhatm();
+      const listEl = document.getElementById("adminDeceasedList");
+      listEl.innerHTML = "";
 
-    async function deleteMajlisItem(id) {
-      if (!confirm("Bu məclisi silmək istəyirsiniz?")) return;
-      boardData.majlis = boardData.majlis.filter(x => x.id !== id);
-      if (editingMajlisId === id) clearMajlisForm();
-      await saveBoard();
-      showAdminMsg("✓ Məclis silindi.");
-    }
-
-    async function addNoticeItem() {
-      const title = document.getElementById("noticeTitleInput").value.trim();
-      const text = document.getElementById("noticeTextInput").value.trim();
-      const urgent = document.getElementById("noticeUrgentInput").checked;
-
-      if (!title || !text) {
-        alert("Zəhmət olmasa elanın başlığını və mətnini yazın.");
+      if (!khatm || !Array.isArray(khatm.deceased) || khatm.deceased.length === 0) {
+        listEl.innerHTML = `<div style="color:var(--muted); font-size:0.84rem; margin-top:8px;">Hələ mərhum/mərhumə əlavə edilməyib.</div>`;
         return;
       }
 
-      const now = new Date();
-      const createdAt = now.toLocaleDateString("az-AZ") + " " + now.toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" });
-
-      boardData.notices.unshift({
-        id: "n_" + Date.now().toString(36),
-        title,
-        text,
-        urgent,
-        createdAt
-      });
-
-      document.getElementById("noticeTitleInput").value = "";
-      document.getElementById("noticeTextInput").value = "";
-      document.getElementById("noticeUrgentInput").checked = false;
-
-      await saveBoard();
-      showAdminMsg("✓ Yeni elan əlavə edildi.");
-    }
-
-    async function deleteNoticeItem(id) {
-      if (!confirm("Bu elanı silmək istəyirsiniz?")) return;
-      boardData.notices = boardData.notices.filter(x => x.id !== id);
-      await saveBoard();
-      showAdminMsg("✓ Elan silindi.");
-    }
-
-    function renderAdminLists() {
-      const mList = document.getElementById("adminMajlisList");
-      mList.innerHTML = "";
-      boardData.majlis.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "admin-entry";
-        div.innerHTML = `
+      khatm.deceased.forEach((person, idx) => {
+        const row = document.createElement("div");
+        row.className = "admin-deceased-item";
+        row.innerHTML = `
           <div style="font-size:0.82rem;">
-            <strong style="color:var(--gold);">${escapeHtml(item.title)}</strong>
-            <div style="color:var(--muted);">
-              Tarix: ${escapeHtml(item.date || "—")} | Saat: ${escapeHtml(item.time || "—")} | Məkan: ${escapeHtml(item.place || "—")}
+            <strong style="color:var(--gold);">${escapeHtml(person.name)}</strong>
+            <div style="color:var(--muted); margin-top:3px;">
+              Dəfn: ${escapeHtml(person.funeralDate || "—")} |
+              Üç: ${escapeHtml(person.thirdDay || "—")} |
+              Cümə axşamı: ${escapeHtml(person.thursday || "—")} |
+              Qırx: ${escapeHtml(person.fortiethDay || "—")} |
+              İl: ${escapeHtml(person.firstYear || "—")}
             </div>
           </div>
           <div style="display:flex; gap:6px; flex-shrink:0;">
-            <button type="button" class="btn-small" onclick="editMajlisItem('${escapeHtml(item.id)}')">Dəyiş</button>
-            <button type="button" class="btn-small-del" onclick="deleteMajlisItem('${escapeHtml(item.id)}')">Sil</button>
+            <button type="button" class="btn-small" onclick="fillDeceasedForEdit(${idx})">Dəyiş</button>
+            <button type="button" class="btn-small-del" onclick="removeDeceased(${idx})">Sil</button>
           </div>
         `;
-        mList.appendChild(div);
+        listEl.appendChild(row);
       });
+    }
 
-      const nList = document.getElementById("adminNoticesList");
-      nList.innerHTML = "";
-      boardData.notices.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "admin-entry";
-        div.innerHTML = `
-          <div style="font-size:0.82rem;">
-            <strong style="color:var(--gold);">${escapeHtml(item.title)}</strong>
-            <div style="color:var(--muted);">${escapeHtml(item.text || "")}</div>
-          </div>
-          <button type="button" class="btn-small-del" onclick="deleteNoticeItem('${escapeHtml(item.id)}')">Sil</button>
-        `;
-        nList.appendChild(div);
-      });
+    function fillDeceasedForEdit(idx) {
+      const khatm = getActiveKhatm();
+      const person = khatm && khatm.deceased ? khatm.deceased[idx] : null;
+      if (!person) return;
+      document.getElementById("deceasedNameInput").value = person.name || "";
+      document.getElementById("funeralDateInput").value = person.funeralDate || "";
+      document.getElementById("thirdDayInput").value = person.thirdDay || "";
+      document.getElementById("thursdayInput").value = person.thursday || "";
+      document.getElementById("fortiethDayInput").value = person.fortiethDay || "";
+      document.getElementById("firstYearInput").value = person.firstYear || "";
+    }
+
+    async function removeDeceased(idx) {
+      const khatm = getActiveKhatm();
+      if (!khatm || !Array.isArray(khatm.deceased)) return;
+      khatm.deceased.splice(idx, 1);
+      await saveState();
+      showAdminMsg("✓ Qeyd siyahıdan silindi.");
+    }
+
+    async function resetCurrentJuz() {
+      const khatm = getActiveKhatm();
+      if (!khatm) return;
+      if (!confirm("Bu xətmin bütün 30 cüzünü sıfırlayıb yenidən açmaq istəyirsiniz?")) return;
+      khatm.juz = {};
+      await saveState();
+      showAdminMsg("✓ Aktiv xətmin bütün 30 cüzü sıfırlandı.");
     }
 
     document.getElementById("pinInput").addEventListener("keydown", function (e) {
@@ -788,7 +1092,7 @@
       }
     });
 
-    loadBoard();
+    loadState();
   </script>
 </body>
 </html>
