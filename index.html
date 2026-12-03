@@ -38,12 +38,19 @@
       margin: 0 auto;
     }
 
-    <div class="top-bar">
-      <a class="nav-link" href="./elanlar.html">📢 Məclislər və Elanlar</a>
-      <a class="nav-link" href="./xetm.html">📖 Xətm lövhəsi</a>
-      <button class="admin-btn" type="button" onclick="openAdminModal()">🔒 İdarəçi</button>
-    </div>
+    .top-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
     .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       background: linear-gradient(135deg, #163d2d, #0d241b);
       color: #ebd0a2;
       border: 1px solid #3c7a5e;
@@ -62,19 +69,23 @@
     }
 
     .admin-btn {
-      background: rgba(230, 195, 140, 0.1);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(230, 195, 140, 0.12);
       color: var(--gold);
       border: 1px solid var(--border);
       padding: 7px 14px;
       border-radius: 999px;
       font-size: 0.85rem;
+      font-weight: 600;
       cursor: pointer;
       text-decoration: none;
       transition: 0.2s;
     }
 
     .admin-btn:hover {
-      background: rgba(230, 195, 140, 0.2);
+      background: rgba(230, 195, 140, 0.22);
       border-color: var(--gold-soft);
     }
 
@@ -437,11 +448,11 @@
 <body>
   <div class="container">
     <div class="top-bar">
+      <a class="nav-link" href="./elanlar.html">📢 Məclislər və Elanlar</a>
       <a class="nav-link" href="./xetm.html">📖 Xətm lövhəsi</a>
       <button class="admin-btn" type="button" onclick="openAdminModal()">🔒 İdarəçi</button>
     </div>
 
-    <!-- ƏSAS EKRAN -->
     <section id="homeScreen" class="card">
       <div class="badge">✦ Bilik yarışması ✦</div>
       <h1>"Rəsulullah" adına Maarif Klubu</h1>
@@ -474,7 +485,6 @@
       <button class="btn-primary" type="button" id="startBtn" onclick="startQuiz()">Yarışmaya başla</button>
     </section>
 
-    <!-- YARIŞMA EKRANI -->
     <section id="quizScreen" class="card hidden">
       <div class="quiz-header">
         <span id="qProgress">Sual 1 / 1</span>
@@ -486,7 +496,6 @@
       <button class="btn-primary hidden" type="button" id="nextBtn" onclick="nextQuestion()">Növbəti sual</button>
     </section>
 
-    <!-- YEKUN EKRAN -->
     <section id="resultScreen" class="card hidden">
       <div class="badge">✦ Nəticə ✦</div>
       <h1>Yarışma başa çatdı</h1>
@@ -497,7 +506,6 @@
       <button class="btn-primary" type="button" onclick="goHome()">Əsas səhifəyə qayıt</button>
     </section>
 
-    <!-- PİN GİRİŞ EKRANI -->
     <section id="pinScreen" class="card hidden">
       <h2>İdarəçi girişi</h2>
       <label for="pinInput">PİN kod</label>
@@ -507,7 +515,6 @@
       <button class="btn-secondary" type="button" onclick="goHome()">Geri qayıt</button>
     </section>
 
-    <!-- İDARƏÇİ PANELİ -->
     <section id="adminScreen" class="card hidden">
       <h2>İdarəçi paneli</h2>
 
@@ -1023,9 +1030,7 @@
           if (!existsRemote) {
             await dbPost("scores", entry);
           }
-        } catch {
-          // Şəbəkə xətası olarsa yerli saxlanılır
-        }
+        } catch {}
       }
 
       document.getElementById("finalScoreTitle").textContent = `${score} / ${total} xal`;
@@ -1328,9 +1333,7 @@
 
       try {
         await dbDelete(`scores/${recordKey}`);
-      } catch {
-        // Xəta olsa da yenilə
-      }
+      } catch {}
       await renderAdminLeaderboards();
     }
 
@@ -1339,9 +1342,7 @@
       saveLocalScores([]);
       try {
         await dbDelete("scores");
-      } catch {
-        // Xəta olsa da cədvəli təmizlə
-      }
+      } catch {}
       await renderAdminLeaderboards();
     }
 
