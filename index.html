@@ -344,11 +344,77 @@
 
     .feedback {
       margin-top: 14px;
-      padding: 12px;
+      padding: 12px 14px;
       border-radius: 10px;
       font-size: 0.92rem;
       background: var(--card-2);
       border: 1px solid var(--border);
+    }
+
+    .feedback-status {
+      font-weight: 700;
+    }
+
+    .feedback-explanation {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      color: #f3e5c8;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .feedback-explanation strong {
+      color: var(--gold);
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .review-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .review-card.is-correct {
+      border-left: 4px solid #48b887;
+    }
+
+    .review-card.is-wrong {
+      border-left: 4px solid #e0655a;
+    }
+
+    .review-q {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+    }
+
+    .review-ans {
+      font-size: 0.88rem;
+      margin-bottom: 4px;
+    }
+
+    .review-exp {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: rgba(230, 195, 140, 0.08);
+      color: #f3e5c8;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .review-exp strong {
+      color: var(--gold);
     }
 
     .q-list-box {
@@ -471,7 +537,7 @@
       <div class="stats-row">
         <div class="stat-box">
           <div class="stat-label">Sual sayı</div>
-          <div class="stat-val" id="homeQCount">1 Sual</div>
+          <div class="stat-val" id="homeQCount">10 Sual</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Vaxt limiti</div>
@@ -488,7 +554,7 @@
 
     <section id="quizScreen" class="card hidden">
       <div class="quiz-header">
-        <span id="qProgress">Sual 1 / 1</span>
+        <span id="qProgress">Sual 1 / 10</span>
         <span class="timer-pill" id="timerDisplay">30 san</span>
       </div>
       <div class="question-text" id="questionText"></div>
@@ -501,9 +567,12 @@
       <div class="badge">✦ Nəticə ✦</div>
       <h1>Yarışma başa çatdı</h1>
       <div class="info-box">
-        <h2 id="finalScoreTitle">0 / 0 xal</h2>
-        <p id="finalScoreSub">Cavabınız qeydə alındı. Bu adla həmin sual toplusuna təkrar giriş bağlıdır; yeni suallar olanda yenidən qoşula bilərsiniz.</p>
+        <h2 id="finalScoreTitle">0 / 10 xal</h2>
+        <p id="finalScoreSub">Cavabınız qeydə alındı. Aşağıda sualları, öz cavabınızı və qısa izahları nəzərdən keçirərək səhvlərinizi dəqiqləşdirə bilərsiniz.</p>
       </div>
+
+      <div id="reviewBox" class="review-list"></div>
+
       <button class="btn-primary" type="button" onclick="goHome()">Əsas səhifəyə qayıt</button>
     </section>
 
@@ -568,6 +637,9 @@
         <option value="3">Variant D</option>
       </select>
 
+      <label for="adminExplanation">Qısa izah (İstəyə bağlı)</label>
+      <textarea id="adminExplanation" rows="2" placeholder="Cavabdan sonra görünəcək qısa izahı yazın..."></textarea>
+
       <button class="btn-secondary" type="button" id="addOrUpdateQBtn" onclick="addOrUpdateQuestion()">➕ Sualı siyahıya əlavə et</button>
       <button class="btn-secondary hidden" type="button" id="cancelEditQBtn" onclick="cancelEditQuestion()">Redaktəni ləğv et</button>
 
@@ -611,7 +683,6 @@
   </div>
 
   <script>
-    // Firebase Console -> Project settings -> General -> Web API key dəyərini buraya yaz:
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
 
@@ -627,9 +698,89 @@
       timeLimit: 30,
       questions: [
         {
-          question: "Qurani-Kərimdə ilk nazil olan ayələr hansı surədəndir?",
-          options: ["Əl-Fatihə", "Əl-Ələq", "Əl-Bəqərə", "Əl-İxlas"],
-          correct: 1
+          question: "[Quran] Qurani-Kərimdə «Əhlul-Beyt» (əleyhimussalam) barəsində nazil olmuş və onların paklığını bəyan edən məşhur ayə hansı surədə yerləşir?",
+          options: ["Ali-İmran surəsi", "Əhzab surəsi", "Şura surəsi", "İnsan (Dəhr) surəsi"],
+          correct: 1,
+          explanation: "Əhzab surəsinin 33-cü ayəsinin son hissəsi («Təthir» ayəsi) Əhli-Beytin (ə) paklanmasını bəyan edir."
+        },
+        {
+          question: "[Əqaid] Cəfəri əqidəsində «İmamət» məsələsi dinin hansı sütunları ilə əlaqələndirilir?",
+          options: [
+            "Dinin üsulundan (Üsuli-din) sayılır",
+            "Dinin füruundan (Fürui-din) sayılır",
+            "Yalnız müstəhəb əməl kimi qəbul edilir",
+            "Yalnız əxlaqi tövsiyə sayılır"
+          ],
+          correct: 0,
+          explanation: "Cəfəri məzhəbində Tövhid, Ədl (Ədalət), Nübüvvət, İmamət və Məad Üsuli-dinin əsas sütunlarıdır."
+        },
+        {
+          question: "[Fiqh · Təharət] Cəfəri fiqhinə görə, dəstəmaz alarkən ayaqların yuyulması əvəzinə hansı əməl yerinə yetirilir?",
+          options: [
+            "Ayaqlara yalnız su çiləmək",
+            "Ayaqların üstünə məsh çəkmək",
+            "Ayaqları yalnız dəsmalla silmək",
+            "Ayaqlara məsh çəkmədən corab geyinmək"
+          ],
+          correct: 1,
+          explanation: "Dəstəmazda sağ və sol ayağın barmaq uclarından topuğa qədər üst hissəsinə yaş əllə məsh çəkilir."
+        },
+        {
+          question: "[Fiqh · Namaz] Cəfəri fiqhinə əsasən, gündəlik beş vacib namazın hansı rükətlərində «Qünut» oxumaq müstəhəbdir?",
+          options: [
+            "Yalnız Sübh namazının birinci rükətində",
+            "Bütün namazların ikinci rükətində, həmd və surədən sonra, rükudan əvvəl",
+            "Yalnız Cümə namazının ikinci rükətində",
+            "Bütün namazların üçüncü rükətində, rükudan sonra"
+          ],
+          correct: 1,
+          explanation: "Vacib namazların ikinci rükətində qiraətdən sonra, rükuya getməzdən əvvəl əlləri qaldırıb dua etmək (qünut) müstəhəbdir."
+        },
+        {
+          question: "[Tarix] Kərbəla hadisəsindən sonra İmam Səccad (ə) və Əhli-Beyt (ə) əsirlərinin Kufədən sonra aparıldıqları əsas şəhər hansı idi?",
+          options: ["Mədinə", "Şam (Dəməşq)", "Bəsrə", "Kərbəla"],
+          correct: 1,
+          explanation: "Aşura hadisəsindən sonra karvan Kufəyə, oradan isə Yezidin sarayının yerləşdiyi Şama aparılıb."
+        },
+        {
+          question: "[Tarix] İmam Sadiqin (ə) dövründə elmi və fiqhi hərəkatın genişlənməsi nəticəsində məzhəb hansı adla daha çox tanınmağa başladı?",
+          options: ["Cəfəri məzhəbi", "Zeydi məzhəbi", "İsmayılı məzhəbi", "Zahiri məzhəbi"],
+          correct: 0,
+          explanation: "İmam Cəfər Sadiq (ə) dövründə yaranmış geniş elmi məktəb və hədis-fiqh irsi bu məzhəbin Cəfəri adı ilə tanınmasına səbəb olub."
+        },
+        {
+          question: "[Əxlaq] İslam əxlaqında və məsumların (ə) buyuruqlarında «təqva»nın əsas mahiyyəti nədir?",
+          options: [
+            "Yalnız zahiri paltarın sadə olması",
+            "İnsanın özünü günahdan və Allahın qəzəbinə səbəb olan işlərdən qoruması",
+            "Yalnız gecələr oyaq qalmaq",
+            "İnsanlarla ünsiyyəti tam kəsmək"
+          ],
+          correct: 1,
+          explanation: "Təqva daxili sayıqlıq və özünənəzarətdir; insanı vacibləri yerinə yetirməyə və haramlardan çəkinməyə yönəldir."
+        },
+        {
+          question: "[Əxlaq] Həzrət Əlinin (ə) «Nəhcül-bəlağə»də insanın nitqi və davranışı ilə bağlı ən məşhur hikmətlərindən birinə görə, insan nəyin altında gizlənib?",
+          options: ["Sərvətinin altında", "Dilinin altında", "Vəzifəsinin altında", "Şöhrətinin altında"],
+          correct: 1,
+          explanation: "«İnsan öz dilinin altında gizlənib; danışanda ağlı və xarakteri üzə çıxar» mənasına gələn bu kəlam nitq ədəbinin əsas prinsipidir."
+        },
+        {
+          question: "[Ədəbiyyat] Azərbaycan ədəbiyyatında Kərbəla mövzusunu və Əhli-Beyt (ə) məhəbbətini yüksək bədii səviyyədə işləyən, «Dəhnamə» və «Leyli və Məcnun» müəllifi olan dahi şair kimdir?",
+          options: ["İmadəddin Nəsimi", "Məhəmməd Füzuli", "Xaqani Şirvani", "Şah İsmayıl Xətai"],
+          correct: 1,
+          explanation: "Füzuli həm lirik şeirlərində, həm də «Hədiqətüs-süəda» əsərində Əhli-Beyt (ə) və Kərbəla mövzusuna dərin yer verib."
+        },
+        {
+          question: "[Hikmət] Əhli-Beyt (ə) hikmətində «elm» və «əməl» münasibəti necə qiymətləndirilir?",
+          options: [
+            "Əməlsiz elm bar verməyən ağaca bənzədilir",
+            "Elm yalnız alimlər üçündür, əməl isə avam üçündür",
+            "Yalnız kitab oxumaq əməldən üstündür",
+            "Elm öyrənmək müəyyən yaşdan sonra vacib deyil"
+          ],
+          correct: 0,
+          explanation: "Hikmətdə həqiqi elm insanı əmələ, təvazökarlığa və islah olunmağa aparan nurdur; əmələ çevrilməyən bilik natamam sayılır."
         }
       ]
     };
@@ -796,7 +947,8 @@
             options: Array.isArray(q.options) && q.options.length === 4
               ? q.options.map(o => String(o || "").trim())
               : structuredClone(defaultConfig.questions[0].options),
-            correct: [0, 1, 2, 3].includes(Number(q.correct)) ? Number(q.correct) : 0
+            correct: [0, 1, 2, 3].includes(Number(q.correct)) ? Number(q.correct) : 0,
+            explanation: String(q.explanation || q.izah || "").trim()
           })).filter(q => q.question && q.options.every(o => o))
         : structuredClone(defaultConfig.questions);
 
@@ -1067,6 +1219,14 @@
       }
     }
 
+    function formatOptionText(q, idx) {
+      if (idx === null || idx === undefined || idx < 0 || !Array.isArray(q.options) || !q.options[idx]) {
+        return "Vaxt bitdi";
+      }
+      const letter = LETTERS[idx] || String(idx + 1);
+      return `${letter}) ${q.options[idx]}`;
+    }
+
     function renderQuestion() {
       clearInterval(timer);
       answered = false;
@@ -1077,7 +1237,7 @@
 
       const feedback = document.getElementById("feedbackBox");
       feedback.classList.add("hidden");
-      feedback.textContent = "";
+      feedback.innerHTML = "";
 
       const nextBtn = document.getElementById("nextBtn");
       nextBtn.classList.add("hidden");
@@ -1129,27 +1289,73 @@
       const isCorrect = chosenIdx === q.correct;
       const isTimeout = chosenIdx === -1;
 
+      let statusHtml = "";
       if (isCorrect) {
         score++;
-        feedback.textContent = "✓ Düzgün cavabdır!";
+        statusHtml = `<div class="feedback-status detail-ok">✓ Düzgün cavabdır!</div>`;
       } else if (isTimeout) {
-        feedback.textContent = "⏱ Vaxt bitdi.";
+        statusHtml = `<div class="feedback-status detail-err">⏱ Vaxt bitdi. Düzgün cavab: ${escapeHtml(formatOptionText(q, q.correct))}</div>`;
       } else {
         btns[chosenIdx].classList.add("wrong");
-        feedback.textContent = "✕ Cavab səhvdir.";
+        statusHtml = `<div class="feedback-status detail-err">✕ Cavab səhvdir. Düzgün cavab: ${escapeHtml(formatOptionText(q, q.correct))}</div>`;
       }
+
+      const expText = String(q.explanation || "").trim();
+      const expHtml = expText
+        ? `<div class="feedback-explanation"><strong>Qısa izah:</strong> ${escapeHtml(expText)}</div>`
+        : "";
+
+      feedback.innerHTML = statusHtml + expHtml;
 
       answerLog.push({
         qNum: currentQIndex + 1,
         question: q.question,
         chosen: isTimeout ? null : chosenIdx,
         chosenLabel: isTimeout ? "Vaxt bitdi" : (LETTERS[chosenIdx] || String(chosenIdx + 1)),
+        chosenText: isTimeout ? "Vaxt bitdi" : formatOptionText(q, chosenIdx),
         correct: q.correct,
         correctLabel: LETTERS[q.correct] || String(q.correct + 1),
+        correctText: formatOptionText(q, q.correct),
+        explanation: expText,
         status: isCorrect ? "correct" : (isTimeout ? "timeout" : "wrong")
       });
 
       document.getElementById("nextBtn").classList.remove("hidden");
+    }
+
+    function renderParticipantReview(log) {
+      const reviewBox = document.getElementById("reviewBox");
+      reviewBox.innerHTML = "";
+
+      if (!Array.isArray(log) || log.length === 0) {
+        return;
+      }
+
+      log.forEach(item => {
+        const isOk = item.status === "correct";
+        const card = document.createElement("div");
+        card.className = `review-card ${isOk ? "is-correct" : "is-wrong"}`;
+
+        const userAnswerText = item.chosenText || item.chosenLabel || "Cavab verilməyib";
+        const correctAnswerText = item.correctText || item.correctLabel || "";
+        const statusBadge = isOk
+          ? `<span class="detail-ok">✓ Düzgün</span>`
+          : (item.status === "timeout"
+            ? `<span class="detail-err">⏱ Vaxt bitdi</span>`
+            : `<span class="detail-err">✕ Səhv</span>`);
+
+        const expBlock = item.explanation
+          ? `<div class="review-exp"><strong>Qısa izah:</strong> ${escapeHtml(item.explanation)}</div>`
+          : "";
+
+        card.innerHTML = `
+          <div class="review-q">${escapeHtml(item.qNum)}. ${escapeHtml(item.question)} — ${statusBadge}</div>
+          <div class="review-ans"><strong>Sizin cavabınız:</strong> <span class="${isOk ? "detail-ok" : "detail-err"}">${escapeHtml(userAnswerText)}</span></div>
+          ${!isOk ? `<div class="review-ans"><strong>Düzgün cavab:</strong> <span class="detail-ok">${escapeHtml(correctAnswerText)}</span></div>` : ""}
+          ${expBlock}
+        `;
+        reviewBox.appendChild(card);
+      });
     }
 
     function nextQuestion() {
@@ -1203,6 +1409,7 @@
       }
 
       document.getElementById("finalScoreTitle").textContent = `${score} / ${total} xal`;
+      renderParticipantReview(answerLog);
       showScreen("resultScreen");
     }
 
@@ -1230,6 +1437,7 @@
       document.getElementById("adminOpt2").value = "";
       document.getElementById("adminOpt3").value = "";
       document.getElementById("adminCorrect").value = "0";
+      document.getElementById("adminExplanation").value = "";
     }
 
     function renderDraftQuestions() {
@@ -1245,10 +1453,13 @@
       draftQuestions.forEach((q, idx) => {
         const row = document.createElement("div");
         row.className = "q-item";
+        const expBadge = q.explanation
+          ? ` <span style="color:#7ee0b3; font-size:0.78rem;">(İzahlı)</span>`
+          : "";
         row.innerHTML = `
           <div>
             <strong>${idx + 1}.</strong> ${escapeHtml(q.question)}
-            <span style="color:#c9a266; font-size:0.82rem;"> [${LETTERS[q.correct] || "A"}]</span>
+            <span style="color:#c9a266; font-size:0.82rem;"> [${LETTERS[q.correct] || "A"}]</span>${expBadge}
           </div>
           <div class="q-item-actions">
             <button type="button" class="btn-small" onclick="editQuestion(${idx})">Dəyiş</button>
@@ -1268,13 +1479,14 @@
         document.getElementById("adminOpt3").value.trim()
       ];
       const correct = parseInt(document.getElementById("adminCorrect").value, 10) || 0;
+      const explanation = document.getElementById("adminExplanation").value.trim();
 
       if (!qText || opts.some(o => !o)) {
         alert("Zəhmət olmasa sualı və bütün 4 variantı doldurun.");
         return;
       }
 
-      const item = { question: qText, options: opts, correct };
+      const item = { question: qText, options: opts, correct, explanation };
 
       if (editingQIndex >= 0 && editingQIndex < draftQuestions.length) {
         draftQuestions[editingQIndex] = item;
@@ -1300,6 +1512,7 @@
       document.getElementById("adminOpt2").value = q.options[2] || "";
       document.getElementById("adminOpt3").value = q.options[3] || "";
       document.getElementById("adminCorrect").value = String(q.correct ?? 0);
+      document.getElementById("adminExplanation").value = q.explanation || "";
     }
 
     function cancelEditQuestion() {
@@ -1340,11 +1553,14 @@
         document.getElementById("adminOpt2").value.trim(),
         document.getElementById("adminOpt3").value.trim()
       ];
+      const pendingExp = document.getElementById("adminExplanation").value.trim();
+
       if (pendingQ && pendingOpts.every(o => o)) {
         const pendingItem = {
           question: pendingQ,
           options: pendingOpts,
-          correct: parseInt(document.getElementById("adminCorrect").value, 10) || 0
+          correct: parseInt(document.getElementById("adminCorrect").value, 10) || 0,
+          explanation: pendingExp
         };
         if (editingQIndex >= 0 && editingQIndex < draftQuestions.length) {
           draftQuestions[editingQIndex] = pendingItem;
