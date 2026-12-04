@@ -548,6 +548,7 @@
       </div>
 
       <div id="errBox" class="msg-err hidden"></div>
+      <div id="okBox" class="msg-ok hidden"></div>
       <div class="juz-grid" id="juzGrid"></div>
     </section>
 
@@ -621,12 +622,12 @@
     const GENERAL_INTENTION = "Ümumi mərhum və mərhumələrin ruhuna";
 
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
-const firebaseConfig = {
-  apiKey: FIREBASE_API_KEY,
-  authDomain: "resulullah-klub.firebaseapp.com",
-  databaseURL: DB_URL,
-  projectId: "resulullah-klub"
-};
+    const firebaseConfig = {
+      apiKey: FIREBASE_API_KEY,
+      authDomain: "resulullah-klub.firebaseapp.com",
+      databaseURL: DB_URL,
+      projectId: "resulullah-klub"
+    };
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     let currentUser = null;
@@ -637,6 +638,13 @@ const firebaseConfig = {
         user.email &&
         user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
       );
+    }
+
+    function normalizeName(str) {
+      return String(str || "")
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLocaleLowerCase("az");
     }
 
     function createDefaultKhatm(id = "xetm_1", title = "Xətm Lövhəsi (30 Cüz)") {
@@ -670,13 +678,24 @@ const firebaseConfig = {
     }
 
     function showErr(text) {
-      const el = document.getElementById("errBox");
-      el.textContent = text;
-      el.classList.remove("hidden");
+      const errEl = document.getElementById("errBox");
+      const okEl = document.getElementById("okBox");
+      okEl.classList.add("hidden");
+      errEl.textContent = text;
+      errEl.classList.remove("hidden");
     }
 
-    function clearErr() {
+    function showOk(text) {
+      const errEl = document.getElementById("errBox");
+      const okEl = document.getElementById("okBox");
+      errEl.classList.add("hidden");
+      okEl.textContent = text;
+      okEl.classList.remove("hidden");
+    }
+
+    function clearMessages() {
       document.getElementById("errBox").classList.add("hidden");
+      document.getElementById("okBox").classList.add("hidden");
     }
 
     function showLoginErr(text) {
@@ -774,9 +793,37 @@ const firebaseConfig = {
       render();
     }
 
-    async function saveState() {
+    // Cüz götürmə və tamamlama üçün ümumi yadda saxlama funksiyası
+    async function persistPublicJuzChange() {
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(appData));
+      try {
+        const url = isAuthorizedAdmin(currentUser)
+          ? `${DB_URL}/xetm.json?auth=${encodeURIComponent(await currentUser.getIdToken())}`
+          : `${DB_URL}/xetm.json`;
+
+        const res = await fetch(url, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(appData)
+        });
+
+        if (!res.ok) {
+          showErr("Bazaya yazmaq mümkün olmadı. Firebase Realtime Database-də 'xetm' yolunun yazma icazəsini yoxlayın.");
+          return false;
+        }
+
+        render();
+        return true;
+      } catch {
+        showErr("Şəbəkə xətası baş verdi. İnternet bağlantısını yoxlayın.");
+        return false;
+      }
+    }
+
+    // Yalnız idarəçi əməliyyatları (yeni xətm, mərhum əlavə/silmə, sıfırlama) üçün qorunan funksiya
+    async function saveAdminState() {
       if (!isAuthorizedAdmin(currentUser)) {
-        showErr("Bu əməliyyat yalnız daxil olmuş idarəçi (rasulullah2014@gmail.com) üçün icazəlidir.");
+        showErr("Bu idarəçi əməliyyatı yalnız daxil olmuş idarəçi (rasulullah2014@gmail.com) üçün icazəlidir.");
         return false;
       }
 
@@ -789,7 +836,7 @@ const firebaseConfig = {
         });
 
         if (!res.ok) {
-          showErr("Bazaya yazma zamanı icazə xətası baş verdi. İdarəçi hesabıyla daxil olduğunuzdan əmin olun.");
+          showErr("Bazaya yazma zamanı icazə xətası baş verdi.");
           return false;
         }
 
@@ -829,7 +876,7 @@ const firebaseConfig = {
         btn.textContent = item.title || `Xətm ${idx + 1}`;
         btn.onclick = () => {
           appData.activeId = item.id;
-          clearErr();
+          clearMessages();
           render();
           if (!document.getElementById("adminControls").classList.contains("hidden")) {
             syncAdminInputs();
@@ -972,50 +1019,59 @@ const firebaseConfig = {
       document.getElementById("progressBarFill").style.width = `${donePct}%`;
     }
 
+    // Hər kəs (e-poçtsuz) boş cüzü götürə bilər
     async function takeJuz(key) {
-      clearErr();
-      if (!isAuthorizedAdmin(currentUser)) {
-        showErr("Cüz qeydiyyatı yalnız daxil olmuş idarəçi (rasulullah2014@gmail.com) tərəfindən aparılır. Yuxarıdakı '🔒 İdarəçi' düyməsi ilə daxil olun.");
-        return;
-      }
-
+      clearMessages();
       const khatm = getActiveKhatm();
       if (!khatm) return;
 
-      const name = document.getElementById("readerName").value.trim().replace(/\s+/g, " ");
+      if (khatm.juz[key] && khatm.juz[key].name) {
+        showErr(`${key}-ci cüz artıq ${khatm.juz[key].name} tərəfindən götürülüb.`);
+        return;
+      }
+
+      const nameInput = document.getElementById("readerName");
+      const name = nameInput.value.trim().replace(/\s+/g, " ");
       if (!name) {
-        showErr("Zəhmət olmasa əvvəlcə ad və soyadınızı yazın.");
+        showErr("Cüz götürmək üçün zəhmət olmasa ad və soyadınızı yazın.");
+        nameInput.focus();
         return;
       }
 
       const dedication = document.getElementById("readerDedicationSelect").value || GENERAL_INTENTION;
-      const previous = khatm.juz[key];
       khatm.juz[key] = { name, dedication, done: false };
-      const saved = await saveState();
-      if (!saved) {
-        if (previous) {
-          khatm.juz[key] = previous;
-        } else {
-          delete khatm.juz[key];
-        }
+      const saved = await persistPublicJuzChange();
+      if (saved) {
+        showOk(`✓ ${key}-ci cüz "${name}" adına qeyd olundu.`);
+      } else {
+        delete khatm.juz[key];
         render();
       }
     }
 
+    // Götürən şəxs (və ya idarəçi) cüzü tamamlaya bilər
     async function completeJuz(key) {
-      clearErr();
-      if (!isAuthorizedAdmin(currentUser)) {
-        showErr("Cüz statusunun yenilənməsi yalnız daxil olmuş idarəçi üçün icazəlidir.");
+      clearMessages();
+      const khatm = getActiveKhatm();
+      if (!khatm) return;
+
+      const current = khatm.juz[key];
+      if (!current || !current.name) return;
+
+      const typedName = document.getElementById("readerName").value.trim().replace(/\s+/g, " ");
+      const isAdmin = isAuthorizedAdmin(currentUser);
+      const isSameReader = typedName && normalizeName(typedName) === normalizeName(current.name);
+
+      if (!isAdmin && !isSameReader) {
+        showErr(`Bu cüzü "${current.name}" götürüb. Tamamlamaq üçün "Ad və Soyadınız" xanasına "${current.name}" yazın (və ya idarəçi daxil olsun).`);
         return;
       }
 
-      const khatm = getActiveKhatm();
-      if (!khatm) return;
-      const current = khatm.juz[key];
-      if (!current) return;
       khatm.juz[key] = { ...current, done: true };
-      const saved = await saveState();
-      if (!saved) {
+      const saved = await persistPublicJuzChange();
+      if (saved) {
+        showOk(`✓ ${key}-ci cüz tamamlandı kimi qeyd olundu.`);
+      } else {
         khatm.juz[key] = current;
         render();
       }
@@ -1054,7 +1110,7 @@ const firebaseConfig = {
           return;
         }
         document.getElementById("adminPasswordInput").value = "";
-      } catch (err) {
+      } catch {
         showLoginErr("Giriş uğursuz oldu. E-poçt və ya şifrə yanlışdır.");
       }
     }
@@ -1079,7 +1135,7 @@ const firebaseConfig = {
       if (title) {
         khatm.title = title;
       }
-      const saved = await saveState();
+      const saved = await saveAdminState();
       if (saved) {
         showAdminMsg("✓ Xətm başlığı yadda saxlanıldı.");
       } else {
@@ -1096,7 +1152,7 @@ const firebaseConfig = {
 
       appData.khatms[newId] = createDefaultKhatm(newId, newTitle);
       appData.activeId = newId;
-      const saved = await saveState();
+      const saved = await saveAdminState();
       if (saved) {
         showAdminMsg(`✓ Yeni xətm yaradıldı: "${newTitle}"`);
       } else {
@@ -1136,7 +1192,7 @@ const firebaseConfig = {
       }
 
       khatm.deceased = nextDeceased;
-      const saved = await saveState();
+      const saved = await saveAdminState();
       if (saved) {
         document.getElementById("deceasedNameInput").value = "";
         document.getElementById("deadlineInput").value = "";
@@ -1189,7 +1245,7 @@ const firebaseConfig = {
       if (!khatm || !Array.isArray(khatm.deceased)) return;
       const prevDeceased = [...khatm.deceased];
       khatm.deceased.splice(idx, 1);
-      const saved = await saveState();
+      const saved = await saveAdminState();
       if (saved) {
         showAdminMsg("✓ Qeyd siyahıdan silindi.");
       } else {
@@ -1203,7 +1259,7 @@ const firebaseConfig = {
       if (!confirm("Bu xətmin bütün 30 cüzünü sıfırlayıb yenidən açmaq istəyirsiniz?")) return;
       const prevJuz = { ...khatm.juz };
       khatm.juz = {};
-      const saved = await saveState();
+      const saved = await saveAdminState();
       if (saved) {
         showAdminMsg("✓ Aktiv xətmin bütün 30 cüzü sıfırlandı.");
       } else {
