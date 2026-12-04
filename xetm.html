@@ -915,20 +915,20 @@
       const selectEl = document.getElementById("readerDedicationSelect");
       const prevSelectVal = selectEl.value;
       selectEl.innerHTML = "";
-      const defOpt = document.createElement("option");
-      defOpt.value = GENERAL_INTENTION;
-      defOpt.textContent = GENERAL_INTENTION;
-      selectEl.appendChild(defOpt);
 
-      (khatm.deceased || []).forEach(person => {
+      const deceasedArr = Array.isArray(khatm.deceased) ? khatm.deceased : [];
+
+      deceasedArr.forEach(person => {
         const opt = document.createElement("option");
         opt.value = person.name;
         opt.textContent = person.name;
         selectEl.appendChild(opt);
       });
 
-      if ([...selectEl.options].some(o => o.value === prevSelectVal)) {
+      if (prevSelectVal && [...selectEl.options].some(o => o.value === prevSelectVal)) {
         selectEl.value = prevSelectVal;
+      } else if (deceasedArr.length > 0) {
+        selectEl.value = deceasedArr[0].name;
       }
 
       const searchVal = document.getElementById("searchInput").value.trim().toLowerCase();
