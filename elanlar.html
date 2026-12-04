@@ -277,6 +277,7 @@
     }
 
     input[type="text"],
+    input[type="email"],
     input[type="password"],
     textarea,
     select {
@@ -335,6 +336,20 @@
       gap: 10px;
     }
 
+    .admin-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #0b1c15;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+    }
+
     .btn-small {
       background: var(--card-2);
       color: var(--gold);
@@ -385,7 +400,7 @@
         <a class="nav-link" href="./">← Bilik yarışması</a>
         <a class="nav-link" href="./xetm.html">📖 Xətm lövhəsi</a>
       </div>
-      <button class="admin-btn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
+      <button class="admin-btn" id="topAdminBtn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
     </div>
 
     <section class="card">
@@ -415,14 +430,23 @@
     <section id="adminBox" class="card hidden">
       <h2>Məclis və Elan İdarəetməsi</h2>
 
-      <div id="pinStep">
-        <label for="pinInput">PİN kod</label>
-        <input type="password" id="pinInput" placeholder="1453" />
-        <div id="pinErr" class="msg-err hidden">PİN kod yanlışdır.</div>
-        <button class="btn-secondary" type="button" onclick="checkPin()">Daxil ol</button>
+      <div id="loginStep">
+        <label for="adminEmailInput">İdarəçi E-poçtu</label>
+        <input type="email" id="adminEmailInput" value="rasulullah2014@gmail.com" autocomplete="username" />
+
+        <label for="adminPasswordInput">Şifrə</label>
+        <input type="password" id="adminPasswordInput" placeholder="Şifrənizi daxil edin" autocomplete="current-password" />
+
+        <div id="loginErr" class="msg-err hidden"></div>
+        <button class="btn-secondary" id="loginBtn" type="button" onclick="loginAdmin()">Daxil ol</button>
       </div>
 
       <div id="adminControls" class="hidden">
+        <div class="admin-status-bar">
+          <div>Daxil olundu: <strong id="loggedAdminEmail">rasulullah2014@gmail.com</strong></div>
+          <button type="button" class="btn-small-del" onclick="logoutAdmin()">Çıxış et</button>
+        </div>
+
         <h3>Yeni məclis əlavə et / yenilə</h3>
 
         <div class="form-row">
@@ -479,10 +503,30 @@
     </section>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
-    const ADMIN_PIN = "1453";
+    const ADMIN_EMAIL = "rasulullah2014@gmail.com";
     const LOCAL_KEY = "maarif_elanlar_v1";
+
+    const firebaseConfig = {
+      apiKey: FIREBASE_API_KEY,
+      authDomain: "resulullah-klub.firebaseapp.com",
+      databaseURL: DB_URL,
+      projectId: "resulullah-klub"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    let currentUser = null;
 
     let boardData = {
       majlis: [],
@@ -492,6 +536,14 @@
     let activeTab = "all";
     let editingMajlisId = null;
 
+    function isAuthorizedAdmin(user) {
+      return Boolean(
+        user &&
+        user.email &&
+        user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
+      );
+    }
+
     function escapeHtml(str) {
       return String(str || "")
         .replaceAll("&", "&amp;")
@@ -499,6 +551,16 @@
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;")
         .replaceAll("'", "&#39;");
+    }
+
+    function showLoginErr(text) {
+      const el = document.getElementById("loginErr");
+      el.textContent = text;
+      el.classList.remove("hidden");
+    }
+
+    function clearLoginErr() {
+      document.getElementById("loginErr").classList.add("hidden");
     }
 
     function showAdminMsg(text) {
@@ -542,17 +604,34 @@
     }
 
     async function saveBoard() {
-      localStorage.setItem(LOCAL_KEY, JSON.stringify(boardData));
+      if (!isAuthorizedAdmin(currentUser)) {
+        showAdminMsg("");
+        alert("Bu əməliyyat yalnız daxil olmuş idarəçi (rasulullah2014@gmail.com) üçün icazəlidir.");
+        return false;
+      }
+
       try {
-        await fetch(`${DB_URL}/elanlar.json`, {
+        const idToken = await currentUser.getIdToken();
+        const res = await fetch(`${DB_URL}/elanlar.json?auth=${encodeURIComponent(idToken)}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(boardData)
         });
-      } catch {}
-      renderBoard();
-      if (!document.getElementById("adminControls").classList.contains("hidden")) {
-        renderAdminLists();
+
+        if (!res.ok) {
+          alert("Bazaya yazma zamanı icazə xətası baş verdi.");
+          return false;
+        }
+
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(boardData));
+        renderBoard();
+        if (!document.getElementById("adminControls").classList.contains("hidden")) {
+          renderAdminLists();
+        }
+        return true;
+      } catch {
+        alert("Şəbəkə və ya Firebase bağlantısında xəta baş verdi.");
+        return false;
       }
     }
 
@@ -627,26 +706,41 @@
       box.classList.toggle("hidden");
 
       if (willOpen) {
-        document.getElementById("pinErr").classList.add("hidden");
+        clearLoginErr();
         document.getElementById("adminMsg").classList.add("hidden");
-        const pinInput = document.getElementById("pinInput");
-        pinInput.value = "";
         box.scrollIntoView({ behavior: "smooth", block: "start" });
-        setTimeout(() => pinInput.focus(), 120);
+        if (!isAuthorizedAdmin(currentUser)) {
+          setTimeout(() => document.getElementById("adminPasswordInput").focus(), 120);
+        }
       }
     }
 
-    function checkPin() {
-      const val = document.getElementById("pinInput").value.trim();
-      const pinErr = document.getElementById("pinErr");
-      if (val === ADMIN_PIN) {
-        pinErr.classList.add("hidden");
-        document.getElementById("pinStep").classList.add("hidden");
-        document.getElementById("adminControls").classList.remove("hidden");
-        renderAdminLists();
-      } else {
-        pinErr.classList.remove("hidden");
+    async function loginAdmin() {
+      clearLoginErr();
+      const email = document.getElementById("adminEmailInput").value.trim();
+      const password = document.getElementById("adminPasswordInput").value;
+
+      if (!email || !password) {
+        showLoginErr("Zəhmət olmasa e-poçt və şifrəni daxil edin.");
+        return;
       }
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        if (!isAuthorizedAdmin(cred.user)) {
+          await signOut(auth);
+          showLoginErr("Bu hesab idarəçi (rasulullah2014@gmail.com) deyil.");
+          return;
+        }
+        document.getElementById("adminPasswordInput").value = "";
+      } catch {
+        showLoginErr("Giriş uğursuz oldu. E-poçt və ya şifrə yanlışdır.");
+      }
+    }
+
+    async function logoutAdmin() {
+      clearLoginErr();
+      await signOut(auth);
     }
 
     function clearMajlisForm() {
@@ -665,6 +759,9 @@
         alert("Zəhmət olmasa məclisin adını yazın.");
         return;
       }
+
+      const prevMajlis = [...boardData.majlis];
+      const prevEditingId = editingMajlisId;
 
       const entry = {
         id: editingMajlisId || ("m_" + Date.now().toString(36)),
@@ -687,9 +784,14 @@
         boardData.majlis.unshift(entry);
       }
 
-      clearMajlisForm();
-      await saveBoard();
-      showAdminMsg("✓ Məclis məlumatı yadda saxlanıldı.");
+      const saved = await saveBoard();
+      if (saved) {
+        clearMajlisForm();
+        showAdminMsg("✓ Məclis məlumatı yadda saxlanıldı.");
+      } else {
+        boardData.majlis = prevMajlis;
+        editingMajlisId = prevEditingId;
+      }
     }
 
     function editMajlisItem(id) {
@@ -706,10 +808,15 @@
 
     async function deleteMajlisItem(id) {
       if (!confirm("Bu məclisi silmək istəyirsiniz?")) return;
+      const prevMajlis = [...boardData.majlis];
       boardData.majlis = boardData.majlis.filter(x => x.id !== id);
-      if (editingMajlisId === id) clearMajlisForm();
-      await saveBoard();
-      showAdminMsg("✓ Məclis silindi.");
+      const saved = await saveBoard();
+      if (saved) {
+        if (editingMajlisId === id) clearMajlisForm();
+        showAdminMsg("✓ Məclis silindi.");
+      } else {
+        boardData.majlis = prevMajlis;
+      }
     }
 
     async function addNoticeItem() {
@@ -722,6 +829,7 @@
         return;
       }
 
+      const prevNotices = [...boardData.notices];
       const now = new Date();
       const createdAt = now.toLocaleDateString("az-AZ") + " " + now.toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" });
 
@@ -733,19 +841,27 @@
         createdAt
       });
 
-      document.getElementById("noticeTitleInput").value = "";
-      document.getElementById("noticeTextInput").value = "";
-      document.getElementById("noticeUrgentInput").checked = false;
-
-      await saveBoard();
-      showAdminMsg("✓ Yeni elan əlavə edildi.");
+      const saved = await saveBoard();
+      if (saved) {
+        document.getElementById("noticeTitleInput").value = "";
+        document.getElementById("noticeTextInput").value = "";
+        document.getElementById("noticeUrgentInput").checked = false;
+        showAdminMsg("✓ Yeni elan əlavə edildi.");
+      } else {
+        boardData.notices = prevNotices;
+      }
     }
 
     async function deleteNoticeItem(id) {
       if (!confirm("Bu elanı silmək istəyirsiniz?")) return;
+      const prevNotices = [...boardData.notices];
       boardData.notices = boardData.notices.filter(x => x.id !== id);
-      await saveBoard();
-      showAdminMsg("✓ Elan silindi.");
+      const saved = await saveBoard();
+      if (saved) {
+        showAdminMsg("✓ Elan silindi.");
+      } else {
+        boardData.notices = prevNotices;
+      }
     }
 
     function renderAdminLists() {
@@ -785,12 +901,42 @@
       });
     }
 
-    document.getElementById("pinInput").addEventListener("keydown", function (e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        checkPin();
+    onAuthStateChanged(auth, (user) => {
+      currentUser = isAuthorizedAdmin(user) ? user : null;
+      const loginStep = document.getElementById("loginStep");
+      const adminControls = document.getElementById("adminControls");
+      const topAdminBtn = document.getElementById("topAdminBtn");
+      const loggedEmailEl = document.getElementById("loggedAdminEmail");
+
+      if (currentUser) {
+        loginStep.classList.add("hidden");
+        adminControls.classList.remove("hidden");
+        loggedEmailEl.textContent = currentUser.email;
+        topAdminBtn.textContent = "🔓 İdarəçi (Aktiv)";
+        renderAdminLists();
+      } else {
+        loginStep.classList.remove("hidden");
+        adminControls.classList.add("hidden");
+        topAdminBtn.textContent = "🔒 İdarəçi";
       }
     });
+
+    document.getElementById("adminPasswordInput").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        loginAdmin();
+      }
+    });
+
+    window.setFilterTab = setFilterTab;
+    window.toggleAdminBox = toggleAdminBox;
+    window.loginAdmin = loginAdmin;
+    window.logoutAdmin = logoutAdmin;
+    window.saveMajlisItem = saveMajlisItem;
+    window.editMajlisItem = editMajlisItem;
+    window.deleteMajlisItem = deleteMajlisItem;
+    window.addNoticeItem = addNoticeItem;
+    window.deleteNoticeItem = deleteNoticeItem;
 
     loadBoard();
   </script>
