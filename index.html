@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rəsulullah Məscidi — Maarif Ocağı · Bilik Yarışması</title>
   <link rel="icon" type="image/x-icon" href="./favicon.ico" />
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
-<link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
-<link rel="manifest" href="./manifest.json" />
-<meta name="theme-color" content="#1b140f" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1b140f" />
   <style>
     :root {
       --bg: #110d0a;
@@ -311,8 +311,29 @@
     .question-text {
       font-size: 1.15rem;
       font-weight: 600;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       color: var(--text);
+    }
+
+    .audio-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+    }
+
+    .audio-label {
+      font-size: 0.82rem;
+      color: var(--gold-soft);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .audio-box audio {
+      width: 100%;
+      height: 38px;
+      display: block;
     }
 
     .options {
@@ -554,7 +575,6 @@
       <label for="playerName">Ad və Soyadınız</label>
       <input type="text" id="playerName" placeholder="Məsələn: Mirkazım Kazımlı" />
       <div id="homeErr" class="msg-err hidden"></div>
-
       <button class="btn-primary" type="button" id="startBtn" onclick="startQuiz()">Yarışmaya başla</button>
     </section>
 
@@ -564,10 +584,12 @@
         <span class="timer-pill" id="timerDisplay">30 san</span>
       </div>
       <div class="question-text" id="questionText"></div>
-      <div id="tts-controls" style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
-  <button type="button" id="btn-read-question">🔊 Sualı oxut</button>
-  <button type="button" id="btn-stop-audio" style="display: none;">⏹ Dayandır</button>
-</div>
+
+      <div id="questionAudioWrap" class="audio-box hidden">
+        <div class="audio-label">🔊 Sualın səsli oxunuşu</div>
+        <audio id="questionAudio" controls preload="none"></audio>
+      </div>
+
       <div class="options" id="optionsBox"></div>
       <div id="feedbackBox" class="feedback hidden"></div>
       <button class="btn-primary hidden" type="button" id="nextBtn" onclick="nextQuestion()">Növbəti sual</button>
@@ -958,7 +980,8 @@
               ? q.options.map(o => String(o || "").trim())
               : structuredClone(defaultConfig.questions[0].options),
             correct: [0, 1, 2, 3].includes(Number(q.correct)) ? Number(q.correct) : 0,
-            explanation: String(q.explanation || q.izah || "").trim()
+            explanation: String(q.explanation || q.izah || "").trim(),
+            audio: String(q.audio || q.audioUrl || "").trim()
           })).filter(q => q.question && q.options.every(o => o))
         : structuredClone(defaultConfig.questions);
 
@@ -1126,6 +1149,49 @@
       });
     }
 
+    function stopQuestionAudio() {
+      const audioEl = document.getElementById("questionAudio");
+      if (!audioEl) return;
+      try {
+        audioEl.pause();
+        audioEl.currentTime = 0;
+      } catch {}
+    }
+
+    function getQuestionAudioSrc(questionObj, qIndex) {
+      if (questionObj && questionObj.audio) {
+        return String(questionObj.audio).trim();
+      }
+      return `./audio/sual-${qIndex + 1}.mp3`;
+    }
+
+    function setupQuestionAudio(questionObj, qIndex) {
+      const wrapEl = document.getElementById("questionAudioWrap");
+      const audioEl = document.getElementById("questionAudio");
+      stopQuestionAudio();
+
+      if (!wrapEl || !audioEl) return;
+
+      const src = getQuestionAudioSrc(questionObj, qIndex);
+      if (!src) {
+        audioEl.removeAttribute("src");
+        wrapEl.classList.add("hidden");
+        return;
+      }
+
+      audioEl.onerror = () => {
+        audioEl.removeAttribute("src");
+        wrapEl.classList.add("hidden");
+      };
+
+      audioEl.onloadedmetadata = () => {
+        wrapEl.classList.remove("hidden");
+      };
+
+      audioEl.src = src;
+      audioEl.load();
+    }
+
     function applyConfigToHome(cfg) {
       const qCount = cfg.questions.length;
       document.getElementById("homeQCount").textContent = `${qCount} Sual`;
@@ -1154,6 +1220,7 @@
     }
 
     function goHome() {
+      stopQuestionAudio();
       clearInterval(timer);
       isSubmittingQuiz = false;
       document.getElementById("homeErr").classList.add("hidden");
@@ -1236,89 +1303,7 @@
       const letter = LETTERS[idx] || String(idx + 1);
       return `${letter}) ${q.options[idx]}`;
     }
-const ttsSupported = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
-const btnReadQuestion = document.getElementById("btn-read-question");
-const btnStopAudio = document.getElementById("btn-stop-audio");
 
-let currentReadText = "";
-
-function stopQuestionAudio() {
-  if (!ttsSupported) return;
-  window.speechSynthesis.cancel();
-  if (btnStopAudio) btnStopAudio.style.display = "none";
-  if (btnReadQuestion) btnReadQuestion.textContent = "🔊 Sualı oxut";
-}
-
-function pickVoiceForAz() {
-  const voices = window.speechSynthesis.getVoices() || [];
-  return (
-    voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("az")) ||
-    voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("tr")) ||
-    null
-  );
-}
-
-function speakQuestionText(text) {
-  if (!ttsSupported || !text) return;
-  stopQuestionAudio();
-
-  const utterance = new SpeechSynthesisUtterance(text);
-  const voice = pickVoiceForAz();
-  if (voice) {
-    utterance.voice = voice;
-    utterance.lang = voice.lang;
-  } else {
-    utterance.lang = "az-AZ";
-  }
-
-  utterance.rate = 0.95;
-  utterance.pitch = 1;
-
-  utterance.onstart = () => {
-    if (btnStopAudio) btnStopAudio.style.display = "inline-block";
-    if (btnReadQuestion) btnReadQuestion.textContent = "🔊 Oxunur...";
-  };
-
-  utterance.onend = () => {
-    stopQuestionAudio();
-  };
-
-  utterance.onerror = () => {
-    stopQuestionAudio();
-  };
-
-  window.speechSynthesis.speak(utterance);
-}
-
-function setActiveQuestionSpeech(questionObj) {
-  stopQuestionAudio();
-  if (!questionObj) {
-    currentReadText = "";
-    return;
-  }
-
-  const optionsText = Array.isArray(questionObj.options)
-    ? questionObj.options.map((opt, idx) => `${idx + 1}-ci variant: ${opt}`).join(". ")
-    : "";
-
-  currentReadText = `Sual: ${questionObj.question || questionObj.text || ""}. ${optionsText}`;
-}
-
-if (btnReadQuestion) {
-  btnReadQuestion.addEventListener("click", () => {
-    if (!ttsSupported) {
-      alert("Bu cihazda avtomatik mətn səsləndirmə dəstəklənmir.");
-      return;
-    }
-    speakQuestionText(currentReadText);
-  });
-}
-
-if (btnStopAudio) {
-  btnStopAudio.addEventListener("click", stopQuestionAudio);
-}
-
-window.addEventListener("beforeunload", stopQuestionAudio);
     function renderQuestion() {
       clearInterval(timer);
       answered = false;
@@ -1326,7 +1311,7 @@ window.addEventListener("beforeunload", stopQuestionAudio);
       const q = config.questions[currentQIndex];
       document.getElementById("qProgress").textContent = `Sual ${currentQIndex + 1} / ${config.questions.length}`;
       document.getElementById("questionText").textContent = q.question;
-      setActiveQuestionSpeech(q);
+      setupQuestionAudio(q, currentQIndex);
 
       const feedback = document.getElementById("feedbackBox");
       feedback.classList.add("hidden");
@@ -1452,8 +1437,8 @@ window.addEventListener("beforeunload", stopQuestionAudio);
     }
 
     function nextQuestion() {
-      currentQIndex++;
       stopQuestionAudio();
+      currentQIndex++;
       if (currentQIndex < config.questions.length) {
         renderQuestion();
       } else {
@@ -1508,6 +1493,7 @@ window.addEventListener("beforeunload", stopQuestionAudio);
     }
 
     async function openAdminModal() {
+      stopQuestionAudio();
       clearInterval(timer);
       const token = await refreshAdminTokenIfNeeded();
       if (token) {
@@ -1580,7 +1566,10 @@ window.addEventListener("beforeunload", stopQuestionAudio);
         return;
       }
 
-      const item = { question: qText, options: opts, correct, explanation };
+      const existingAudio = editingQIndex >= 0 && draftQuestions[editingQIndex]
+        ? (draftQuestions[editingQIndex].audio || "")
+        : "";
+      const item = { question: qText, options: opts, correct, explanation, audio: existingAudio };
 
       if (editingQIndex >= 0 && editingQIndex < draftQuestions.length) {
         draftQuestions[editingQIndex] = item;
@@ -1650,11 +1639,15 @@ window.addEventListener("beforeunload", stopQuestionAudio);
       const pendingExp = document.getElementById("adminExplanation").value.trim();
 
       if (pendingQ && pendingOpts.every(o => o)) {
+        const existingAudio = editingQIndex >= 0 && draftQuestions[editingQIndex]
+          ? (draftQuestions[editingQIndex].audio || "")
+          : "";
         const pendingItem = {
           question: pendingQ,
           options: pendingOpts,
           correct: parseInt(document.getElementById("adminCorrect").value, 10) || 0,
-          explanation: pendingExp
+          explanation: pendingExp,
+          audio: existingAudio
         };
         if (editingQIndex >= 0 && editingQIndex < draftQuestions.length) {
           draftQuestions[editingQIndex] = pendingItem;
@@ -1850,13 +1843,13 @@ window.addEventListener("beforeunload", stopQuestionAudio);
     }, 30000);
   </script>
   <script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch((err) => {
-        console.error("Service Worker qeydiyyat xətası:", err);
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.error("Service Worker qeydiyyat xətası:", err);
+        });
       });
-    });
-  }
-</script>
+    }
+  </script>
 </body>
 </html>
