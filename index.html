@@ -564,6 +564,10 @@
         <span class="timer-pill" id="timerDisplay">30 san</span>
       </div>
       <div class="question-text" id="questionText"></div>
+      <div id="tts-controls" style="display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap;">
+  <button type="button" id="btn-read-question">🔊 Sualı oxut</button>
+  <button type="button" id="btn-stop-audio" style="display: none;">⏹ Dayandır</button>
+</div>
       <div class="options" id="optionsBox"></div>
       <div id="feedbackBox" class="feedback hidden"></div>
       <button class="btn-primary hidden" type="button" id="nextBtn" onclick="nextQuestion()">Növbəti sual</button>
@@ -1232,7 +1236,89 @@
       const letter = LETTERS[idx] || String(idx + 1);
       return `${letter}) ${q.options[idx]}`;
     }
+const ttsSupported = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+const btnReadQuestion = document.getElementById("btn-read-question");
+const btnStopAudio = document.getElementById("btn-stop-audio");
 
+let currentReadText = "";
+
+function stopQuestionAudio() {
+  if (!ttsSupported) return;
+  window.speechSynthesis.cancel();
+  if (btnStopAudio) btnStopAudio.style.display = "none";
+  if (btnReadQuestion) btnReadQuestion.textContent = "🔊 Sualı oxut";
+}
+
+function pickVoiceForAz() {
+  const voices = window.speechSynthesis.getVoices() || [];
+  return (
+    voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("az")) ||
+    voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("tr")) ||
+    null
+  );
+}
+
+function speakQuestionText(text) {
+  if (!ttsSupported || !text) return;
+  stopQuestionAudio();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  const voice = pickVoiceForAz();
+  if (voice) {
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
+  } else {
+    utterance.lang = "az-AZ";
+  }
+
+  utterance.rate = 0.95;
+  utterance.pitch = 1;
+
+  utterance.onstart = () => {
+    if (btnStopAudio) btnStopAudio.style.display = "inline-block";
+    if (btnReadQuestion) btnReadQuestion.textContent = "🔊 Oxunur...";
+  };
+
+  utterance.onend = () => {
+    stopQuestionAudio();
+  };
+
+  utterance.onerror = () => {
+    stopQuestionAudio();
+  };
+
+  window.speechSynthesis.speak(utterance);
+}
+
+function setActiveQuestionSpeech(questionObj) {
+  stopQuestionAudio();
+  if (!questionObj) {
+    currentReadText = "";
+    return;
+  }
+
+  const optionsText = Array.isArray(questionObj.options)
+    ? questionObj.options.map((opt, idx) => `${idx + 1}-ci variant: ${opt}`).join(". ")
+    : "";
+
+  currentReadText = `Sual: ${questionObj.question || questionObj.text || ""}. ${optionsText}`;
+}
+
+if (btnReadQuestion) {
+  btnReadQuestion.addEventListener("click", () => {
+    if (!ttsSupported) {
+      alert("Bu cihazda avtomatik mətn səsləndirmə dəstəklənmir.");
+      return;
+    }
+    speakQuestionText(currentReadText);
+  });
+}
+
+if (btnStopAudio) {
+  btnStopAudio.addEventListener("click", stopQuestionAudio);
+}
+
+window.addEventListener("beforeunload", stopQuestionAudio);
     function renderQuestion() {
       clearInterval(timer);
       answered = false;
@@ -1240,6 +1326,7 @@
       const q = config.questions[currentQIndex];
       document.getElementById("qProgress").textContent = `Sual ${currentQIndex + 1} / ${config.questions.length}`;
       document.getElementById("questionText").textContent = q.question;
+      setActiveQuestionSpeech(q);
 
       const feedback = document.getElementById("feedbackBox");
       feedback.classList.add("hidden");
@@ -1366,6 +1453,7 @@
 
     function nextQuestion() {
       currentQIndex++;
+      stopQuestionAudio();
       if (currentQIndex < config.questions.length) {
         renderQuestion();
       } else {
@@ -1376,7 +1464,7 @@
     async function finishQuiz() {
       if (isSubmittingQuiz) return;
       isSubmittingQuiz = true;
-
+      stopQuestionAudio();
       const nextBtn = document.getElementById("nextBtn");
       if (nextBtn) nextBtn.disabled = true;
 
