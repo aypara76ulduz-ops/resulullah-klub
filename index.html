@@ -564,7 +564,7 @@
       <div class="stats-row">
         <div class="stat-box">
           <div class="stat-label">Sual sayı</div>
-          <div class="stat-val" id="homeQCount">10 Sual</div>
+          <div class="stat-val" id="homeQCount">14 Sual</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Vaxt limiti</div>
@@ -580,14 +580,14 @@
 
     <section id="quizScreen" class="card hidden">
       <div class="quiz-header">
-        <span id="qProgress">Sual 1 / 10</span>
+        <span id="qProgress">Sual 1 / 14</span>
         <span class="timer-pill" id="timerDisplay">30 san</span>
       </div>
       <div class="question-text" id="questionText"></div>
 
       <div id="questionAudioWrap" class="audio-box hidden">
-        <div class="audio-label">🔊 Sualın səsli oxunuşu</div>
-        <audio id="questionAudio" controls preload="none"></audio>
+        <div class="audio-label" id="audioBoxLabel">🔊 Sualın səsli oxunuşu</div>
+        <audio id="questionAudio" controls preload="metadata"></audio>
       </div>
 
       <div class="options" id="optionsBox"></div>
@@ -599,7 +599,7 @@
       <div class="badge">✦ Nəticə ✦</div>
       <h1>Yarışma başa çatdı</h1>
       <div class="info-box">
-        <h2 id="finalScoreTitle">0 / 10 xal</h2>
+        <h2 id="finalScoreTitle">0 / 14 xal</h2>
         <p id="finalScoreSub">Cavabınız qeydə alındı. Aşağıda sualları, öz cavabınızı və qısa izahları nəzərdən keçirərək səhvlərinizi dəqiqləşdirə bilərsiniz.</p>
       </div>
 
@@ -718,101 +718,143 @@
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
 
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v5";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v6";
     const STORAGE_SCORES_KEY = "resulullah_klub_scores_v5";
     const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
     const LETTERS = ["A", "B", "C", "D"];
 
     const defaultConfig = {
-      quizId: "tur_ilk_001",
+      quizId: "tur_14_sual_001",
       isOpen: true,
       autoCloseTime: "21:00",
       timeLimit: 30,
       questions: [
         {
-          question: "[Quran] Qurani-Kərimdə «Əhlul-Beyt» (əleyhimussalam) barəsində nazil olmuş və onların paklığını bəyan edən məşhur ayə hansı surədə yerləşir?",
-          options: ["Ali-İmran surəsi", "Əhzab surəsi", "Şura surəsi", "İnsan (Dəhr) surəsi"],
-          correct: 1,
-          explanation: "Əhzab surəsinin 33-cü ayəsinin son hissəsi («Təthir» ayəsi) Əhli-Beytin (ə) paklanmasını bəyan edir."
+          question: "[Quran] Qurani-Kərimin ən əzəmətli ayəsi hesab olunan və Bəqərə surəsinin 255-ci ayəsində yer alan ayə hansıdır?",
+          options: ["Ayətül-Kürsi", "Amənər-Rəsulü", "Nur ayəsi", "İxlas ayəsi"],
+          correct: 0,
+          explanation: "Doğru cavab Variant A: Ayətül-Kürsi. Bəqərə surəsinin 255-ci ayəsi Allahın ucalığını, elmini, hakimiyyətini və qoruyuculuğunu bəyan edən ən məşhur ayələrdəndir.",
+          audio: "./Sual-1.mp3",
+          expAudio: "./Izah-1.mp3"
         },
         {
-          question: "[Əqaid] Cəfəri əqidəsində «İmamət» məsələsi dinin hansı sütunları ilə əlaqələndirilir?",
+          question: "[Quran] Qurani-Kərimdə «Bismillahir-Rəhmanir-Rəhim» ilə başlamayan yeganə surə hansıdır?",
+          options: ["Tövbə surəsi", "Ənfal surəsi", "Yasin surəsi", "Kəhf surəsi"],
+          correct: 0,
+          explanation: "Doğru cavab Variant A: Tövbə surəsi. Qurani-Kərimdə «Bismillahir-Rəhmanir-Rəhim» ilə başlamayan yeganə surə Tövbə surəsidir.",
+          audio: "./Sual-2.mp3",
+          expAudio: "./Izah-2.mp3"
+        },
+        {
+          question: "[Əqaid] Cəfəri əqidəsinə görə Üsuliddinin (dinin əsaslarının) ikinci prinsipi hansıdır?",
+          options: ["Ədl (Ədalət)", "Nübüvvət", "İmamət", "Məad"],
+          correct: 0,
+          explanation: "Doğru cavab Variant A: Ədl, yəni Ədalət. Cəfəri əqidəsində Ədl Allah-Taalanın heç kəsə haqsızlıq etməməsi, hər şeyi yerində və hikmətlə qoyması deməkdir.",
+          audio: "./Sual-3.mp3",
+          expAudio: "./Izah-3.mp3"
+        },
+        {
+          question: "[Əqaid] Üsuliddinin beşinci prinsipi olan «Məad» nəyi ifadə edir?",
           options: [
-            "Dinin üsulundan (Üsuli-din) sayılır",
-            "Dinin füruundan (Fürui-din) sayılır",
-            "Yalnız müstəhəb əməl kimi qəbul edilir",
-            "Yalnız əxlaqi tövsiyə sayılır"
+            "Ölümdən sonra yenidən dirilməyə və axirət hesabına iman gətirməyi",
+            "Peyğəmbərlərin məsumluğunu",
+            "İlahi kitabların nazil olmasını",
+            "Gündəlik vacib namazların qılınmasını"
           ],
           correct: 0,
-          explanation: "Cəfəri məzhəbində Tövhid, Ədl (Ədalət), Nübüvvət, İmamət və Məad Üsuli-dinin əsas sütunlarıdır."
+          explanation: "Doğru cavab Variant A: Ölümdən sonra yenidən dirilməyə və axirət hesabına iman gətirməyi. Məad insanın əməllərinin nəticəsi ilə qarşılaşacağı axirət aləminə və yenidən dirilişə inamdır.",
+          audio: "./Sual-4.mp3",
+          expAudio: "./Izah-4.mp3"
         },
         {
-          question: "[Fiqh · Təharət] Cəfəri fiqhinə görə, dəstəmaz alarkən ayaqların yuyulması əvəzinə hansı əməl yerinə yetirilir?",
-          options: [
-            "Ayaqlara yalnız su çiləmək",
-            "Ayaqların üstünə məsh çəkmək",
-            "Ayaqları yalnız dəsmalla silmək",
-            "Ayaqlara məsh çəkmədən corab geyinmək"
-          ],
-          correct: 1,
-          explanation: "Dəstəmazda sağ və sol ayağın barmaq uclarından topuğa qədər üst hissəsinə yaş əllə məsh çəkilir."
-        },
-        {
-          question: "[Fiqh · Namaz] Cəfəri fiqhinə əsasən, gündəlik beş vacib namazın hansı rükətlərində «Qünut» oxumaq müstəhəbdir?",
-          options: [
-            "Yalnız Sübh namazının birinci rükətində",
-            "Bütün namazların ikinci rükətində, həmd və surədən sonra, rükudan əvvəl",
-            "Yalnız Cümə namazının ikinci rükətində",
-            "Bütün namazların üçüncü rükətində, rükudan sonra"
-          ],
-          correct: 1,
-          explanation: "Vacib namazların ikinci rükətində qiraətdən sonra, rükuya getməzdən əvvəl əlləri qaldırıb dua etmək (qünut) müstəhəbdir."
-        },
-        {
-          question: "[Tarix] Kərbəla hadisəsindən sonra İmam Səccad (ə) və Əhli-Beyt (ə) əsirlərinin Kufədən sonra aparıldıqları əsas şəhər hansı idi?",
-          options: ["Mədinə", "Şam (Dəməşq)", "Bəsrə", "Kərbəla"],
-          correct: 1,
-          explanation: "Aşura hadisəsindən sonra karvan Kufəyə, oradan isə Yezidin sarayının yerləşdiyi Şama aparılıb."
-        },
-        {
-          question: "[Tarix] İmam Sadiqin (ə) dövründə elmi və fiqhi hərəkatın genişlənməsi nəticəsində məzhəb hansı adla daha çox tanınmağa başladı?",
-          options: ["Cəfəri məzhəbi", "Zeydi məzhəbi", "İsmayılı məzhəbi", "Zahiri məzhəbi"],
+          question: "[Fiqh] Su tapılmadıqda və ya suyun istifadəsi sağlamlığa zərər verdikdə dəstəmaz və qüslün əvəzinə yerinə yetirilən əməl necə adlanır?",
+          options: ["Təyəmmüm", "Məsh", "Qüsl", "İstiğfar"],
           correct: 0,
-          explanation: "İmam Cəfər Sadiq (ə) dövründə yaranmış geniş elmi məktəb və hədis-fiqh irsi bu məzhəbin Cəfəri adı ilə tanınmasına səbəb olub."
+          explanation: "Doğru cavab Variant A: Təyəmmüm. Su olmadıqda və ya suyun istifadəsi sağlamlıq, xəstəlik ya da təhlükə baxımından zərər yaratdıqda dəstəmaz və ya qüslün əvəzinə təyəmmüm edilir.",
+          audio: "./Sual-5.mp3",
+          expAudio: "./Izah-5.mp3"
         },
         {
-          question: "[Əxlaq] İslam əxlaqında və məsumların (ə) buyuruqlarında «təqva»nın əsas mahiyyəti nədir?",
+          question: "[Quran] Qurani-Kərimdə yaradılışındakı heyrətamiz dözümlülüyə görə üzərində düşünülməsi tövsiyə edilən heyvan hansıdır?",
+          options: ["At", "Dəvə", "Şir", "Qartal"],
+          correct: 1,
+          explanation: "Doğru cavab Variant B: Dəvə. Qurani-Kərimdə, xüsusilə «Ğaşiyə» surəsində dəvənin yaradılışındakı heyrətamiz xüsusiyyətlərə və dözümlülüyünə diqqət çəkilir.",
+          audio: "./Sual-6.mp3",
+          expAudio: "./Izah-6.mp3"
+        },
+        {
+          question: "[Fiqh] Namazın rükusunda vacib olan əsas şərtlərdən biri hansıdır?",
           options: [
-            "Yalnız zahiri paltarın sadə olması",
-            "İnsanın özünü günahdan və Allahın qəzəbinə səbəb olan işlərdən qoruması",
-            "Yalnız gecələr oyaq qalmaq",
-            "İnsanlarla ünsiyyəti tam kəsmək"
-          ],
-          correct: 1,
-          explanation: "Təqva daxili sayıqlıq və özünənəzarətdir; insanı vacibləri yerinə yetirməyə və haramlardan çəkinməyə yönəldir."
-        },
-        {
-          question: "[Əxlaq] Həzrət Əlinin (ə) «Nəhcül-bəlağə»də insanın nitqi və davranışı ilə bağlı ən məşhur hikmətlərindən birinə görə, insan nəyin altında gizlənib?",
-          options: ["Sərvətinin altında", "Dilinin altında", "Vəzifəsinin altında", "Şöhrətinin altında"],
-          correct: 1,
-          explanation: "«İnsan öz dilinin altında gizlənib; danışanda ağlı və xarakteri üzə çıxar» mənasına gələn bu kəlam nitq ədəbinin əsas prinsipidir."
-        },
-        {
-          question: "[Ədəbiyyat] Azərbaycan ədəbiyyatında Kərbəla mövzusunu və Əhli-Beyt (ə) məhəbbətini yüksək bədii səviyyədə işləyən, «Dəhnamə» və «Leyli və Məcnun» müəllifi olan dahi şair kimdir?",
-          options: ["İmadəddin Nəsimi", "Məhəmməd Füzuli", "Xaqani Şirvani", "Şah İsmayıl Xətai"],
-          correct: 1,
-          explanation: "Füzuli həm lirik şeirlərində, həm də «Hədiqətüs-süəda» əsərində Əhli-Beyt (ə) və Kərbəla mövzusuna dərin yer verib."
-        },
-        {
-          question: "[Hikmət] Əhli-Beyt (ə) hikmətində «elm» və «əməl» münasibəti necə qiymətləndirilir?",
-          options: [
-            "Əməlsiz elm bar verməyən ağaca bənzədilir",
-            "Elm yalnız alimlər üçündür, əməl isə avam üçündür",
-            "Yalnız kitab oxumaq əməldən üstündür",
-            "Elm öyrənmək müəyyən yaşdan sonra vacib deyil"
+            "Bədənin tam aram və hərəkətsiz olması",
+            "Gözlərin yumulması",
+            "Rükuda Quran surəsi oxunması",
+            "Əllərin baş üzərinə qaldırılması"
           ],
           correct: 0,
-          explanation: "Hikmətdə həqiqi elm insanı əmələ, təvazökarlığa və islah olunmağa aparan nurdur; əmələ çevrilməyən bilik natamam sayılır."
+          explanation: "Doğru cavab Variant A: Bədənin tam aram və hərəkətsiz olması. Rükuda zikr deyilərkən bədənin aram və sabit saxlanması vacib şərtdir.",
+          audio: "./Sual-7.mp3",
+          expAudio: "./Izah-7.mp3"
+        },
+        {
+          question: "[Fiqh] Gündəlik beş vacib namazın ümumi rükətlərinin sayı neçədir?",
+          options: ["On yeddi rükət", "On beş rükət", "On doqquz rükət", "On iki rükət"],
+          correct: 0,
+          explanation: "Doğru cavab Variant A: On yeddi rükət. Sübh (2), Zöhr (4), Əsr (4), Şam (3) və Xiftən (4) — cəmi 17 rükətdir.",
+          audio: "./Sual-8.mp3",
+          expAudio: "./Izah-8.mp3"
+        },
+        {
+          question: "[Tarix] Hicri 10-cu ildə Vida həccindən dönüş zamanı Həzrət Peyğəmbərin (s) Həzrət Əlini (ə) möminlərin mövlası elan etdiyi məntəqə haradır?",
+          options: ["Qədir-Xum", "Hüdeybiyyə", "Bədr", "Təbuk"],
+          correct: 0,
+          explanation: "Doğru cavab Variant A: Qədir-Xum. Hicri 10-cu ildə vida həccindən dönüş yolunda Qədir-Xum məntəqəsində Həzrət Peyğəmbər (s) Həzrət Əlini möminlərin mövlası elan etdi.",
+          audio: "./Sual-9.mp3",
+          expAudio: "./Izah-9.mp3"
+        },
+        {
+          question: "[Tarix] İslam tarixində ilk azanı səsləndirən səhabə kimdir?",
+          options: ["Bilal Həbəşi", "Salman Farsi", "Əbuzər Ğəffari", "Ammar Yasir"],
+          correct: 0,
+          explanation: "Doğru cavab Variant A: Bilal Həbəşi. Bilal Həbəşi Həzrət Peyğəmbərin (s) ilk müəzzini idi və İslam tarixində ilk azanı o səsləndirmişdir.",
+          audio: "./Sual-10.mp3",
+          expAudio: "./Izah-10.mp3"
+        },
+        {
+          question: "[Əxlaq] Çətin anlarda qəzəbi boğmaq, bağışlamaq və kin saxlamamaq İslam əxlaqında hansı fəzilətlərlə ifadə olunur?",
+          options: ["Əfv və hilm", "Həsəd və qibtə", "Təkəbbür və riya", "Qəflət və tərəddüd"],
+          correct: 0,
+          explanation: "Doğru cavab Variant A: Əfv və hilm. Çətin vəziyyətdə qəzəbi cilovlamaq, bağışlamaq və kin bəsləməmək əxlaqi kamilliyin, əfv və hilm sifətlərinin göstəricisidir.",
+          audio: "./Sual-11.mp3",
+          expAudio: "./Izah-11.mp3"
+        },
+        {
+          question: "[Ədəbiyyat] Əxlaq, ədalət və hikmət dolu hekayələrdən ibarət məşhur «Bustan» əsərinin müəllifi kimdir?",
+          options: ["Sədi Şirazi", "Ömər Xəyyam", "Firdovsi", "Rudəki"],
+          correct: 0,
+          explanation: "Doğru cavab Variant A: Sədi Şirazi. Sədi Şirazi «Bustan» əsərində ibrətamiz və hikmətli hekayələr vasitəsilə əxlaq, ədalət və insanlıq dəyərlərini işıqlandırmışdır.",
+          audio: "./Sual-12.mp3",
+          expAudio: "./İzah-12.mp3"
+        },
+        {
+          question: "[Əxlaq] Klassik Şərq ədəbiyyatında az nemətə belə minnətdar olmaq və yaxşılığı unutmamaq hansı əxlaqi dəyərlə bağlıdır?",
+          options: ["Şükür və vəfa", "İsraf və tələskənlik", "Qürur və etinasızlıq", "Şübhə və tənqid"],
+          correct: 0,
+          explanation: "Doğru cavab Variant A: Şükür və vəfa. Klassik hikmət ədəbiyyatında az olan yaxşılığı qiymətləndirmək və minnətdarlıq göstərmək şükür və vəfa əxlaqının əsas şərtlərindəndir.",
+          audio: "./Sual-13.mp3",
+          expAudio: "./İzah-13.mp3"
+        },
+        {
+          question: "[Ədəbiyyat] Dahi Azərbaycan şairi Məhəmməd Füzulinin yaradıcılığını fərqləndirən əsas xüsusiyyət nədir?",
+          options: [
+            "İrfani dərinlik və dərin insani hissiyyatla",
+            "Yalnız tarixi salnamələrin qələmə alınması ilə",
+            "Yalnız satirik təmsillərin yazılması ilə",
+            "Səyahətnamə janrının yaradılması ilə"
+          ],
+          correct: 0,
+          explanation: "Doğru cavab Variant A: İrfani dərinlik və dərin insani hissiyyatla. Məhəmməd Füzulinin yaradıcılığı eşq, hikmət, mənəvi kamillik və dərin insani duyğuların vəhdəti ilə seçilir.",
+          audio: "./Sual-14.mp3",
+          expAudio: "./İzah-14.mp3"
         }
       ]
     };
@@ -974,15 +1016,19 @@
     function normalizeConfig(parsed) {
       if (!parsed || typeof parsed !== "object") return structuredClone(defaultConfig);
       const qArr = Array.isArray(parsed.questions) && parsed.questions.length > 0
-        ? parsed.questions.map(q => ({
-            question: String(q.question || "").trim(),
-            options: Array.isArray(q.options) && q.options.length === 4
-              ? q.options.map(o => String(o || "").trim())
-              : structuredClone(defaultConfig.questions[0].options),
-            correct: [0, 1, 2, 3].includes(Number(q.correct)) ? Number(q.correct) : 0,
-            explanation: String(q.explanation || q.izah || "").trim(),
-            audio: String(q.audio || q.audioUrl || "").trim()
-          })).filter(q => q.question && q.options.every(o => o))
+        ? parsed.questions.map((q, i) => {
+            const fallbackQ = defaultConfig.questions[i] || defaultConfig.questions[0];
+            return {
+              question: String(q.question || "").trim(),
+              options: Array.isArray(q.options) && q.options.length === 4
+                ? q.options.map(o => String(o || "").trim())
+                : structuredClone(fallbackQ.options),
+              correct: [0, 1, 2, 3].includes(Number(q.correct)) ? Number(q.correct) : 0,
+              explanation: String(q.explanation || q.izah || "").trim(),
+              audio: String(q.audio || q.audioUrl || `./Sual-${i + 1}.mp3`).trim(),
+              expAudio: String(q.expAudio || q.explanationAudio || fallbackQ.expAudio || `./Izah-${i + 1}.mp3`).trim()
+            };
+          }).filter(q => q.question && q.options.every(o => o))
         : structuredClone(defaultConfig.questions);
 
       const timeStr = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(parsed.autoCloseTime || ""))
@@ -990,7 +1036,7 @@
         : "21:00";
 
       return {
-        quizId: String(parsed.quizId || "tur_ilk_001"),
+        quizId: String(parsed.quizId || "tur_14_sual_001"),
         isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : true,
         autoCloseTime: timeStr,
         timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 30,
@@ -1158,28 +1204,29 @@
       } catch {}
     }
 
-    function getQuestionAudioSrc(questionObj, qIndex) {
-      if (qIndex === 0) {
-        return encodeURI("./1-ci sual 051226.wav");
+    function getAudioSrc(rawPath) {
+      if (!rawPath) return "";
+      const clean = String(rawPath).trim();
+      if (!clean) return "";
+      if (clean.startsWith("http://") || clean.startsWith("https://")) {
+        return encodeURI(clean);
       }
-      if (questionObj && questionObj.audio) {
-        return encodeURI(String(questionObj.audio).trim());
-      }
-      return `./audio/sual-${qIndex + 1}.mp3`;
+      return encodeURI(clean.startsWith("./") ? clean : `./${clean}`);
     }
 
-    function setupQuestionAudio(questionObj, qIndex) {
+    function playAudioInBox(src, labelText, autoPlay = false) {
       const wrapEl = document.getElementById("questionAudioWrap");
+      const labelEl = document.getElementById("audioBoxLabel");
       const audioEl = document.getElementById("questionAudio");
       stopQuestionAudio();
 
-      if (!wrapEl || !audioEl) return;
-
-      const src = getQuestionAudioSrc(questionObj, qIndex);
-      if (!src) {
-        audioEl.removeAttribute("src");
-        wrapEl.classList.add("hidden");
+      if (!wrapEl || !audioEl || !src) {
+        if (wrapEl) wrapEl.classList.add("hidden");
         return;
+      }
+
+      if (labelEl) {
+        labelEl.textContent = labelText;
       }
 
       audioEl.onerror = () => {
@@ -1193,6 +1240,26 @@
 
       audioEl.src = src;
       audioEl.load();
+      wrapEl.classList.remove("hidden");
+
+      if (autoPlay) {
+        audioEl.play().catch(() => {});
+      }
+    }
+
+    function setupQuestionAudio(questionObj, qIndex) {
+      const rawSrc = (questionObj && questionObj.audio) ? questionObj.audio : `./Sual-${qIndex + 1}.mp3`;
+      const src = getAudioSrc(rawSrc);
+      playAudioInBox(src, `🔊 Sual ${qIndex + 1} — səsli oxunuş`, false);
+    }
+
+    function setupExplanationAudio(questionObj, qIndex) {
+      const fallbackExp = (qIndex + 1) >= 12 ? `./İzah-${qIndex + 1}.mp3` : `./Izah-${qIndex + 1}.mp3`;
+      const rawSrc = (questionObj && questionObj.expAudio) ? questionObj.expAudio : fallbackExp;
+      const src = getAudioSrc(rawSrc);
+      if (src) {
+        playAudioInBox(src, `🔊 Sual ${qIndex + 1} — izahın səsli oxunuşu`, true);
+      }
     }
 
     function applyConfigToHome(cfg) {
@@ -1262,7 +1329,7 @@
         }
 
         const normName = normalizeName(rawName);
-        const activeQuizId = config.quizId || "tur_ilk_001";
+        const activeQuizId = config.quizId || "tur_14_sual_001";
 
         const localKey = `resulullah_done_${activeQuizId}_${normName}`;
         if (localStorage.getItem(localKey) === "1") {
@@ -1273,7 +1340,7 @@
 
         const localScores = loadLocalScores();
         const alreadyPlayedLocal = localScores.some(item =>
-          (item.quizId || "tur_ilk_001") === activeQuizId &&
+          (item.quizId || "tur_14_sual_001") === activeQuizId &&
           normalizeName(item.name) === normName
         );
 
@@ -1387,6 +1454,7 @@
         : "";
 
       feedback.innerHTML = statusHtml + expHtml;
+      setupExplanationAudio(q, currentQIndex);
 
       answerLog.push({
         qNum: currentQIndex + 1,
@@ -1478,7 +1546,7 @@
 
         const localList = loadLocalScores();
         const existsLocal = localList.some(
-          item => (item.quizId || "tur_ilk_001") === currentQuizId && normalizeName(item.name) === normName
+          item => (item.quizId || "tur_14_sual_001") === currentQuizId && normalizeName(item.name) === normName
         );
         if (!existsLocal) {
           localList.push(entry);
@@ -1569,10 +1637,17 @@
         return;
       }
 
-      const existingAudio = editingQIndex >= 0 && draftQuestions[editingQIndex]
-        ? (draftQuestions[editingQIndex].audio || "")
-        : "";
-      const item = { question: qText, options: opts, correct, explanation, audio: existingAudio };
+      const existing = editingQIndex >= 0 && draftQuestions[editingQIndex] ? draftQuestions[editingQIndex] : null;
+      const nextIndex = editingQIndex >= 0 ? editingQIndex : draftQuestions.length;
+      const defaultExpPath = (nextIndex + 1) >= 12 ? `./İzah-${nextIndex + 1}.mp3` : `./Izah-${nextIndex + 1}.mp3`;
+      const item = {
+        question: qText,
+        options: opts,
+        correct,
+        explanation,
+        audio: existing && existing.audio ? existing.audio : `./Sual-${nextIndex + 1}.mp3`,
+        expAudio: existing && existing.expAudio ? existing.expAudio : defaultExpPath
+      };
 
       if (editingQIndex >= 0 && editingQIndex < draftQuestions.length) {
         draftQuestions[editingQIndex] = item;
@@ -1642,15 +1717,16 @@
       const pendingExp = document.getElementById("adminExplanation").value.trim();
 
       if (pendingQ && pendingOpts.every(o => o)) {
-        const existingAudio = editingQIndex >= 0 && draftQuestions[editingQIndex]
-          ? (draftQuestions[editingQIndex].audio || "")
-          : "";
+        const existing = editingQIndex >= 0 && draftQuestions[editingQIndex] ? draftQuestions[editingQIndex] : null;
+        const nextIndex = editingQIndex >= 0 ? editingQIndex : draftQuestions.length;
+        const defaultExpPath = (nextIndex + 1) >= 12 ? `./İzah-${nextIndex + 1}.mp3` : `./Izah-${nextIndex + 1}.mp3`;
         const pendingItem = {
           question: pendingQ,
           options: pendingOpts,
           correct: parseInt(document.getElementById("adminCorrect").value, 10) || 0,
           explanation: pendingExp,
-          audio: existingAudio
+          audio: existing && existing.audio ? existing.audio : `./Sual-${nextIndex + 1}.mp3`,
+          expAudio: existing && existing.expAudio ? existing.expAudio : defaultExpPath
         };
         if (editingQIndex >= 0 && editingQIndex < draftQuestions.length) {
           draftQuestions[editingQIndex] = pendingItem;
