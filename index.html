@@ -311,29 +311,8 @@
     .question-text {
       font-size: 1.15rem;
       font-weight: 600;
-      margin-bottom: 12px;
-      color: var(--text);
-    }
-
-    .audio-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
       margin-bottom: 16px;
-    }
-
-    .audio-label {
-      font-size: 0.82rem;
-      color: var(--gold-soft);
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-
-    .audio-box audio {
-      width: 100%;
-      height: 38px;
-      display: block;
+      color: var(--text);
     }
 
     .options {
@@ -584,12 +563,6 @@
         <span class="timer-pill" id="timerDisplay">30 san</span>
       </div>
       <div class="question-text" id="questionText"></div>
-
-      <div id="questionAudioWrap" class="audio-box hidden">
-        <div class="audio-label" id="audioBoxLabel">🔊 Sualın səsli oxunuşu</div>
-        <audio id="questionAudio" controls preload="metadata"></audio>
-      </div>
-
       <div class="options" id="optionsBox"></div>
       <div id="feedbackBox" class="feedback hidden"></div>
       <button class="btn-primary hidden" type="button" id="nextBtn" onclick="nextQuestion()">Növbəti sual</button>
@@ -718,13 +691,13 @@
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
 
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v7";
-    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v6";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v8";
+    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v7";
     const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
     const LETTERS = ["A", "B", "C", "D"];
 
     const defaultConfig = {
-      quizId: "tur_14_sual_002",
+      quizId: "tur_14_sual_003",
       isOpen: true,
       autoCloseTime: "21:00",
       timeLimit: 30,
@@ -985,17 +958,6 @@
       return !isPastAutoClose(cfg);
     }
 
-    // Detect the exact question number (1..14) from question text if possible, otherwise fall back to index+1
-    function resolveQuestionNumber(questionObj, qIndex) {
-      const text = String((questionObj && questionObj.question) || "");
-      const m = /(?:^|\s|\[)(\d{1,2})\s*(?:-ci|-cü|-cı|-cu|\.)\s*sual/i.exec(text);
-      if (m) {
-        const num = parseInt(m[1], 10);
-        if (num >= 1 && num <= 30) return num;
-      }
-      return qIndex + 1;
-    }
-
     function normalizeConfig(parsed) {
       if (!parsed || typeof parsed !== "object") return structuredClone(defaultConfig);
       const qArr = Array.isArray(parsed.questions) && parsed.questions.length > 0
@@ -1017,7 +979,7 @@
         : "21:00";
 
       return {
-        quizId: String(parsed.quizId || "tur_14_sual_002"),
+        quizId: String(parsed.quizId || "tur_14_sual_003"),
         isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : true,
         autoCloseTime: timeStr,
         timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 30,
@@ -1176,111 +1138,6 @@
       });
     }
 
-    function stopQuestionAudio() {
-      const audioEl = document.getElementById("questionAudio");
-      if (!audioEl) return;
-      try {
-        audioEl.pause();
-        audioEl.currentTime = 0;
-      } catch {}
-    }
-
-    function getAudioSrc(rawPath) {
-      if (!rawPath) return "";
-      const clean = String(rawPath).trim();
-      if (!clean) return "";
-      if (clean.startsWith("http://") || clean.startsWith("https://")) {
-        return encodeURI(clean);
-      }
-      return encodeURI(clean.startsWith("./") ? clean : `./${clean}`);
-    }
-
-    function buildQuestionCandidates(num) {
-      const list = [];
-      const add = (p) => {
-        const s = getAudioSrc(p);
-        if (s && !list.includes(s)) list.push(s);
-      };
-      add(`./Sual-${num}.mp3`);
-      add(`./sual-${num}.mp3`);
-      add(`./audio/Sual-${num}.mp3`);
-      return list;
-    }
-
-    function buildExplanationCandidates(num) {
-      const list = [];
-      const add = (p) => {
-        const s = getAudioSrc(p);
-        if (s && !list.includes(s)) list.push(s);
-      };
-      if (num >= 12) {
-        add(`./İzah-${num}.mp3`);
-        add(`./Izah-${num}.mp3`);
-      } else {
-        add(`./Izah-${num}.mp3`);
-        add(`./İzah-${num}.mp3`);
-      }
-      add(`./izah-${num}.mp3`);
-      add(`./audio/Izah-${num}.mp3`);
-      add(`./audio/İzah-${num}.mp3`);
-      return list;
-    }
-
-    function playAudioCandidates(candidates, labelText, autoPlay = false) {
-      const wrapEl = document.getElementById("questionAudioWrap");
-      const labelEl = document.getElementById("audioBoxLabel");
-      const audioEl = document.getElementById("questionAudio");
-      stopQuestionAudio();
-
-      if (!wrapEl || !audioEl || !Array.isArray(candidates) || candidates.length === 0) {
-        if (wrapEl) wrapEl.classList.add("hidden");
-        return;
-      }
-
-      if (labelEl) {
-        labelEl.textContent = labelText;
-      }
-
-      let attemptIdx = 0;
-
-      const tryNext = () => {
-        if (attemptIdx >= candidates.length) {
-          audioEl.removeAttribute("src");
-          wrapEl.classList.add("hidden");
-          return;
-        }
-        const currentSrc = candidates[attemptIdx++];
-        audioEl.src = currentSrc;
-        audioEl.load();
-        wrapEl.classList.remove("hidden");
-        if (autoPlay) {
-          audioEl.play().catch(() => {});
-        }
-      };
-
-      audioEl.onerror = () => {
-        tryNext();
-      };
-
-      audioEl.onloadedmetadata = () => {
-        wrapEl.classList.remove("hidden");
-      };
-
-      tryNext();
-    }
-
-    function setupQuestionAudio(questionObj, qIndex) {
-      const num = resolveQuestionNumber(questionObj, qIndex);
-      const candidates = buildQuestionCandidates(num);
-      playAudioCandidates(candidates, `🔊 Sual ${qIndex + 1} — səsli oxunuş`, false);
-    }
-
-    function setupExplanationAudio(questionObj, qIndex) {
-      const num = resolveQuestionNumber(questionObj, qIndex);
-      const candidates = buildExplanationCandidates(num);
-      playAudioCandidates(candidates, `🔊 Sual ${qIndex + 1} — izahın səsli oxunuşu`, true);
-    }
-
     function applyConfigToHome(cfg) {
       const qCount = cfg.questions.length;
       document.getElementById("homeQCount").textContent = `${qCount} Sual`;
@@ -1309,7 +1166,6 @@
     }
 
     function goHome() {
-      stopQuestionAudio();
       clearInterval(timer);
       isSubmittingQuiz = false;
       document.getElementById("homeErr").classList.add("hidden");
@@ -1348,7 +1204,7 @@
         }
 
         const normName = normalizeName(rawName);
-        const activeQuizId = config.quizId || "tur_14_sual_002";
+        const activeQuizId = config.quizId || "tur_14_sual_003";
 
         const localKey = `resulullah_done_${activeQuizId}_${normName}`;
         if (localStorage.getItem(localKey) === "1") {
@@ -1359,7 +1215,7 @@
 
         const localScores = loadLocalScores();
         const alreadyPlayedLocal = localScores.some(item =>
-          (item.quizId || "tur_14_sual_002") === activeQuizId &&
+          (item.quizId || "tur_14_sual_003") === activeQuizId &&
           normalizeName(item.name) === normName
         );
 
@@ -1400,7 +1256,6 @@
       const q = config.questions[currentQIndex];
       document.getElementById("qProgress").textContent = `Sual ${currentQIndex + 1} / ${config.questions.length}`;
       document.getElementById("questionText").textContent = q.question;
-      setupQuestionAudio(q, currentQIndex);
 
       const feedback = document.getElementById("feedbackBox");
       feedback.classList.add("hidden");
@@ -1473,7 +1328,6 @@
         : "";
 
       feedback.innerHTML = statusHtml + expHtml;
-      setupExplanationAudio(q, currentQIndex);
 
       answerLog.push({
         qNum: currentQIndex + 1,
@@ -1527,7 +1381,6 @@
     }
 
     function nextQuestion() {
-      stopQuestionAudio();
       currentQIndex++;
       if (currentQIndex < config.questions.length) {
         renderQuestion();
@@ -1539,7 +1392,6 @@
     async function finishQuiz() {
       if (isSubmittingQuiz) return;
       isSubmittingQuiz = true;
-      stopQuestionAudio();
       const nextBtn = document.getElementById("nextBtn");
       if (nextBtn) nextBtn.disabled = true;
 
@@ -1565,7 +1417,7 @@
 
         const localList = loadLocalScores();
         const existsLocal = localList.some(
-          item => (item.quizId || "tur_14_sual_002") === currentQuizId && normalizeName(item.name) === normName
+          item => (item.quizId || "tur_14_sual_003") === currentQuizId && normalizeName(item.name) === normName
         );
         if (!existsLocal) {
           localList.push(entry);
@@ -1583,7 +1435,6 @@
     }
 
     async function openAdminModal() {
-      stopQuestionAudio();
       clearInterval(timer);
       const token = await refreshAdminTokenIfNeeded();
       if (token) {
