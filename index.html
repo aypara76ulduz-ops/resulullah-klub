@@ -1159,8 +1159,11 @@
     }
 
     function getQuestionAudioSrc(questionObj, qIndex) {
+      if (qIndex === 0) {
+        return encodeURI("./1-ci sual 051226.wav");
+      }
       if (questionObj && questionObj.audio) {
-        return String(questionObj.audio).trim();
+        return encodeURI(String(questionObj.audio).trim());
       }
       return `./audio/sual-${qIndex + 1}.mp3`;
     }
