@@ -758,13 +758,13 @@
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
 
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v15";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v16";
     const STORAGE_SCORES_KEY = "resulullah_klub_scores_v7";
     const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
     const LETTERS = ["A", "B", "C", "D"];
 
     const defaultConfig = {
-      quizId: "tur_14_sual_011",
+      quizId: "tur_14_sual_012",
       isOpen: false,
       autoCloseTime: "21:00",
       timeLimit: 35,
@@ -813,8 +813,8 @@
           question: "Qurani-Kərimdə Allah-Taalanın and içdiyi heyvan hansıdır?",
           options: ["At", "Dəvə", "Qoyun", "İt"],
           correct: 0,
-          questionAudio: "./Sual-6.mp3",
-          explanationAudio: "./Izah-6.mp3",
+          questionAudio: "",
+          explanationAudio: "",
           explanation: "Doğru cavab Variant A: At. Qurani-Kərimin Adiyat surəsində Allah-Taala tövşüyərək qaçan atlara and içir."
         },
         {
@@ -1050,8 +1050,8 @@
                 ? q.options.map(o => String(o || "").trim())
                 : structuredClone(fallbackQ.options),
               correct: [0, 1, 2, 3].includes(Number(q.correct)) ? Number(q.correct) : 0,
-              questionAudio: String(q.questionAudio || fallbackQ.questionAudio || "").trim(),
-              explanationAudio: String(q.explanationAudio || fallbackQ.explanationAudio || "").trim(),
+              questionAudio: i === 5 ? "" : String(q.questionAudio !== undefined ? q.questionAudio : (fallbackQ.questionAudio || "")).trim(),
+              explanationAudio: i === 5 ? "" : String(q.explanationAudio !== undefined ? q.explanationAudio : (fallbackQ.explanationAudio || "")).trim(),
               explanation: String(q.explanation || q.izah || "").trim()
             };
           }).filter(q => q.question && q.options.every(o => o))
@@ -1062,7 +1062,7 @@
         : "21:00";
 
       return {
-        quizId: String(parsed.quizId || "tur_14_sual_011"),
+        quizId: String(parsed.quizId || "tur_14_sual_012"),
         isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : false,
         autoCloseTime: timeStr,
         timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 35,
@@ -1314,7 +1314,7 @@
 
         isAdminTestMode = adminCanTest;
         const normName = normalizeName(rawName);
-        const activeQuizId = config.quizId || "tur_14_sual_011";
+        const activeQuizId = config.quizId || "tur_14_sual_012";
 
         if (!isAdminTestMode) {
           const localKey = `resulullah_done_${activeQuizId}_${normName}`;
@@ -1326,7 +1326,7 @@
 
           const localScores = loadLocalScores();
           const alreadyPlayedLocal = localScores.some(item =>
-            (item.quizId || "tur_14_sual_011") === activeQuizId &&
+            (item.quizId || "tur_14_sual_012") === activeQuizId &&
             normalizeName(item.name) === normName
           );
 
@@ -1426,7 +1426,7 @@
       if (!q) return;
       const src = kind === "explanation" ? q.explanationAudio : q.questionAudio;
       if (!src) {
-        alert("Bu sual üçün səs faylı təyin edilməyib.");
+        alert("Bu sual üçün səs bağlıdır.");
         return;
       }
       playAudioSource(src, `admin_${kind}_${idx}`);
@@ -1623,7 +1623,7 @@
 
         const localList = loadLocalScores();
         const existsLocal = localList.some(
-          item => (item.quizId || "tur_14_sual_011") === currentQuizId && normalizeName(item.name) === normName
+          item => (item.quizId || "tur_14_sual_012") === currentQuizId && normalizeName(item.name) === normName
         );
         if (!existsLocal) {
           localList.push(entry);
@@ -1687,14 +1687,17 @@
         const expBadge = q.explanation
           ? ` <span style="color:#7ee0b3; font-size:0.78rem;">(İzahlı)</span>`
           : "";
+        const audioStateBadge = (!q.questionAudio && !q.explanationAudio)
+          ? ` <span style="color:#b9a892; font-size:0.78rem;">(Səs bağlı)</span>`
+          : "";
         row.innerHTML = `
           <div>
             <strong>${idx + 1}.</strong> ${escapeHtml(q.question)}
-            <span style="color:#c9a266; font-size:0.82rem;"> [${LETTERS[q.correct] || "A"}]</span>${expBadge}
+            <span style="color:#c9a266; font-size:0.82rem;"> [${LETTERS[q.correct] || "A"}]</span>${expBadge}${audioStateBadge}
           </div>
           <div class="q-item-actions">
-            <button type="button" class="btn-small" onclick="testAdminAudio(${idx}, 'question')">🔊 Sual</button>
-            <button type="button" class="btn-small" onclick="testAdminAudio(${idx}, 'explanation')">🔊 İzah</button>
+            ${q.questionAudio ? `<button type="button" class="btn-small" onclick="testAdminAudio(${idx}, 'question')">🔊 Sual</button>` : ""}
+            ${q.explanationAudio ? `<button type="button" class="btn-small" onclick="testAdminAudio(${idx}, 'explanation')">🔊 İzah</button>` : ""}
             <button type="button" class="btn-small" onclick="editQuestion(${idx})">Dəyiş</button>
             <button type="button" class="btn-small-del" onclick="deleteQuestion(${idx})">Sil</button>
           </div>
@@ -1720,14 +1723,20 @@
       }
 
       const prevQ = editingQIndex >= 0 ? draftQuestions[editingQIndex] : null;
-      const nextNum = editingQIndex >= 0 ? editingQIndex + 1 : draftQuestions.length + 1;
+      const targetIdx = editingQIndex >= 0 ? editingQIndex : draftQuestions.length;
+      const nextNum = targetIdx + 1;
+      const isMutedSixth = targetIdx === 5;
 
       const item = {
         question: qText,
         options: opts,
         correct,
-        questionAudio: prevQ && prevQ.questionAudio ? prevQ.questionAudio : `./Sual-${nextNum}.mp3`,
-        explanationAudio: prevQ && prevQ.explanationAudio ? prevQ.explanationAudio : `./Izah-${nextNum}.mp3`,
+        questionAudio: isMutedSixth
+          ? ""
+          : (prevQ && prevQ.questionAudio !== undefined ? prevQ.questionAudio : `./Sual-${nextNum}.mp3`),
+        explanationAudio: isMutedSixth
+          ? ""
+          : (prevQ && prevQ.explanationAudio !== undefined ? prevQ.explanationAudio : `./Izah-${nextNum}.mp3`),
         explanation
       };
 
@@ -1800,13 +1809,19 @@
 
       if (pendingQ && pendingOpts.every(o => o)) {
         const prevQ = editingQIndex >= 0 ? draftQuestions[editingQIndex] : null;
-        const nextNum = editingQIndex >= 0 ? editingQIndex + 1 : draftQuestions.length + 1;
+        const targetIdx = editingQIndex >= 0 ? editingQIndex : draftQuestions.length;
+        const nextNum = targetIdx + 1;
+        const isMutedSixth = targetIdx === 5;
         const pendingItem = {
           question: pendingQ,
           options: pendingOpts,
           correct: parseInt(document.getElementById("adminCorrect").value, 10) || 0,
-          questionAudio: prevQ && prevQ.questionAudio ? prevQ.questionAudio : `./Sual-${nextNum}.mp3`,
-          explanationAudio: prevQ && prevQ.explanationAudio ? prevQ.explanationAudio : `./Izah-${nextNum}.mp3`,
+          questionAudio: isMutedSixth
+            ? ""
+            : (prevQ && prevQ.questionAudio !== undefined ? prevQ.questionAudio : `./Sual-${nextNum}.mp3`),
+          explanationAudio: isMutedSixth
+            ? ""
+            : (prevQ && prevQ.explanationAudio !== undefined ? prevQ.explanationAudio : `./Izah-${nextNum}.mp3`),
           explanation: pendingExp
         };
         if (editingQIndex >= 0 && editingQIndex < draftQuestions.length) {
