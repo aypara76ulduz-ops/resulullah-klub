@@ -738,13 +738,13 @@
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
 
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v10";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v11";
     const STORAGE_SCORES_KEY = "resulullah_klub_scores_v7";
     const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
     const LETTERS = ["A", "B", "C", "D"];
 
     const defaultConfig = {
-      quizId: "tur_14_sual_006",
+      quizId: "tur_14_sual_007",
       isOpen: true,
       autoCloseTime: "21:00",
       timeLimit: 30,
@@ -931,7 +931,8 @@
           explanationAudio: "./Izah-14.mp3",
           explanation: "Doğru cavab Variant A: İrfani dərinlik və dərin insani hissiyatla. Məhəmməd Füzulinin yaradıcılığı eşq, hikmət, mənəvi kamillik və dərin insani duyğuların vəhdəti ilə seçilir."
         }
-      ]    };
+      ]
+    };
 
     let adminSession = loadAdminSession();
 
@@ -1110,7 +1111,7 @@
         : "21:00";
 
       return {
-        quizId: String(parsed.quizId || "tur_14_sual_005"),
+        quizId: String(parsed.quizId || "tur_14_sual_007"),
         isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : true,
         autoCloseTime: timeStr,
         timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 30,
@@ -1336,7 +1337,7 @@
         }
 
         const normName = normalizeName(rawName);
-        const activeQuizId = config.quizId || "tur_14_sual_005";
+        const activeQuizId = config.quizId || "tur_14_sual_007";
 
         const localKey = `resulullah_done_${activeQuizId}_${normName}`;
         if (localStorage.getItem(localKey) === "1") {
@@ -1347,7 +1348,7 @@
 
         const localScores = loadLocalScores();
         const alreadyPlayedLocal = localScores.some(item =>
-          (item.quizId || "tur_14_sual_005") === activeQuizId &&
+          (item.quizId || "tur_14_sual_007") === activeQuizId &&
           normalizeName(item.name) === normName
         );
 
@@ -1382,7 +1383,7 @@
     }
 
     const quizAudioPlayer = new Audio();
-    let activeAudioType = null; // "question" | "explanation" | null
+    let activeAudioType = null;
 
     function stopQuizAudio() {
       quizAudioPlayer.pause();
@@ -1625,7 +1626,7 @@
 
         const localList = loadLocalScores();
         const existsLocal = localList.some(
-          item => (item.quizId || "tur_14_sual_005") === currentQuizId && normalizeName(item.name) === normName
+          item => (item.quizId || "tur_14_sual_007") === currentQuizId && normalizeName(item.name) === normName
         );
         if (!existsLocal) {
           localList.push(entry);
