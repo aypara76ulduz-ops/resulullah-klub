@@ -585,7 +585,7 @@
       <h1>Rəsulullah Məscidi — Maarif Ocağı</h1>
       <div class="motto">ن &nbsp; ق &nbsp; 📖 &nbsp; م &nbsp; ؟</div>
 
-      <div id="closedBanner" class="closed-banner hidden">
+      <div id="closedBanner" class="closed-banner">
         Yarışma hazırda bağlıdır.
       </div>
 
@@ -760,18 +760,13 @@
 
     const defaultConfig = {
       quizId: "tur_14_sual_009",
-      isOpen: true,
+      isOpen: false,
       autoCloseTime: "21:00",
       timeLimit: 35,
       questions: [
         {
           question: "Qurani-Kərimin ən uzun surəsi olan Bəqərə surəsinin 255-ci ayəsi İslam mədəniyyətində hansı adla məşhurdur?",
-          options: [
-            "Ayətül-Kürsi",
-            "Ayətül-Mülk",
-            "Ayətül-Nur",
-            "Ayətül-Fəth"
-          ],
+          options: ["Ayətül-Kürsi", "Ayətül-Mülk", "Ayətül-Nur", "Ayətül-Fəth"],
           correct: 0,
           questionAudio: "./Sual-1.mp3",
           explanationAudio: "./Izah-1.mp3",
@@ -779,12 +774,7 @@
         },
         {
           question: "Qurani-Kərimdə hansı surə «Bismillahir-Rəhmanir-Rəhim» ifadəsi ilə başlamır?",
-          options: [
-            "Tövbə surəsi",
-            "Ənfal surəsi",
-            "Yusif surəsi",
-            "Kəhf surəsi"
-          ],
+          options: ["Tövbə surəsi", "Ənfal surəsi", "Yusif surəsi", "Kəhf surəsi"],
           correct: 0,
           questionAudio: "./Sual-2.mp3",
           explanationAudio: "./Izah-2.mp3",
@@ -792,12 +782,7 @@
         },
         {
           question: "Cəfəri əqidəsində Allahın heç kəsə zülm etməməsi və hər şeyə öz layiq olduğu yeri verməsi üsuliddinin hansı sütunu ilə ifadə olunur?",
-          options: [
-            "Ədl, yəni ədalət",
-            "Tövhid",
-            "Nübüvvət",
-            "Məad"
-          ],
+          options: ["Ədl, yəni ədalət", "Tövhid", "Nübüvvət", "Məad"],
           correct: 0,
           questionAudio: "./Sual-3.mp3",
           explanationAudio: "./Izah-3.mp3",
@@ -805,12 +790,7 @@
         },
         {
           question: "İslam əqidəsində «Məad» anlayışı nəyi ifadə edir?",
-          options: [
-            "Ölümdən sonra yenidən dirilməyə və axirət hesabına iman gətirməyi",
-            "Yalnız dünyada xeyirxah işlər görməyi",
-            "Peyğəmbərlərin möcüzələrini öyrənməyi",
-            "Mələklərin adlarını əzbərləməyi"
-          ],
+          options: ["Ölümdən sonra yenidən dirilməyə və axirət hesabına iman gətirməyi", "Yalnız dünyada xeyirxah işlər görməyi", "Peyğəmbərlərin möcüzələrini öyrənməyi", "Mələklərin adlarını əzbərləməyi"],
           correct: 0,
           questionAudio: "./Sual-4.mp3",
           explanationAudio: "./Izah-4.mp3",
@@ -818,12 +798,7 @@
         },
         {
           question: "Cəfəri fiqhinə əsasən su tapılmadıqda və ya sudan istifadə etmək sağlamlığa zərər vurduqda dəstəmaz və ya qüsl əvəzinə hansı əməl yerinə yetirilir?",
-          options: [
-            "Təyəmmüm",
-            "Yalnız əlləri yumaq",
-            "Məsh çəkmək",
-            "Namazı tərk etmək"
-          ],
+          options: ["Təyəmmüm", "Yalnız əlləri yumaq", "Məsh çəkmək", "Namazı tərk etmək"],
           correct: 0,
           questionAudio: "./Sual-5.mp3",
           explanationAudio: "./Izah-5.mp3",
@@ -831,12 +806,7 @@
         },
         {
           question: "Qurani-Kərimdə Allah-Taalanın and içdiyi heyvan hansıdır?",
-          options: [
-            "At",
-            "Dəvə",
-            "Qoyun",
-            "İt"
-          ],
+          options: ["At", "Dəvə", "Qoyun", "İt"],
           correct: 0,
           questionAudio: "./Sual-6.mp3",
           explanationAudio: "./Izah-6.mp3",
@@ -844,12 +814,7 @@
         },
         {
           question: "Gündəlik vacib namazların rükusunda zikr deyilərkən bədənin hansı halda olması vacibdir?",
-          options: [
-            "Bədənin tam aram və hərəkətsiz olması",
-            "Başın yuxarı qaldırılması",
-            "Əllərin yana açılması",
-            "Ayaqların bir-birindən tam aralanması"
-          ],
+          options: ["Bədənin tam aram və hərəkətsiz olması", "Başın yuxarı qaldırılması", "Əllərin yana açılması", "Ayaqların bir-birindən tam aralanması"],
           correct: 0,
           questionAudio: "./Sual-7.mp3",
           explanationAudio: "./Izah-7.mp3",
@@ -857,12 +822,7 @@
         },
         {
           question: "Cəfəri fiqhinə görə gündəlik beş vacib namazın ümumi rükət sayı neçədir?",
-          options: [
-            "17 rükət",
-            "15 rükət",
-            "19 rükət",
-            "20 rükət"
-          ],
+          options: ["17 rükət", "15 rükət", "19 rükət", "20 rükət"],
           correct: 0,
           questionAudio: "./Sual-8.mp3",
           explanationAudio: "./Izah-8.mp3",
@@ -870,12 +830,7 @@
         },
         {
           question: "Hicri 10-cu ildə Həzrət Peyğəmbər (səllallahu əleyhi və alih) Vida həccindən qaydarkən Məkkə ilə Mədinə arasında hansı məkanda Həzrət Əlini möminlərin mövlası elan etdi?",
-          options: [
-            "Qədir-Xum",
-            "Ühüd dağı",
-            "Bədr quyusu",
-            "Taif vadisi"
-          ],
+          options: ["Qədir-Xum", "Ühüd dağı", "Bədr quyusu", "Taif vadisi"],
           correct: 0,
           questionAudio: "./Sual-9.mp3",
           explanationAudio: "./Izah-9.mp3",
@@ -883,12 +838,7 @@
         },
         {
           question: "İslam tarixində ilk azanı oxuyan və Həzrət Peyğəmbərin (səllallahu əleyhi və alih) müəzzini kimi tanınan səhabə kimdir?",
-          options: [
-            "Bilal Həbəşi",
-            "Salman Farsi",
-            "Əbuzər Ğəffari",
-            "Miqdad ibn Əsvəd"
-          ],
+          options: ["Bilal Həbəşi", "Salman Farsi", "Əbuzər Ğəffari", "Miqdad ibn Əsvəd"],
           correct: 0,
           questionAudio: "./Sual-10.mp3",
           explanationAudio: "./Izah-10.mp3",
@@ -896,12 +846,7 @@
         },
         {
           question: "Əxlaqi dəyərlərə əsasən insanın çətin anlarda qəzəbini udması, inciklikləri bağışlaması və kin saxlamaması hansı keyfiyyətin təzahürüdür?",
-          options: [
-            "Əfv və hilm",
-            "Təkəbbür",
-            "Həsəd",
-            "Qəflət"
-          ],
+          options: ["Əfv və hilm", "Təkəbbür", "Həsəd", "Qəflət"],
           correct: 0,
           questionAudio: "./Sual-11.mp3",
           explanationAudio: "./Izah-11.mp3",
@@ -909,12 +854,7 @@
         },
         {
           question: "Azərbaycan klassik ədəbiyyatında «Bustan» əsərinin müəllifi kimi tanınan və hikmətli hekayələri ilə seçilən şair kimdir?",
-          options: [
-            "Sədi Şirazi",
-            "Nizami Gəncəvi",
-            "Füzuli",
-            "Xaqani Şirvani"
-          ],
+          options: ["Sədi Şirazi", "Nizami Gəncəvi", "Füzuli", "Xaqani Şirvani"],
           correct: 0,
           questionAudio: "./Sual-12.mp3",
           explanationAudio: "./Izah-12.mp3",
@@ -922,12 +862,7 @@
         },
         {
           question: "Klassik hikmət ədəbiyyatında «Kiçik bir yaxşılığı dəyərləndirməyən insan böyük nemətlərə də şükür etməz» fikri əsasən hansı mənəvi dəyərlə bağlıdır?",
-          options: [
-            "Şükür və vəfa",
-            "Laqeydlik",
-            "İnadkarlıq",
-            "Şöhrətpərəstlik"
-          ],
+          options: ["Şükür və vəfa", "Laqeydlik", "İnadkarlıq", "Şöhrətpərəstlik"],
           correct: 0,
           questionAudio: "./Sual-13.mp3",
           explanationAudio: "./Izah-13.mp3",
@@ -935,12 +870,7 @@
         },
         {
           question: "Məhəmməd Füzulinin yaradıcılığında mənəvi kamillik, elm və hikmət axtarışı hansı xüsusiyyətlə səciyyələnir?",
-          options: [
-            "İrfani dərinlik və dərin insani hissiyatla",
-            "Yalnız rəsmi salnamə üslubu ilə",
-            "Quru statistik sadalama ilə",
-            "Məişət dialoqlarının təsviri ilə"
-          ],
+          options: ["İrfani dərinlik və dərin insani hissiyatla", "Yalnız rəsmi salnamə üslubu ilə", "Quru statistik sadalama ilə", "Məişət dialoqlarının təsviri ilə"],
           correct: 0,
           questionAudio: "./Sual-14.mp3",
           explanationAudio: "./Izah-14.mp3",
@@ -1128,7 +1058,7 @@
 
       return {
         quizId: String(parsed.quizId || "tur_14_sual_009"),
-        isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : true,
+        isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : false,
         autoCloseTime: timeStr,
         timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 35,
         questions: qArr.length > 0 ? qArr : structuredClone(defaultConfig.questions)
@@ -1300,29 +1230,11 @@
       const closedBanner = document.getElementById("closedBanner");
       const previewBanner = document.getElementById("adminPreviewBanner");
       const startBtn = document.getElementById("startBtn");
-      const closeLabel = cfg.autoCloseTime || "21:00";
-      const sessionAvailable = isSessionAvailable(cfg);
-      const adminCanTest = hasActiveAdminSession() && !sessionAvailable;
-
-      if (sessionAvailable) {
-        closedBanner.classList.add("hidden");
-        previewBanner.classList.add("hidden");
-        startBtn.disabled = false;
-        startBtn.textContent = "Yarışmaya başla";
-      } else if (adminCanTest) {
-        closedBanner.classList.add("hidden");
-        previewBanner.classList.remove("hidden");
-        startBtn.disabled = false;
-        startBtn.textContent = "İdarəçi sınağını başlat";
-      } else {
-        previewBanner.classList.add("hidden");
-        closedBanner.textContent = isPastAutoClose(cfg)
-          ? `Bugünkü yarışma saat ${closeLabel}-da avtomatik bağlanıb. Yeni açılışı gözləyin.`
-          : "Yarışma hazırda bağlıdır. İdarəçi yeni suallar açdıqda qoşula bilərsiniz.";
-        closedBanner.classList.remove("hidden");
-        startBtn.disabled = true;
-        startBtn.textContent = "Yarışmaya başla";
-      }
+      previewBanner.classList.add("hidden");
+      closedBanner.textContent = "Yarışma hazırda bağlıdır.";
+      closedBanner.classList.remove("hidden");
+      startBtn.disabled = true;
+      startBtn.textContent = "Yarışma bağlıdır";
     }
 
     async function refreshHome() {
@@ -1343,79 +1255,9 @@
 
     async function startQuiz() {
       const errEl = document.getElementById("homeErr");
-      errEl.classList.add("hidden");
-
-      const startBtn = document.getElementById("startBtn");
-      startBtn.disabled = true;
-
-      try {
-        config = await fetchRemoteConfig();
-        applyConfigToHome(config);
-
-        const sessionAvailable = isSessionAvailable(config);
-        const adminCanTest = hasActiveAdminSession() && !sessionAvailable;
-
-        if (!sessionAvailable && !adminCanTest) {
-          const closeLabel = config.autoCloseTime || "21:00";
-          errEl.textContent = isPastAutoClose(config)
-            ? `Bugünkü yarışma saat ${closeLabel}-da avtomatik bağlanıb.`
-            : "Yarışma hazırda bağlıdır.";
-          errEl.classList.remove("hidden");
-          return;
-        }
-
-        const nameInput = document.getElementById("playerName");
-        let rawName = nameInput.value.trim().replace(/\s+/g, " ");
-        if (!rawName && adminCanTest) {
-          rawName = "İdarəçi Yoxlama";
-        }
-        if (!rawName) {
-          errEl.textContent = "Zəhmət olmasa ad və soyadınızı yazın.";
-          errEl.classList.remove("hidden");
-          startBtn.disabled = false;
-          nameInput.focus();
-          return;
-        }
-
-        isAdminTestMode = adminCanTest;
-        const normName = normalizeName(rawName);
-        const activeQuizId = config.quizId || "tur_14_sual_009";
-
-        if (!isAdminTestMode) {
-          const localKey = `resulullah_done_${activeQuizId}_${normName}`;
-          if (localStorage.getItem(localKey) === "1") {
-            errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.`;
-            errEl.classList.remove("hidden");
-            return;
-          }
-
-          const localScores = loadLocalScores();
-          const alreadyPlayedLocal = localScores.some(item =>
-            (item.quizId || "tur_14_sual_009") === activeQuizId &&
-            normalizeName(item.name) === normName
-          );
-
-          if (alreadyPlayedLocal) {
-            localStorage.setItem(localKey, "1");
-            errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.`;
-            errEl.classList.remove("hidden");
-            return;
-          }
-        }
-
-        currentPlayer = rawName;
-        currentQuizId = activeQuizId;
-        currentQIndex = 0;
-        score = 0;
-        answerLog = [];
-        isSubmittingQuiz = false;
-        showScreen("quizScreen");
-        renderQuestion();
-      } finally {
-        if (isSessionAvailable(config) || hasActiveAdminSession()) {
-          startBtn.disabled = false;
-        }
-      }
+      errEl.classList.remove("hidden");
+      errEl.textContent = "Yarışma hazırda bağlıdır.";
+      return;
     }
 
     function formatOptionText(q, idx) {
