@@ -1240,7 +1240,7 @@
     async function fetchRemoteConfig() {
       try {
         const data = await dbGet("config", false);
-        if (data && typeof data === "object") {
+        if (data && typeof data === "object" && data.quizId === defaultConfig.quizId) {
           const cfg = normalizeConfig(data);
           saveLocalConfig(cfg);
           return cfg;
@@ -1249,7 +1249,7 @@
         saveLocalConfig(freshDefault);
         return freshDefault;
       } catch {
-        return loadLocalConfig();
+        return structuredClone(defaultConfig);
       }
     }
 
