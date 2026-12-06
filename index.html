@@ -480,6 +480,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
       padding: 8px 6px;
       border-bottom: 1px solid var(--border);
       font-size: 0.9rem;
@@ -492,6 +493,7 @@
     .q-item-actions {
       display: flex;
       gap: 6px;
+      flex-wrap: wrap;
       flex-shrink: 0;
     }
 
@@ -585,7 +587,7 @@
       <h1>Rəsulullah Məscidi — Maarif Ocağı</h1>
       <div class="motto">ن &nbsp; ق &nbsp; 📖 &nbsp; م &nbsp; ؟</div>
 
-      <div id="closedBanner" class="closed-banner">
+      <div id="closedBanner" class="closed-banner hidden">
         Yarışma hazırda bağlıdır.
       </div>
 
@@ -675,7 +677,10 @@
       <input type="number" id="adminTime" min="5" max="300" value="35" />
 
       <div class="q-list-box">
-        <h3>Hazırkı suallar siyahısı (<span id="adminQTotal">0</span> sual)</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+          <h3 style="margin-bottom:0;">Hazırkı suallar siyahısı (<span id="adminQTotal">0</span> sual)</h3>
+          <span id="adminAudioTestStatus" style="font-size:0.8rem; color:#b9a892;">Səs yoxlaması hazırdır</span>
+        </div>
         <div id="adminQuestionsList"></div>
       </div>
 
@@ -753,13 +758,13 @@
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
 
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v13";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v14";
     const STORAGE_SCORES_KEY = "resulullah_klub_scores_v7";
     const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
     const LETTERS = ["A", "B", "C", "D"];
 
     const defaultConfig = {
-      quizId: "tur_14_sual_009",
+      quizId: "tur_14_sual_010",
       isOpen: false,
       autoCloseTime: "21:00",
       timeLimit: 35,
@@ -1057,7 +1062,7 @@
         : "21:00";
 
       return {
-        quizId: String(parsed.quizId || "tur_14_sual_009"),
+        quizId: String(parsed.quizId || "tur_14_sual_010"),
         isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : false,
         autoCloseTime: timeStr,
         timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 35,
@@ -1230,11 +1235,29 @@
       const closedBanner = document.getElementById("closedBanner");
       const previewBanner = document.getElementById("adminPreviewBanner");
       const startBtn = document.getElementById("startBtn");
-      previewBanner.classList.add("hidden");
-      closedBanner.textContent = "Yarışma hazırda bağlıdır.";
-      closedBanner.classList.remove("hidden");
-      startBtn.disabled = true;
-      startBtn.textContent = "Yarışma bağlıdır";
+      const closeLabel = cfg.autoCloseTime || "21:00";
+      const sessionAvailable = isSessionAvailable(cfg);
+      const adminCanTest = hasActiveAdminSession() && !sessionAvailable;
+
+      if (sessionAvailable) {
+        closedBanner.classList.add("hidden");
+        previewBanner.classList.add("hidden");
+        startBtn.disabled = false;
+        startBtn.textContent = "Yarışmaya başla";
+      } else if (adminCanTest) {
+        closedBanner.classList.add("hidden");
+        previewBanner.classList.remove("hidden");
+        startBtn.disabled = false;
+        startBtn.textContent = "İdarəçi sınağını başlat";
+      } else {
+        previewBanner.classList.add("hidden");
+        closedBanner.textContent = isPastAutoClose(cfg)
+          ? `Bugünkü yarışma saat ${closeLabel}-da avtomatik bağlanıb. Yeni açılışı gözləyin.`
+          : "Yarışma hazırda bağlıdır. İdarəçi yeni suallar açdıqda qoşula bilərsiniz.";
+        closedBanner.classList.remove("hidden");
+        startBtn.disabled = true;
+        startBtn.textContent = "Yarışmaya başla";
+      }
     }
 
     async function refreshHome() {
@@ -1255,9 +1278,79 @@
 
     async function startQuiz() {
       const errEl = document.getElementById("homeErr");
-      errEl.classList.remove("hidden");
-      errEl.textContent = "Yarışma hazırda bağlıdır.";
-      return;
+      errEl.classList.add("hidden");
+
+      const startBtn = document.getElementById("startBtn");
+      startBtn.disabled = true;
+
+      try {
+        config = await fetchRemoteConfig();
+        applyConfigToHome(config);
+
+        const sessionAvailable = isSessionAvailable(config);
+        const adminCanTest = hasActiveAdminSession() && !sessionAvailable;
+
+        if (!sessionAvailable && !adminCanTest) {
+          const closeLabel = config.autoCloseTime || "21:00";
+          errEl.textContent = isPastAutoClose(config)
+            ? `Bugünkü yarışma saat ${closeLabel}-da avtomatik bağlanıb.`
+            : "Yarışma hazırda bağlıdır.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        const nameInput = document.getElementById("playerName");
+        let rawName = nameInput.value.trim().replace(/\s+/g, " ");
+        if (!rawName && adminCanTest) {
+          rawName = "İdarəçi Yoxlama";
+        }
+        if (!rawName) {
+          errEl.textContent = "Zəhmət olmasa ad və soyadınızı yazın.";
+          errEl.classList.remove("hidden");
+          startBtn.disabled = false;
+          nameInput.focus();
+          return;
+        }
+
+        isAdminTestMode = adminCanTest;
+        const normName = normalizeName(rawName);
+        const activeQuizId = config.quizId || "tur_14_sual_010";
+
+        if (!isAdminTestMode) {
+          const localKey = `resulullah_done_${activeQuizId}_${normName}`;
+          if (localStorage.getItem(localKey) === "1") {
+            errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.`;
+            errEl.classList.remove("hidden");
+            return;
+          }
+
+          const localScores = loadLocalScores();
+          const alreadyPlayedLocal = localScores.some(item =>
+            (item.quizId || "tur_14_sual_010") === activeQuizId &&
+            normalizeName(item.name) === normName
+          );
+
+          if (alreadyPlayedLocal) {
+            localStorage.setItem(localKey, "1");
+            errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.`;
+            errEl.classList.remove("hidden");
+            return;
+          }
+        }
+
+        currentPlayer = rawName;
+        currentQuizId = activeQuizId;
+        currentQIndex = 0;
+        score = 0;
+        answerLog = [];
+        isSubmittingQuiz = false;
+        showScreen("quizScreen");
+        renderQuestion();
+      } finally {
+        if (isSessionAvailable(config) || hasActiveAdminSession()) {
+          startBtn.disabled = false;
+        }
+      }
     }
 
     function formatOptionText(q, idx) {
@@ -1283,6 +1376,8 @@
       const eStatus = document.getElementById("explanationAudioStatus");
       if (eBtn) eBtn.textContent = "🔊 İzahı dinlə";
       if (eStatus) eStatus.textContent = "İzah səsi hazır gözləyir";
+      const adminStatus = document.getElementById("adminAudioTestStatus");
+      if (adminStatus) adminStatus.textContent = "Səs yoxlaması hazırdır";
     }
 
     function playAudioSource(srcUrl, type) {
@@ -1301,9 +1396,11 @@
       const status = type === "question"
         ? document.getElementById("questionAudioStatus")
         : document.getElementById("explanationAudioStatus");
+      const adminStatus = document.getElementById("adminAudioTestStatus");
 
       if (btn) btn.textContent = "⏹ Dayandır";
       if (status) status.textContent = "Səs oxudulur...";
+      if (adminStatus) adminStatus.textContent = `Oxudulur: ${srcUrl}`;
 
       quizAudioPlayer.onended = () => {
         stopQuizAudio();
@@ -1312,13 +1409,26 @@
         activeAudioType = null;
         if (btn) btn.textContent = type === "question" ? "🔊 Sualı dinlə" : "🔊 İzahı dinlə";
         if (status) status.textContent = "Səs faylı tapılmadı";
+        if (adminStatus) adminStatus.textContent = `✕ Tapılmadı: ${srcUrl}`;
       };
 
       quizAudioPlayer.play().catch(() => {
         activeAudioType = null;
         if (btn) btn.textContent = type === "question" ? "🔊 Sualı dinlə" : "🔊 İzahı dinlə";
         if (status) status.textContent = "Səsi başlatmaq mümkün olmadı";
+        if (adminStatus) adminStatus.textContent = `✕ Başladılmadı: ${srcUrl}`;
       });
+    }
+
+    function testAdminAudio(idx, kind) {
+      const q = draftQuestions[idx];
+      if (!q) return;
+      const src = kind === "explanation" ? q.explanationAudio : q.questionAudio;
+      if (!src) {
+        alert("Bu sual üçün səs faylı təyin edilməyib.");
+        return;
+      }
+      playAudioSource(src, `admin_${kind}_${idx}`);
     }
 
     function toggleQuestionAudio() {
@@ -1512,7 +1622,7 @@
 
         const localList = loadLocalScores();
         const existsLocal = localList.some(
-          item => (item.quizId || "tur_14_sual_009") === currentQuizId && normalizeName(item.name) === normName
+          item => (item.quizId || "tur_14_sual_010") === currentQuizId && normalizeName(item.name) === normName
         );
         if (!existsLocal) {
           localList.push(entry);
@@ -1576,15 +1686,14 @@
         const expBadge = q.explanation
           ? ` <span style="color:#7ee0b3; font-size:0.78rem;">(İzahlı)</span>`
           : "";
-        const audioBadge = q.questionAudio
-          ? ` <span style="color:#ebd0a2; font-size:0.78rem;">🔊</span>`
-          : "";
         row.innerHTML = `
           <div>
             <strong>${idx + 1}.</strong> ${escapeHtml(q.question)}
-            <span style="color:#c9a266; font-size:0.82rem;"> [${LETTERS[q.correct] || "A"}]</span>${expBadge}${audioBadge}
+            <span style="color:#c9a266; font-size:0.82rem;"> [${LETTERS[q.correct] || "A"}]</span>${expBadge}
           </div>
           <div class="q-item-actions">
+            <button type="button" class="btn-small" onclick="testAdminAudio(${idx}, 'question')">🔊 Sual</button>
+            <button type="button" class="btn-small" onclick="testAdminAudio(${idx}, 'explanation')">🔊 İzah</button>
             <button type="button" class="btn-small" onclick="editQuestion(${idx})">Dəyiş</button>
             <button type="button" class="btn-small-del" onclick="deleteQuestion(${idx})">Sil</button>
           </div>
