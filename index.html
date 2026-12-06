@@ -753,13 +753,13 @@
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
 
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v12";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v13";
     const STORAGE_SCORES_KEY = "resulullah_klub_scores_v7";
     const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
     const LETTERS = ["A", "B", "C", "D"];
 
     const defaultConfig = {
-      quizId: "tur_14_sual_008",
+      quizId: "tur_14_sual_009",
       isOpen: true,
       autoCloseTime: "21:00",
       timeLimit: 35,
@@ -829,7 +829,7 @@
           explanationAudio: "./Izah-5.mp3",
           explanation: "Doğru cavab Variant A: Təyəmmüm. Su olmadıqda və ya suyun istifadəsi sağlamlıq, xəstəlik ya da təhlükə baxımından zərər yaratdıqda dəstəmaz və ya qüslün əvəzinə təyəmmüm edilir."
         },
-       {
+        {
           question: "Qurani-Kərimdə Allah-Taalanın and içdiyi heyvan hansıdır?",
           options: [
             "At",
@@ -1127,7 +1127,7 @@
         : "21:00";
 
       return {
-        quizId: String(parsed.quizId || "tur_14_sual_008"),
+        quizId: String(parsed.quizId || "tur_14_sual_009"),
         isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : true,
         autoCloseTime: timeStr,
         timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 35,
@@ -1379,7 +1379,7 @@
 
         isAdminTestMode = adminCanTest;
         const normName = normalizeName(rawName);
-        const activeQuizId = config.quizId || "tur_14_sual_008";
+        const activeQuizId = config.quizId || "tur_14_sual_009";
 
         if (!isAdminTestMode) {
           const localKey = `resulullah_done_${activeQuizId}_${normName}`;
@@ -1391,7 +1391,7 @@
 
           const localScores = loadLocalScores();
           const alreadyPlayedLocal = localScores.some(item =>
-            (item.quizId || "tur_14_sual_008") === activeQuizId &&
+            (item.quizId || "tur_14_sual_009") === activeQuizId &&
             normalizeName(item.name) === normName
           );
 
@@ -1670,7 +1670,7 @@
 
         const localList = loadLocalScores();
         const existsLocal = localList.some(
-          item => (item.quizId || "tur_14_sual_008") === currentQuizId && normalizeName(item.name) === normName
+          item => (item.quizId || "tur_14_sual_009") === currentQuizId && normalizeName(item.name) === normName
         );
         if (!existsLocal) {
           localList.push(entry);
