@@ -583,8 +583,8 @@
     </div>
 
     <section id="homeScreen" class="card">
-      <div class="badge">✦ Maarif Ocağı · Bilik Yarışması ✦</div>
-      <h1>Rəsulullah Məscidi — Maarif Ocağı</h1>
+      <div class="badge">✦ RƏSULULLAH MƏSCİDİ ✦</div>
+      <h1>Maarif Ocağı · Bilik Yarışması</h1>
       <div class="motto">ن &nbsp; ق &nbsp; 📖 &nbsp; م &nbsp; ؟</div>
 
       <div id="closedBanner" class="closed-banner hidden">
@@ -758,13 +758,13 @@
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
 
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v16";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v17";
     const STORAGE_SCORES_KEY = "resulullah_klub_scores_v7";
     const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
     const LETTERS = ["A", "B", "C", "D"];
 
     const defaultConfig = {
-      quizId: "tur_14_sual_012",
+      quizId: "tur_14_sual_013",
       isOpen: false,
       autoCloseTime: "21:00",
       timeLimit: 35,
@@ -1062,7 +1062,7 @@
         : "21:00";
 
       return {
-        quizId: String(parsed.quizId || "tur_14_sual_012"),
+        quizId: String(parsed.quizId || "tur_14_sual_013"),
         isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : false,
         autoCloseTime: timeStr,
         timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 35,
@@ -1314,7 +1314,7 @@
 
         isAdminTestMode = adminCanTest;
         const normName = normalizeName(rawName);
-        const activeQuizId = config.quizId || "tur_14_sual_012";
+        const activeQuizId = config.quizId || "tur_14_sual_013";
 
         if (!isAdminTestMode) {
           const localKey = `resulullah_done_${activeQuizId}_${normName}`;
@@ -1326,7 +1326,7 @@
 
           const localScores = loadLocalScores();
           const alreadyPlayedLocal = localScores.some(item =>
-            (item.quizId || "tur_14_sual_012") === activeQuizId &&
+            (item.quizId || "tur_14_sual_013") === activeQuizId &&
             normalizeName(item.name) === normName
           );
 
@@ -1623,7 +1623,7 @@
 
         const localList = loadLocalScores();
         const existsLocal = localList.some(
-          item => (item.quizId || "tur_14_sual_012") === currentQuizId && normalizeName(item.name) === normName
+          item => (item.quizId || "tur_14_sual_013") === currentQuizId && normalizeName(item.name) === normName
         );
         if (!existsLocal) {
           localList.push(entry);
