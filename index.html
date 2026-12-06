@@ -544,6 +544,17 @@
       font-size: 0.92rem;
     }
 
+    .preview-banner {
+      background: rgba(230, 195, 140, 0.14);
+      border: 1px solid var(--gold-soft);
+      color: var(--gold);
+      padding: 10px 14px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -578,6 +589,10 @@
         Yarışma hazırda bağlıdır.
       </div>
 
+      <div id="adminPreviewBanner" class="preview-banner hidden">
+        İdarəçi sınaq rejimi aktivdir: yarışma iştirakçılara bağlı olsa da, siz bütün sualları və səsləri yoxlaya bilərsiniz (nəticə bazaya yazılmayacaq).
+      </div>
+
       <div class="info-box">
         <h2>Xoş gəlmisiniz!</h2>
         <p>Yarışmada iştirak etmək üçün ad və soyadınızı daxil edin. Hər sual toplusunda bir adla yalnız bir dəfə iştirak etmək mümkündür; yarışma hər gün təyin olunmuş vaxtda avtomatik bağlanır. Xallar 1 aylıq dövr üzrə toplanır və qaliblər ayın son cümə günü elan olunur.</p>
@@ -590,7 +605,7 @@
         </div>
         <div class="stat-box">
           <div class="stat-label">Vaxt limiti</div>
-          <div class="stat-val" id="homeTimeLimit">30 san / sual</div>
+          <div class="stat-val" id="homeTimeLimit">35 san / sual</div>
         </div>
       </div>
 
@@ -603,7 +618,7 @@
     <section id="quizScreen" class="card hidden">
       <div class="quiz-header">
         <span id="qProgress">Sual 1 / 14</span>
-        <span class="timer-pill" id="timerDisplay">30 san</span>
+        <span class="timer-pill" id="timerDisplay">35 san</span>
       </div>
       <div class="audio-bar" id="questionAudioBar">
         <button class="audio-btn" type="button" id="playQuestionAudioBtn" onclick="toggleQuestionAudio()">🔊 Sualı dinlə</button>
@@ -657,7 +672,7 @@
       <input type="time" id="adminAutoCloseTime" value="21:00" />
 
       <label for="adminTime">Hər sual üçün vaxt limiti (saniyə)</label>
-      <input type="number" id="adminTime" min="5" max="300" value="30" />
+      <input type="number" id="adminTime" min="5" max="300" value="35" />
 
       <div class="q-list-box">
         <h3>Hazırkı suallar siyahısı (<span id="adminQTotal">0</span> sual)</h3>
@@ -747,7 +762,7 @@
       quizId: "tur_14_sual_008",
       isOpen: true,
       autoCloseTime: "21:00",
-      timeLimit: 30,
+      timeLimit: 35,
       questions: [
         {
           question: "Qurani-Kərimin ən uzun surəsi olan Bəqərə surəsinin 255-ci ayəsi İslam mədəniyyətində hansı adla məşhurdur?",
@@ -935,6 +950,7 @@
     };
 
     let adminSession = loadAdminSession();
+    let isAdminTestMode = false;
 
     function loadAdminSession() {
       try {
@@ -1114,7 +1130,7 @@
         quizId: String(parsed.quizId || "tur_14_sual_008"),
         isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : true,
         autoCloseTime: timeStr,
-        timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 30,
+        timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 35,
         questions: qArr.length > 0 ? qArr : structuredClone(defaultConfig.questions)
       };
     }
@@ -1229,7 +1245,6 @@
           saveLocalConfig(cfg);
           return cfg;
         }
-        // Firebase-də config yoxdursa, dərhal defaultConfig-i istifadə et (köhnə localStorage-a qayıtma)
         const freshDefault = structuredClone(defaultConfig);
         saveLocalConfig(freshDefault);
         return freshDefault;
@@ -1261,7 +1276,7 @@
     let score = 0;
     let answerLog = [];
     let timer = null;
-    let timeLeft = 30;
+    let timeLeft = 35;
     let answered = false;
     let isSubmittingQuiz = false;
 
@@ -1273,24 +1288,40 @@
       });
     }
 
+    function hasActiveAdminSession() {
+      return Boolean(adminSession && Date.now() < Number(adminSession.expiresAt));
+    }
+
     function applyConfigToHome(cfg) {
       const qCount = cfg.questions.length;
       document.getElementById("homeQCount").textContent = `${qCount} Sual`;
       document.getElementById("homeTimeLimit").textContent = `${cfg.timeLimit} san / sual`;
 
       const closedBanner = document.getElementById("closedBanner");
+      const previewBanner = document.getElementById("adminPreviewBanner");
       const startBtn = document.getElementById("startBtn");
       const closeLabel = cfg.autoCloseTime || "21:00";
+      const sessionAvailable = isSessionAvailable(cfg);
+      const adminCanTest = hasActiveAdminSession() && !sessionAvailable;
 
-      if (isSessionAvailable(cfg)) {
+      if (sessionAvailable) {
         closedBanner.classList.add("hidden");
+        previewBanner.classList.add("hidden");
         startBtn.disabled = false;
+        startBtn.textContent = "Yarışmaya başla";
+      } else if (adminCanTest) {
+        closedBanner.classList.add("hidden");
+        previewBanner.classList.remove("hidden");
+        startBtn.disabled = false;
+        startBtn.textContent = "İdarəçi sınağını başlat";
       } else {
+        previewBanner.classList.add("hidden");
         closedBanner.textContent = isPastAutoClose(cfg)
           ? `Bugünkü yarışma saat ${closeLabel}-da avtomatik bağlanıb. Yeni açılışı gözləyin.`
           : "Yarışma hazırda bağlıdır. İdarəçi yeni suallar açdıqda qoşula bilərsiniz.";
         closedBanner.classList.remove("hidden");
         startBtn.disabled = true;
+        startBtn.textContent = "Yarışmaya başla";
       }
     }
 
@@ -1304,6 +1335,7 @@
       clearInterval(timer);
       stopQuizAudio();
       isSubmittingQuiz = false;
+      isAdminTestMode = false;
       document.getElementById("homeErr").classList.add("hidden");
       refreshHome();
       showScreen("homeScreen");
@@ -1320,7 +1352,10 @@
         config = await fetchRemoteConfig();
         applyConfigToHome(config);
 
-        if (!isSessionAvailable(config)) {
+        const sessionAvailable = isSessionAvailable(config);
+        const adminCanTest = hasActiveAdminSession() && !sessionAvailable;
+
+        if (!sessionAvailable && !adminCanTest) {
           const closeLabel = config.autoCloseTime || "21:00";
           errEl.textContent = isPastAutoClose(config)
             ? `Bugünkü yarışma saat ${closeLabel}-da avtomatik bağlanıb.`
@@ -1330,7 +1365,10 @@
         }
 
         const nameInput = document.getElementById("playerName");
-        const rawName = nameInput.value.trim().replace(/\s+/g, " ");
+        let rawName = nameInput.value.trim().replace(/\s+/g, " ");
+        if (!rawName && adminCanTest) {
+          rawName = "İdarəçi Yoxlama";
+        }
         if (!rawName) {
           errEl.textContent = "Zəhmət olmasa ad və soyadınızı yazın.";
           errEl.classList.remove("hidden");
@@ -1339,27 +1377,30 @@
           return;
         }
 
+        isAdminTestMode = adminCanTest;
         const normName = normalizeName(rawName);
         const activeQuizId = config.quizId || "tur_14_sual_008";
 
-        const localKey = `resulullah_done_${activeQuizId}_${normName}`;
-        if (localStorage.getItem(localKey) === "1") {
-          errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.`;
-          errEl.classList.remove("hidden");
-          return;
-        }
+        if (!isAdminTestMode) {
+          const localKey = `resulullah_done_${activeQuizId}_${normName}`;
+          if (localStorage.getItem(localKey) === "1") {
+            errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.`;
+            errEl.classList.remove("hidden");
+            return;
+          }
 
-        const localScores = loadLocalScores();
-        const alreadyPlayedLocal = localScores.some(item =>
-          (item.quizId || "tur_14_sual_008") === activeQuizId &&
-          normalizeName(item.name) === normName
-        );
+          const localScores = loadLocalScores();
+          const alreadyPlayedLocal = localScores.some(item =>
+            (item.quizId || "tur_14_sual_008") === activeQuizId &&
+            normalizeName(item.name) === normName
+          );
 
-        if (alreadyPlayedLocal) {
-          localStorage.setItem(localKey, "1");
-          errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.`;
-          errEl.classList.remove("hidden");
-          return;
+          if (alreadyPlayedLocal) {
+            localStorage.setItem(localKey, "1");
+            errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.`;
+            errEl.classList.remove("hidden");
+            return;
+          }
         }
 
         currentPlayer = rawName;
@@ -1371,7 +1412,7 @@
         showScreen("quizScreen");
         renderQuestion();
       } finally {
-        if (isSessionAvailable(config)) {
+        if (isSessionAvailable(config) || hasActiveAdminSession()) {
           startBtn.disabled = false;
         }
       }
@@ -1611,7 +1652,7 @@
       const normName = normalizeName(currentPlayer);
       const localKey = `resulullah_done_${currentQuizId}_${normName}`;
 
-      if (localStorage.getItem(localKey) !== "1") {
+      if (!isAdminTestMode && localStorage.getItem(localKey) !== "1") {
         localStorage.setItem(localKey, "1");
 
         const now = new Date();
@@ -1642,6 +1683,9 @@
       }
 
       document.getElementById("finalScoreTitle").textContent = `${score} / ${total} xal`;
+      document.getElementById("finalScoreSub").textContent = isAdminTestMode
+        ? "İdarəçi sınağı başa çatdı (nəticə bazaya yazılmadı). Aşağıda sualları və qısa izahları nəzərdən keçirə bilərsiniz."
+        : "Cavabınız qeydə alındı. Aşağıda sualları, öz cavabınızı və qısa izahları nəzərdən keçirərək səhvlərinizi dəqiqləşdirə bilərsiniz.";
       renderParticipantReview(answerLog);
       showScreen("resultScreen");
     }
@@ -1836,7 +1880,7 @@
         quizId: newQuizId,
         isOpen: document.getElementById("adminStatus").value === "open",
         autoCloseTime: closeTime,
-        timeLimit: Number.isFinite(tVal) && tVal >= 5 ? tVal : 30,
+        timeLimit: Number.isFinite(tVal) && tVal >= 5 ? tVal : 35,
         questions: structuredClone(draftQuestions)
       };
 
