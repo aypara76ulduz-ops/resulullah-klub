@@ -308,6 +308,49 @@
       color: var(--gold);
     }
 
+    .audio-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 13px;
+      margin-bottom: 14px;
+    }
+
+    .audio-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(230, 195, 140, 0.14);
+      color: var(--gold);
+      border: 1px solid var(--gold-soft);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .audio-btn:hover:not(:disabled) {
+      background: rgba(230, 195, 140, 0.25);
+      border-color: var(--gold);
+    }
+
+    .audio-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .audio-status {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
     .question-text {
       font-size: 1.15rem;
       font-weight: 600;
@@ -562,6 +605,10 @@
         <span id="qProgress">Sual 1 / 14</span>
         <span class="timer-pill" id="timerDisplay">30 san</span>
       </div>
+      <div class="audio-bar" id="questionAudioBar">
+        <button class="audio-btn" type="button" id="playQuestionAudioBtn" onclick="toggleQuestionAudio()">🔊 Sualı dinlə</button>
+        <span class="audio-status" id="questionAudioStatus">Səs hazır gözləyir</span>
+      </div>
       <div class="question-text" id="questionText"></div>
       <div class="options" id="optionsBox"></div>
       <div id="feedbackBox" class="feedback hidden"></div>
@@ -691,173 +738,200 @@
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
 
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v8";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v10";
     const STORAGE_SCORES_KEY = "resulullah_klub_scores_v7";
     const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
     const LETTERS = ["A", "B", "C", "D"];
 
     const defaultConfig = {
-      quizId: "tur_14_sual_004",
+      quizId: "tur_14_sual_006",
       isOpen: true,
       autoCloseTime: "21:00",
       timeLimit: 30,
       questions: [
         {
-          question: "[Quran] Qurani-Kərimin ən uzun ayəsi hesab olunan və Bəqərə surəsinin 282-ci ayəsində yer alan məşhur «Müdayənə» (borc müqaviləsi) ayəsi hansı mövzuya həsr olunub?",
+          question: "Qurani-Kərimin ən uzun surəsi olan Bəqərə surəsinin 255-ci ayəsi İslam mədəniyyətində hansı adla məşhurdur?",
           options: [
-            "Borc və müqavilələrin yazılı şəkildə rəsmiləşdirilməsi və şahidlik qaydalarına",
-            "Vərəsəlik və mal bölüşdürülməsi qaydalarına",
-            "Zəkat və xümsün kimlərə veriləcəyinə",
-            "Cihad və sülh müqavilələrinə"
+            "Ayətül-Kürsi",
+            "Ayətül-Mülk",
+            "Ayətül-Nur",
+            "Ayətül-Fəth"
           ],
           correct: 0,
-          explanation: "Doğru cavab Variant A: Borc və müqavilələrin yazılı şəkildə rəsmiləşdirilməsi və şahidlik qaydalarına. Bəqərə surəsinin 282-ci ayəsi Qurani-Kərimin ən uzun ayəsidir və iqtisadi əməliyyatlarda ədalət və dəqiqliyi təmin etmək üçün borcların yazılmasını və şahid tutulmasını tövsiyə edir."
+          questionAudio: "./Sual-1.mp3",
+          explanationAudio: "./Izah-1.mp3",
+          explanation: "Doğru cavab Variant A: Ayətül-Kürsi. Bəqərə surəsinin 255-ci ayəsi Allahın ucalığını, elmini, hakimiyyətini və qoruyuculuğunu bəyan edən ən məşhur ayələrdəndir."
         },
         {
-          question: "[Quran] Qurani-Kərimdə «Əhlul-Beyt» (əleyhimussalam) barəsində nazil olmuş və onların hər cür çirkinlikdən paklığını bəyan edən məşhur «Təthir» ayəsi hansı surədə yerləşir?",
+          question: "Qurani-Kərimdə hansı surə «Bismillahir-Rəhmanir-Rəhim» ifadəsi ilə başlamır?",
           options: [
-            "Əhzab surəsi",
-            "Ali-İmran surəsi",
-            "Şura surəsi",
-            "İnsan (Dəhr) surəsi"
+            "Tövbə surəsi",
+            "Ənfal surəsi",
+            "Yusif surəsi",
+            "Kəhf surəsi"
           ],
           correct: 0,
-          explanation: "Doğru cavab Variant A: Əhzab surəsi. «İnnəmə yuridu-llahu liyuzhibə ankumur-ricə əhləl-beyti və yutahhirakum təthira» ayəsi Əhzab surəsinin 33-cü ayəsidir."
+          questionAudio: "./Sual-2.mp3",
+          explanationAudio: "./Izah-2.mp3",
+          explanation: "Doğru cavab Variant A: Tövbə surəsi. Qurani-Kərimdə «Bismillahir-Rəhmanir-Rəhim» ilə başlamayan yeganə surə Tövbə surəsidir."
         },
         {
-          question: "[Əqaid] İslam əqidəsində peyğəmbərlərin günahdan, xətadan və yalandan qorunmuş olmaları xüsusiyyəti necə adlanır?",
+          question: "Cəfəri əqidəsində Allahın heç kəsə zülm etməməsi və hər şeyə öz layiq olduğu yeri verməsi üsuliddinin hansı sütunu ilə ifadə olunur?",
           options: [
-            "İsmət (Məsumluq)",
-            "Ədalət",
-            "Şəfaət",
-            "Təqiyyə"
-          ],
-          correct: 0,
-          explanation: "Doğru cavab Variant A: İsmət (Məsumluq). İsmət ilahi elçilərin və məsum rəhbərlərin bilərəkdən günaha və ya xətaya yol verməməsini ifadə edən əqidə prinsipidir."
-        },
-        {
-          question: "[Əqaid] Allah-Taalanın zatına və sifətlərinə heç bir bənzərinin olmaması, Onun hər şeydən uca və bənzərsiz olması hansı anlayışla ifadə edilir?",
-          options: [
+            "Ədl, yəni ədalət",
             "Tövhid",
             "Nübüvvət",
-            "İmamət",
             "Məad"
           ],
           correct: 0,
-          explanation: "Doğru cavab Variant A: Tövhid. Tövhid Allahın varlığında, zatında, sifətlərində və ibadətdə yeganəliyini bildirən dinin təməl prinsipidir."
+          questionAudio: "./Sual-3.mp3",
+          explanationAudio: "./Izah-3.mp3",
+          explanation: "Doğru cavab Variant A: Ədl, yəni ədalət. Cəfəri əqidəsində ədl Allah-Taalanın heç kəsə haqsızlıq etməməsi, hər şeyi yerində və hikmətlə qoyması deməkdir."
         },
         {
-          question: "[Fiqh] Gündəlik namazlardan əvvəl yerinə yetirilən dəstəmazda üzün yuyulması hansı istiqamətdə aparılır?",
+          question: "İslam əqidəsində «Məad» anlayışı nəyi ifadə edir?",
           options: [
-            "Yuxarıdan aşağıya doğru",
-            "Aşağıdan yuxarıya doğru",
-            "Sağdan sola dairəvi şəkildə",
-            "Yalnız alın hissəsini islatmaqla"
+            "Ölümdən sonra yenidən dirilməyə və axirət hesabına iman gətirməyi",
+            "Yalnız dünyada xeyirxah işlər görməyi",
+            "Peyğəmbərlərin möcüzələrini öyrənməyi",
+            "Mələklərin adlarını əzbərləməyi"
           ],
           correct: 0,
-          explanation: "Doğru cavab Variant A: Yuxarıdan aşağıya doğru. Fiqhə əsasən dəstəmazda üz yuxarıdan (alın tükünün bitdiyi yerdən) aşağıya (çənənin ucuna) qədər yuyulur."
+          questionAudio: "./Sual-4.mp3",
+          explanationAudio: "./Izah-4.mp3",
+          explanation: "Doğru cavab Variant A: Ölümdən sonra yenidən dirilməyə və axirət hesabına iman gətirməyi. Məad insanın əməllərinin nəticəsi ilə qarşılaşacağı axirət aləminə və yenidən dirilişə inamdır."
         },
         {
-          question: "[Quran] Qurani-Kərimdə «Əl-Furqan» (Haqla batili ayıran) ləqəbi ilə də xatırlanan səmavi kitab hansıdır?",
+          question: "Cəfəri fiqhinə əsasən su tapılmadıqda və ya sudan istifadə etmək sağlamlığa zərər vurduqda dəstəmaz və ya qüsl əvəzinə hansı əməl yerinə yetirilir?",
           options: [
-            "Qurani-Kərim",
-            "Zəbur",
-            "Tövrat",
-            "İncil"
+            "Təyəmmüm",
+            "Yalnız əlləri yumaq",
+            "Məsh çəkmək",
+            "Namazı tərk etmək"
           ],
           correct: 0,
-          explanation: "Doğru cavab Variant A: Qurani-Kərim. Furqan surəsinin ilk ayəsində Qurani-Kərim aləmlər üçün xəbərdarlıq və haqla batili ayıran meyar kimi təqdim olunur."
+          questionAudio: "./Sual-5.mp3",
+          explanationAudio: "./Izah-5.mp3",
+          explanation: "Doğru cavab Variant A: Təyəmmüm. Su olmadıqda və ya suyun istifadəsi sağlamlıq, xəstəlik ya da təhlükə baxımından zərər yaratdıqda dəstəmaz və ya qüslün əvəzinə təyəmmüm edilir."
         },
         {
-          question: "[Fiqh] Namazda «Həmd» surəsindən sonra oxunan ikinci surə fiqhi terminologiyada necə adlanır?",
+          question: "Qurani-Kərimdə Allah-Taalanın and içdiyi heyvan hansıdır?",
           options: [
-            "Tövhid və ya digər surə (Namazın surəsi)",
-            "Qünut",
-            "Təşəhhüd",
-            "Rüku zikri"
+            "At",
+            "Dəvə",
+            "Qoyun",
+            "İt"
+          ],
+          correct: 1,
+          questionAudio: "./Sual-6.mp3",
+          explanationAudio: "./Izah-6.mp3",
+          explanation: "Doğru cavab Variant B: Dəvə. Qurani-Kərimdə, xüsusilə «Ğaşiyə» surəsində dəvənin yaradılışındakı heyrətamiz xüsusiyyətlərə və dözümlülüyünə diqqət çəkilir."
+        },
+        {
+          question: "Gündəlik vacib namazların rükusunda zikr deyilərkən bədənin hansı halda olması vacibdir?",
+          options: [
+            "Bədənin tam aram və hərəkətsiz olması",
+            "Başın yuxarı qaldırılması",
+            "Əllərin yana açılması",
+            "Ayaqların bir-birindən tam aralanması"
           ],
           correct: 0,
-          explanation: "Doğru cavab Variant A: Namazın surəsi (Həmd-dən sonra oxunan tam surə). Sübh, Məğrib və Cümə namazlarında Həmd-dən sonra tam bir surənin oxunması vacibdir."
+          questionAudio: "./Sual-7.mp3",
+          explanationAudio: "./Izah-7.mp3",
+          explanation: "Doğru cavab Variant A: Bədənin tam aram və hərəkətsiz olması. Rükuda zikr deyilərkən bədənin aram və sabit saxlanması vacib şərtdir. Qəsdən hərəkət etmək rükunun düzgünlüyünə xələl gətirir."
         },
         {
-          question: "[Fiqh] Ramazan ayının orucunu pozan əsas hallardan biri aşağıdakılardan hansıdır?",
+          question: "Cəfəri fiqhinə görə gündəlik beş vacib namazın ümumi rükət sayı neçədir?",
           options: [
-            "Qəsdən yemək və ya içmək",
-            "Unudaraq su içmək",
-            "Oruc halında yuxuya getmək",
-            "Gündüz vaxtı dəstəmaz almaq"
+            "17 rükət",
+            "15 rükət",
+            "19 rükət",
+            "20 rükət"
           ],
           correct: 0,
-          explanation: "Doğru cavab Variant A: Qəsdən yemək və ya içmək. Orucu bilərəkdən pozmaq orucu batil edir; halbuki unudaraq yeyib-içmək orucu pozmur."
+          questionAudio: "./Sual-8.mp3",
+          explanationAudio: "./Izah-8.mp3",
+          explanation: "Doğru cavab Variant A: 17 rükət. Gündəlik beş vacib namazın rükətləri belədir: Sübh namazı 2 rükət, Zöhr namazı 4 rükət, Əsr namazı 4 rükət, Şam namazı 3 rükət və Xiftən namazı 4 rükət — cəmi 17 rükət."
         },
         {
-          question: "[Tarix] Hicrətin ilk illərində müsəlmanların Məkkədən Mədinəyə köçməsi tarixdə necə adlanır?",
+          question: "Hicri 10-cu ildə Həzrət Peyğəmbər (səllallahu əleyhi və alih) Vida həccindən qaydarkən Məkkə ilə Mədinə arasında hansı məkanda Həzrət Əlini möminlərin mövlası elan etdi?",
           options: [
-            "Hicrət",
-            "Fəth",
-            "Beyət",
-            "Mübahilə"
+            "Qədir-Xum",
+            "Ühüd dağı",
+            "Bədr quyusu",
+            "Taif vadisi"
           ],
           correct: 0,
-          explanation: "Doğru cavab Variant A: Hicrət. Həzrət Peyğəmbərin (s) və müsəlmanların Məkkədən Mədinəyə köçməsi İslam təqviminin başlanğıcı olan Hicrət hadisəsidir."
+          questionAudio: "./Sual-9.mp3",
+          explanationAudio: "./Izah-9.mp3",
+          explanation: "Doğru cavab Variant A: Qədir-Xum. Hicri 10-cu ildə Vida həccindən dönüş yolunda Qədir-Xum məntəqəsində Həzrət Peyğəmbər (səllallahu əleyhi və alih) Həzrət Əlini möminlərin mövlası elan etdi."
         },
         {
-          question: "[Tarix] Kərbəla hadisəsində İmam Hüseynin (ə) və onun səhabələrinin əsas mənəvi mesajı nə idi?",
+          question: "İslam tarixində ilk azanı oxuyan və Həzrət Peyğəmbərin (səllallahu əleyhi və alih) müəzzini kimi tanınan səhabə kimdir?",
           options: [
-            "Zülmə boyun əyməmək, haqqı müdafiə etmək və izzətli yaşamaq",
-            "Hakimiyyət uğrunda sərvət toplamaq",
-            "Dini vəzifələri tərk etmək",
-            "Ədalətsizliyə biganə qalmaq"
+            "Bilal Həbəşi",
+            "Salman Farsi",
+            "Əbuzər Ğəffari",
+            "Miqdad ibn Əsvəd"
           ],
           correct: 0,
-          explanation: "Doğru cavab Variant A: Zülmə boyun əyməmək, haqqı müdafiə etmək və izzətli yaşamaq. Aşura hərəkatı haqq, ədalət, fədakarlıq və izzət məktəbidir."
+          questionAudio: "./Sual-10.mp3",
+          explanationAudio: "./Izah-10.mp3",
+          explanation: "Doğru cavab Variant A: Bilal Həbəşi. Bilal Həbəşi Həzrət Peyğəmbərin (səllallahu əleyhi və alih) ilk müəzzini idi və İslam tarixində ilk azanı o səsləndirmişdir."
         },
         {
-          question: "[Əxlaq] İnsanın öz nəfsini pis vərdişlərdən və arzuların ifratından qoruması əxlaqda nə adlanır?",
+          question: "Əxlaqi dəyərlərə əsasən insanın çətin anlarda qəzəbini udması, inciklikləri bağışlaması və kin saxlamaması hansı keyfiyyətin təzahürüdür?",
           options: [
-            "Nəfsin tərbiyəsi / Təqva",
-            "Qəflət",
-            "Xudbinlik",
-            "Tənbəllik"
+            "Əfv və hilm",
+            "Təkəbbür",
+            "Həsəd",
+            "Qəflət"
           ],
           correct: 0,
-          explanation: "Doğru cavab Variant A: Nəfsin tərbiyəsi və təqva. Təqva insanın özünü Allahın razılığına zidd olan əməllərdən qoruması və nəfsini kamilləşdirməsidir."
+          questionAudio: "./Sual-11.mp3",
+          explanationAudio: "./Izah-11.mp3",
+          explanation: "Doğru cavab Variant A: Əfv və hilm. Çətin vəziyyətdə qəzəbi cilovlamaq, bağışlamaq və kin bəsləməmək əxlaqi kamilliyin, əfv və hilm sifətlərinin göstəricisidir."
         },
         {
-          question: "[Ədəbiyyat] Cəlaləddin Ruminin hikmət və mənəvi hekayələrdən ibarət məşhur əsəri hansıdır?",
+          question: "Azərbaycan klassik ədəbiyyatında «Bustan» əsərinin müəllifi kimi tanınan və hikmətli hekayələri ilə seçilən şair kimdir?",
           options: [
-            "Məsnəvi",
-            "Xəmsə",
-            "Divan",
-            "Leyli və Məcnun"
-          ],
-          correct: 0,
-          explanation: "Doğru cavab Variant A: Məsnəvi. Mövlana Cəlaləddin Ruminin «Məsnəvi-Mənəvi» əsəri irfani və əxlaqi hekayələrlə zəngin böyük hikmət xəzinəsidir."
-        },
-        {
-          question: "[Əxlaq] Cəmiyyətdə insanlara qarşı xoşrəftar olmaq, salam vermək və ehtiyacı olanlara əl tutmaq hansı əxlaqi dəyərin təzahürüdür?",
-          options: [
-            "Hüsnü-xülq (Gözəl əxlaq)",
-            "İsrafçılıq",
-            "İkiüzlülük",
-            "Laqeydlik"
-          ],
-          correct: 0,
-          explanation: "Doğru cavab Variant A: Hüsnü-xülq (Gözəl əxlaq). Gözəl əxlaq insanlarla mülayim rəftar etmək, incitməmək və xeyirxahlıq göstərməkdir."
-        },
-        {
-          question: "[Ədəbiyyat] Azərbaycan klassik ədəbiyyatında «Xəmsə» (beşlik) yaradan dahi şair kimdir?",
-          options: [
+            "Sədi Şirazi",
             "Nizami Gəncəvi",
-            "Xaqani Şirvani",
-            "İmadəddin Nəsimi",
-            "Qətran Təbrizi"
+            "Füzuli",
+            "Xaqani Şirvani"
           ],
           correct: 0,
-          explanation: "Doğru cavab Variant A: Nizami Gəncəvi. Nizami Gəncəvi «Sirlər xəzinəsi», «Xosrov və Şirin», «Leyli və Məcnun», «Yeddi gözəl» və «İsgəndərnamə» poemalarından ibarət «Xəmsə» müəllifidir."
+          questionAudio: "./Sual-12.mp3",
+          explanationAudio: "./Izah-12.mp3",
+          explanation: "Doğru cavab Variant A: Sədi Şirazi. Sədi Şirazi «Bustan» əsərində ibrətamiz və hikmətli hekayələr vasitəsilə əxlaq, ədalət və insanlıq dəyərlərini işıqlandırmışdır."
+        },
+        {
+          question: "Klassik hikmət ədəbiyyatında «Kiçik bir yaxşılığı dəyərləndirməyən insan böyük nemətlərə də şükür etməz» fikri əsasən hansı mənəvi dəyərlə bağlıdır?",
+          options: [
+            "Şükür və vəfa",
+            "Laqeydlik",
+            "İnadkarlıq",
+            "Şöhrətpərəstlik"
+          ],
+          correct: 0,
+          questionAudio: "./Sual-13.mp3",
+          explanationAudio: "./Izah-13.mp3",
+          explanation: "Doğru cavab Variant A: Şükür və vəfa. Klassik hikmət ədəbiyyatında az olan yaxşılığı qiymətləndirmək və minnətdarlıq göstərmək şükür və vəfa əxlaqının əsas şərtlərindəndir."
+        },
+        {
+          question: "Məhəmməd Füzulinin yaradıcılığında mənəvi kamillik, elm və hikmət axtarışı hansı xüsusiyyətlə səciyyələnir?",
+          options: [
+            "İrfani dərinlik və dərin insani hissiyatla",
+            "Yalnız rəsmi salnamə üslubu ilə",
+            "Quru statistik sadalama ilə",
+            "Məişət dialoqlarının təsviri ilə"
+          ],
+          correct: 0,
+          questionAudio: "./Sual-14.mp3",
+          explanationAudio: "./Izah-14.mp3",
+          explanation: "Doğru cavab Variant A: İrfani dərinlik və dərin insani hissiyatla. Məhəmməd Füzulinin yaradıcılığı eşq, hikmət, mənəvi kamillik və dərin insani duyğuların vəhdəti ilə seçilir."
         }
-      ]
-    };
+      ]    };
 
     let adminSession = loadAdminSession();
 
@@ -1024,6 +1098,8 @@
                 ? q.options.map(o => String(o || "").trim())
                 : structuredClone(fallbackQ.options),
               correct: [0, 1, 2, 3].includes(Number(q.correct)) ? Number(q.correct) : 0,
+              questionAudio: String(q.questionAudio || fallbackQ.questionAudio || "").trim(),
+              explanationAudio: String(q.explanationAudio || fallbackQ.explanationAudio || "").trim(),
               explanation: String(q.explanation || q.izah || "").trim()
             };
           }).filter(q => q.question && q.options.every(o => o))
@@ -1034,7 +1110,7 @@
         : "21:00";
 
       return {
-        quizId: String(parsed.quizId || "tur_14_sual_004"),
+        quizId: String(parsed.quizId || "tur_14_sual_005"),
         isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : true,
         autoCloseTime: timeStr,
         timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 30,
@@ -1222,6 +1298,7 @@
 
     function goHome() {
       clearInterval(timer);
+      stopQuizAudio();
       isSubmittingQuiz = false;
       document.getElementById("homeErr").classList.add("hidden");
       refreshHome();
@@ -1259,7 +1336,7 @@
         }
 
         const normName = normalizeName(rawName);
-        const activeQuizId = config.quizId || "tur_14_sual_004";
+        const activeQuizId = config.quizId || "tur_14_sual_005";
 
         const localKey = `resulullah_done_${activeQuizId}_${normName}`;
         if (localStorage.getItem(localKey) === "1") {
@@ -1270,7 +1347,7 @@
 
         const localScores = loadLocalScores();
         const alreadyPlayedLocal = localScores.some(item =>
-          (item.quizId || "tur_14_sual_004") === activeQuizId &&
+          (item.quizId || "tur_14_sual_005") === activeQuizId &&
           normalizeName(item.name) === normName
         );
 
@@ -1304,11 +1381,81 @@
       return `${letter}) ${q.options[idx]}`;
     }
 
+    const quizAudioPlayer = new Audio();
+    let activeAudioType = null; // "question" | "explanation" | null
+
+    function stopQuizAudio() {
+      quizAudioPlayer.pause();
+      quizAudioPlayer.currentTime = 0;
+      activeAudioType = null;
+      const qBtn = document.getElementById("playQuestionAudioBtn");
+      const qStatus = document.getElementById("questionAudioStatus");
+      if (qBtn) qBtn.textContent = "🔊 Sualı dinlə";
+      if (qStatus) qStatus.textContent = "Səs hazır gözləyir";
+      const eBtn = document.getElementById("playExplanationAudioBtn");
+      const eStatus = document.getElementById("explanationAudioStatus");
+      if (eBtn) eBtn.textContent = "🔊 İzahı dinlə";
+      if (eStatus) eStatus.textContent = "İzah səsi hazır gözləyir";
+    }
+
+    function playAudioSource(srcUrl, type) {
+      if (!srcUrl) return;
+      if (activeAudioType === type && !quizAudioPlayer.paused) {
+        stopQuizAudio();
+        return;
+      }
+      stopQuizAudio();
+      activeAudioType = type;
+      quizAudioPlayer.src = srcUrl;
+
+      const btn = type === "question"
+        ? document.getElementById("playQuestionAudioBtn")
+        : document.getElementById("playExplanationAudioBtn");
+      const status = type === "question"
+        ? document.getElementById("questionAudioStatus")
+        : document.getElementById("explanationAudioStatus");
+
+      if (btn) btn.textContent = "⏹ Dayandır";
+      if (status) status.textContent = "Səs oxudulur...";
+
+      quizAudioPlayer.onended = () => {
+        stopQuizAudio();
+      };
+      quizAudioPlayer.onerror = () => {
+        activeAudioType = null;
+        if (btn) btn.textContent = type === "question" ? "🔊 Sualı dinlə" : "🔊 İzahı dinlə";
+        if (status) status.textContent = "Səs faylı tapılmadı";
+      };
+
+      quizAudioPlayer.play().catch(() => {
+        activeAudioType = null;
+        if (btn) btn.textContent = type === "question" ? "🔊 Sualı dinlə" : "🔊 İzahı dinlə";
+        if (status) status.textContent = "Səsi başlatmaq mümkün olmadı";
+      });
+    }
+
+    function toggleQuestionAudio() {
+      const q = config.questions[currentQIndex];
+      if (!q || !q.questionAudio) return;
+      playAudioSource(q.questionAudio, "question");
+    }
+
+    function toggleExplanationAudio() {
+      const q = config.questions[currentQIndex];
+      if (!q || !q.explanationAudio) return;
+      playAudioSource(q.explanationAudio, "explanation");
+    }
+
     function renderQuestion() {
       clearInterval(timer);
+      stopQuizAudio();
       answered = false;
 
       const q = config.questions[currentQIndex];
+      const qAudioBar = document.getElementById("questionAudioBar");
+      if (qAudioBar) {
+        qAudioBar.classList.toggle("hidden", !q.questionAudio);
+      }
       document.getElementById("qProgress").textContent = `Sual ${currentQIndex + 1} / ${config.questions.length}`;
       document.getElementById("questionText").textContent = q.question;
 
@@ -1378,8 +1525,14 @@
       }
 
       const expText = String(q.explanation || "").trim();
-      const expHtml = expText
-        ? `<div class="feedback-explanation"><strong>Qısa izah:</strong> ${escapeHtml(expText)}</div>`
+      const expAudioHtml = q.explanationAudio
+        ? `<div class="audio-bar" style="margin-top:10px; margin-bottom:0;">
+             <button class="audio-btn" type="button" id="playExplanationAudioBtn" onclick="toggleExplanationAudio()">🔊 İzahı dinlə</button>
+             <span class="audio-status" id="explanationAudioStatus">İzah səsi hazır gözləyir</span>
+           </div>`
+        : "";
+      const expHtml = (expText || expAudioHtml)
+        ? `<div class="feedback-explanation">${expText ? `<strong>Qısa izah:</strong> ${escapeHtml(expText)}` : ""}${expAudioHtml}</div>`
         : "";
 
       feedback.innerHTML = statusHtml + expHtml;
@@ -1472,7 +1625,7 @@
 
         const localList = loadLocalScores();
         const existsLocal = localList.some(
-          item => (item.quizId || "tur_14_sual_004") === currentQuizId && normalizeName(item.name) === normName
+          item => (item.quizId || "tur_14_sual_005") === currentQuizId && normalizeName(item.name) === normName
         );
         if (!existsLocal) {
           localList.push(entry);
@@ -1491,6 +1644,7 @@
 
     async function openAdminModal() {
       clearInterval(timer);
+      stopQuizAudio();
       const token = await refreshAdminTokenIfNeeded();
       if (token) {
         await loadAdminPanel();
