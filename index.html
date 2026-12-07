@@ -758,13 +758,13 @@
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
 
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v17";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v18";
     const STORAGE_SCORES_KEY = "resulullah_klub_scores_v7";
     const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
     const LETTERS = ["A", "B", "C", "D"];
 
     const defaultConfig = {
-      quizId: "tur_14_sual_013",
+      quizId: "tur_14_sual_014",
       isOpen: false,
       autoCloseTime: "21:00",
       timeLimit: 35,
@@ -1062,7 +1062,7 @@
         : "21:00";
 
       return {
-        quizId: String(parsed.quizId || "tur_14_sual_013"),
+        quizId: String(parsed.quizId || "tur_14_sual_014"),
         isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : false,
         autoCloseTime: timeStr,
         timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 35,
@@ -1175,16 +1175,14 @@
     async function fetchRemoteConfig() {
       try {
         const data = await dbGet("config", false);
-        if (data && typeof data === "object" && data.quizId === defaultConfig.quizId) {
+        if (data && typeof data === "object") {
           const cfg = normalizeConfig(data);
           saveLocalConfig(cfg);
           return cfg;
         }
-        const freshDefault = structuredClone(defaultConfig);
-        saveLocalConfig(freshDefault);
-        return freshDefault;
+        return loadLocalConfig();
       } catch {
-        return structuredClone(defaultConfig);
+        return loadLocalConfig();
       }
     }
 
@@ -1314,7 +1312,7 @@
 
         isAdminTestMode = adminCanTest;
         const normName = normalizeName(rawName);
-        const activeQuizId = config.quizId || "tur_14_sual_013";
+        const activeQuizId = config.quizId || "tur_14_sual_014";
 
         if (!isAdminTestMode) {
           const localKey = `resulullah_done_${activeQuizId}_${normName}`;
@@ -1326,7 +1324,7 @@
 
           const localScores = loadLocalScores();
           const alreadyPlayedLocal = localScores.some(item =>
-            (item.quizId || "tur_14_sual_013") === activeQuizId &&
+            (item.quizId || "tur_14_sual_014") === activeQuizId &&
             normalizeName(item.name) === normName
           );
 
@@ -1623,7 +1621,7 @@
 
         const localList = loadLocalScores();
         const existsLocal = localList.some(
-          item => (item.quizId || "tur_14_sual_013") === currentQuizId && normalizeName(item.name) === normName
+          item => (item.quizId || "tur_14_sual_014") === currentQuizId && normalizeName(item.name) === normName
         );
         if (!existsLocal) {
           localList.push(entry);
