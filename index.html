@@ -641,7 +641,7 @@
       <div class="motto">ن &nbsp; ق &nbsp; 📖 &nbsp; م &nbsp; ؟</div>
 
       <div id="closedBanner" class="closed-banner hidden">
-        Yarışma hazırda bağlıdır.
+        Əziz iştirakçılar, yarışma sualları və səslər yenilənir. Bu, texniki səbəblərə görə bir qədər vaxt apara bilər. Məclislər, elanlar və cüzlər bölmələri aktivdir.
       </div>
 
       <div id="adminPreviewBanner" class="preview-banner hidden">
@@ -837,10 +837,11 @@
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
 
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v29";
-    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v18";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v30";
+    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v19";
     const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
     const LETTERS = ["A", "B", "C", "D"];
+    const MAINTENANCE_BANNER_TEXT = "Əziz iştirakçılar, yarışma sualları və səslər yenilənir. Bu, texniki səbəblərə görə bir qədər vaxt apara bilər. Məclislər, elanlar və cüzlər bölmələri aktivdir.";
 
     const new14Questions = [
       {
@@ -1382,7 +1383,6 @@
       const closedBanner = document.getElementById("closedBanner");
       const previewBanner = document.getElementById("adminPreviewBanner");
       const startBtn = document.getElementById("startBtn");
-      const closeLabel = cfg.autoCloseTime || "21:00";
       const sessionAvailable = isSessionAvailable(cfg);
       const adminCanTest = hasActiveAdminSession() && !sessionAvailable;
 
@@ -1398,9 +1398,7 @@
         startBtn.textContent = "İdarəçi sınağını başlat";
       } else {
         previewBanner.classList.add("hidden");
-        closedBanner.textContent = isPastAutoClose(cfg)
-          ? `Bugünkü yarışma saat ${closeLabel}-da avtomatik bağlanıb. Yeni açılışı gözləyin.`
-          : "Yarışma hazırda bağlıdır. İdarəçi yeni suallar açdıqda qoşula bilərsiniz.";
+        closedBanner.textContent = MAINTENANCE_BANNER_TEXT;
         closedBanner.classList.remove("hidden");
         startBtn.disabled = true;
         startBtn.textContent = "Yarışmaya başla";
@@ -1491,10 +1489,7 @@
         const adminCanTest = hasActiveAdminSession() && !sessionAvailable;
 
         if (!sessionAvailable && !adminCanTest) {
-          const closeLabel = config.autoCloseTime || "21:00";
-          errEl.textContent = isPastAutoClose(config)
-            ? `Bugünkü yarışma saat ${closeLabel}-da avtomatik bağlanıb.`
-            : "Yarışma hazırda bağlıdır.";
+          errEl.textContent = MAINTENANCE_BANNER_TEXT;
           errEl.classList.remove("hidden");
           return;
         }
