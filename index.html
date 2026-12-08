@@ -254,6 +254,23 @@
       border-color: var(--gold-soft);
     }
 
+    .btn-launch {
+      width: 100%;
+      margin-top: 10px;
+      background: linear-gradient(135deg, #245c44, #153829);
+      color: #f3e5c8;
+      border: 1px solid #48b887;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-launch:hover {
+      filter: brightness(1.08);
+    }
+
     .btn-danger {
       width: 100%;
       margin-top: 10px;
@@ -288,6 +305,32 @@
       padding: 5px 10px;
       font-size: 0.8rem;
       cursor: pointer;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+      margin-bottom: 12px;
+    }
+
+    .mode-tab {
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .mode-tab.active {
+      background: rgba(230, 195, 140, 0.16);
+      color: var(--gold);
+      border-color: var(--gold);
     }
 
     .quiz-header {
@@ -557,6 +600,16 @@
       font-size: 0.88rem;
     }
 
+    .stage-note {
+      background: rgba(230, 195, 140, 0.08);
+      border: 1px dashed var(--gold-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #f3e5c8;
+      margin-bottom: 10px;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -676,9 +729,22 @@
       <label for="adminTime">Hər sual üçün vaxt limiti (saniyə)</label>
       <input type="number" id="adminTime" min="5" max="300" value="35" />
 
+      <div class="mode-tabs">
+        <button type="button" id="tabActiveQuestions" class="mode-tab active" onclick="switchEditorTarget('active')">
+          ▶ Aktiv tur sualları
+        </button>
+        <button type="button" id="tabStagedQuestions" class="mode-tab" onclick="switchEditorTarget('staged')">
+          📝 Yeni tur hazırlığı (Gözləmədə)
+        </button>
+      </div>
+
+      <div id="stagedBanner" class="stage-note hidden">
+        Bu bölmədə yığdığınız suallar hazırda gedən yarışmaya dərhal təsir etmir. Hazırlayıb yadda saxlaya bilər, istədiyiniz vaxt aşağıdakı yaşıl düymə ilə <strong>Yeni tur kimi işə sala</strong> bilərsiniz.
+      </div>
+
       <div class="q-list-box">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
-          <h3 style="margin-bottom:0;">Hazırkı suallar siyahısı (<span id="adminQTotal">0</span> sual)</h3>
+          <h3 style="margin-bottom:0;"><span id="editorListLabel">Aktiv tur sualları</span> (<span id="adminQTotal">0</span> sual)</h3>
           <span id="adminAudioTestStatus" style="font-size:0.8rem; color:#b9a892;">Səs yoxlaması hazırdır</span>
         </div>
         <div id="adminQuestionsList"></div>
@@ -709,13 +775,20 @@
         <option value="3">Variant D</option>
       </select>
 
+      <label for="adminAudioPath">Sual səs faylı (İstəyə bağlı)</label>
+      <input type="text" id="adminAudioPath" placeholder="Məsələn: ./Sual-1.mp3" />
+
+      <label for="adminExpAudioPath">İzah səs faylı (İstəyə bağlı)</label>
+      <input type="text" id="adminExpAudioPath" placeholder="Məsələn: ./Izah-1.mp3" />
+
       <label for="adminExplanation">Qısa izah (İstəyə bağlı)</label>
       <textarea id="adminExplanation" rows="2" placeholder="Cavabdan sonra görünəcək qısa izahı yazın..."></textarea>
 
       <button class="btn-secondary" type="button" id="addOrUpdateQBtn" onclick="addOrUpdateQuestion()">➕ Sualı siyahıya əlavə et</button>
       <button class="btn-secondary hidden" type="button" id="cancelEditQBtn" onclick="cancelEditQuestion()">Redaktəni ləğv et</button>
 
-      <button class="btn-primary" type="button" onclick="saveAdminSettings()">💾 Bütün dəyişiklikləri yadda saxla</button>
+      <button class="btn-primary" type="button" onclick="saveAdminSettings()">💾 Ayarları və hazırlanan sualları yadda saxla</button>
+      <button class="btn-launch" type="button" onclick="launchStagedRound()">🚀 Hazırlanan sualları yeni tur kimi işə sal</button>
       <div id="adminSaveMsg" class="msg-ok hidden"></div>
 
       <div class="info-box" style="margin-top: 22px; text-align: left;">
@@ -758,145 +831,212 @@
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
 
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v19";
-    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v8";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v20";
+    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v9";
     const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
     const LETTERS = ["A", "B", "C", "D"];
 
+    const defaultQuestions = [
+      {
+        question: "Qurani-Kərimin ən uzun surəsi olan Bəqərə surəsinin 255-ci ayəsi İslam mədəniyyətində hansı adla məşhurdur?",
+        options: ["Ayətül-Kürsi", "Ayətül-Mülk", "Ayətül-Nur", "Ayətül-Fəth"],
+        correct: 0,
+        questionAudio: "./Sual-1.mp3",
+        explanationAudio: "./Izah-1.mp3",
+        explanation: "Doğru cavab Variant A: Ayətül-Kürsi. Bəqərə surəsinin 255-ci ayəsi Allahın ucalığını, elmini, hakimiyyətini və qoruyuculuğunu bəyan edən ən məşhur ayələrdəndir."
+      },
+      {
+        question: "Qurani-Kərimdə neçə surə vardır?",
+        options: ["115 surə", "113 surə", "114 surə", "112 surə"],
+        correct: 2,
+        questionAudio: "./Sual-2.mp3",
+        explanationAudio: "./Izah-2.mp3",
+        explanation: "Düzgün cavab Variant C. Qurani-Kərim Fatihə surəsi ilə başlayıb Nas surəsi ilə bitən 114 surədən ibarətdir."
+      },
+      {
+        question: "Qurani-Kərimdə Bismillahir-Rəhmanir-Rəhim hansı surədə ayrıca bir ayə kimi gəlir?",
+        options: ["Şüəra surəsi", "Nəhl surəsi", "Bəqərə surəsi", "Nəml surəsi"],
+        correct: 3,
+        questionAudio: "./Sual-3.mp3",
+        explanationAudio: "./Izah-3.mp3",
+        explanation: "Düzgün cavab Variant D. Nəml surəsinin 30-cu ayəsi Süleyman peyğəmbərin Səba məlikəsi Bəlqisə göndərdiyi məktubun başlanğıcını ifadə edir; Bəlqis məktubu aldıqdan sonra öz əyanlarına bu məktubun Süleymandan gəldiyini və Allahın adı ilə başladığını bildirir."
+      },
+      {
+        question: "Həzrət Əlinin məşhur hikmətli kəlamlarında insanın öz qiyməti və dəyəri nə ilə ölçülür?",
+        options: [
+          "insanın tutduğu ictimai vəzifə ilə",
+          "insanın elmi, əməli və çalışdığı xeyirli işlərlə",
+          "insanın nəsli və ailə adının tanınması ilə",
+          "insanın sözünün nəzakətli və axıcı olması ilə"
+        ],
+        correct: 1,
+        questionAudio: "./Sual-4.mp3",
+        explanationAudio: "./Izah-4.mp3",
+        explanation: "Düzgün cavab Variant B. Əhli-beyt hədislərində insanın dəyərinə görə elm, hikmət, təqva və faydalı əməllərlə bağlıdır."
+      },
+      {
+        question: "İslam əxlaqında insanın başqalarının çətinliyini öz çətinliyi kimi hiss edib yardım etməsi hansı mənəvi dəyərlə bağlıdır?",
+        options: ["vəfa və ehtiram", "səxavət və ehtiyatlılıq", "təvazö və səbir", "isar və mərhəmət"],
+        correct: 3,
+        questionAudio: "./Sual-5.mp3",
+        explanationAudio: "./Izah-5.mp3",
+        explanation: "Düzgün cavab Variant D. İsar və mərhəmət möminin ehtiyaclı insanlara qarşı şəfqət göstərməsi və onları öz ehtiyacından üstün tutub onlara yardım etməsidir."
+      },
+      {
+        question: "Cəfəri əqidəsində üsuliddinin beş sütunundan biri olan imamət nəyi ifadə edir?",
+        options: [
+          "peyğəmbərdən sonra ümmətin dini işlərinin alimlər şurası ilə idarə edilməsini",
+          "peyğəmbərdən sonra ümmətin dini və mənəvi rəhbərliyini",
+          "İslam icmasında camaat namazlarının idarə edilməsini",
+          "hədislərin toplanması və çıxarılması elmini"
+        ],
+        correct: 1,
+        questionAudio: "./Sual-6.mp3",
+        explanationAudio: "./Izah-6.mp3",
+        explanation: "Düzgün cavab Variant B. Cəfəri əqidəsində imamət nübüvvətin davamı kimi dinin qorunması, izahı və ümmətin doğru yola yönəldilməsi üçün ilahi bir məqamdır."
+      },
+      {
+        question: "Kəlam elmində Allahın heç bir şeyə və heç kimə möhtac ola bilməz, bütün varlıqların ona möhtac olması hansı sifətlə ifadə olunur?",
+        options: ["hikmət", "qüdrət", "qəniyyət", "bəqa"],
+        correct: 2,
+        questionAudio: "./Sual-7.mp3",
+        explanationAudio: "./Izah-7.mp3",
+        explanation: "Düzgün cavab Variant C. Allah-Taala zatında qəni və saməddir ki, kainatdakı hər bir varlıq mövcudluğu və davamını onun iradəsinə möhtacdır."
+      },
+      {
+        question: "Cəfəri fiqhinə əsasən dəstəmazın vacib hissələrindən biri hansıdır?",
+        options: [
+          "üzün yuxarıdan aşağı yuyulması və qolların dirsəklərlə birlikdə yuyulması",
+          "üzün aşağıdan yuxarı yuyulması və qolların dirsəklərdən başlanaraq yuyulması",
+          "başın ortasına məsh çəkdikdən sonra qulaqların içinin yuyulması",
+          "ayaqların topuqdan aşağı su ilə yuyulması"
+        ],
+        correct: 0,
+        questionAudio: "./Sual-8.mp3",
+        explanationAudio: "./Izah-8.mp3",
+        explanation: "Düzgün cavab Variant A. Cəfəri fiqhinə görə dəstəmazda üzün yuxarıdan aşağı yuyulması, sağ və sol qolların dirsəklərdən başlayaraq yuyulması, başın ön hissəsinə və ayaqların üstünə məsh çəkilməsi vacibdir."
+      },
+      {
+        question: "Cəfəri fiqhinə görə gündəlik namazda səcdə vaxtı müəyyən hansı üzvlərin yerinə dəyməsi vacibdir?",
+        options: [
+          "alın, iki ovuc, iki baldır və iki daban",
+          "alın, burun ucu, iki əlin içi və iki ayağın bütün barmaqları",
+          "alın, iki dirsək, iki diz və iki ayağın baş barmaqları",
+          "alın, iki əlin içi, iki diz və iki ayağın baş barmaqları"
+        ],
+        correct: 3,
+        questionAudio: "./Sual-9.mp3",
+        explanationAudio: "./Izah-9.mp3",
+        explanation: "Düzgün cavab Variant D. Səcdədə alınla yanaşı iki əlin içi, iki diz və iki ayağın baş barmaqlarının səcdəgah və yerə toxunması şəriət hökmüdür."
+      },
+      {
+        question: "Gündəlik vacib namazların rükusunda zikr deyilərkən bədənin hansı halda olması vacibdir?",
+        options: [
+          "Bədənin tam aram və hərəkətsiz olması",
+          "Başın yuxarı qaldırılması",
+          "Əllərin yana açılması",
+          "Ayaqların bir-birindən tam aralanması"
+        ],
+        correct: 0,
+        questionAudio: "./Sual-10.mp3",
+        explanationAudio: "./Izah-10.mp3",
+        explanation: "Doğru cavab Variant A: Bədənin tam aram və hərəkətsiz olması. Rükuda zikr deyilərkən bədənin aram və sabit saxlanması vacib şərtdir. Qəsdən hərəkət etmək rükunun düzgünlüyünə xələl gətirir."
+      },
+      {
+        question: "Qurani-Kərimdə ulul-əzm peyğəmbərlərdən biri kimi adı çəkiləndə səbir rəmzi sayılan peyğəmbər kimdir?",
+        options: ["Həzrət Yaqub", "Həzrət Əyyub", "Həzrət Nuh", "Həzrət İsmayıl"],
+        correct: 2,
+        questionAudio: "./Sual-11.mp3",
+        explanationAudio: "./Izah-11.mp3",
+        explanation: "Düzgün cavab Variant C. Həzrət Nuh uzun müddət ərzində sınaqlara baxmayaraq tövhid dəvətini yorulmadan davam etdirən ulul-əzm peyğəmbərlərdəndir."
+      },
+      {
+        question: "Azərbaycan klassik ədəbiyyatında Leyli və Məcnun poemasının müəllifi olan dahi şairimiz kimdir?",
+        options: ["Məhəmməd Füzuli", "Nizami Gəncəvi", "İmadəddin Nəsimi", "Şah İsmayıl Xətai"],
+        correct: 0,
+        questionAudio: "./Sual-12.mp3",
+        explanationAudio: "./Izah-12.mp3",
+        explanation: "Düzgün cavab A variantı. Məhəmməd Füzulinin Leyli və Məcnun əsəri ilahi eşq, mənəvi kamillik və dərin insani hissiyatın ən parlaq nümunələrindəndir."
+      },
+      {
+        question: "Azərbaycan tarixində elmi, fəlsəfi və astronomik irsi ilə dünya şöhrəti qazanmış, Marağa rəsədxanasının banisi olan alim kimdir?",
+        options: ["Bəhmənyar Azərbaycanı", "Nəsirəddin Tusi", "Hənifə Dinəvari", "Xətib Təbrizi"],
+        correct: 1,
+        questionAudio: "./Sual-13.mp3",
+        explanationAudio: "./Izah-13.mp3",
+        explanation: "Düzgün cavab Variant B. 13-cü əsrdə yaşamış Nəsirəddin Tusi riyaziyyat, astronomiya, fəlsəfə və əxlaq sahələrində dərin iz buraxmış alimdir."
+      },
+      {
+        question: "Milli mənəvi yaddaşımızda şəhidlik məqamı hansı dəyərlərlə uca tutulur?",
+        options: [
+          "döyüş meydanında böyük qənimət əldə etməklə",
+          "vətənə, imana və haqq işinə sədaqət və fədakarlıqla",
+          "yalnız xidmət müddətini başa vurmaqla",
+          "yalnız sülh və ictimai fəaliyyətlə"
+        ],
+        correct: 1,
+        questionAudio: "./Sual-14.mp3",
+        explanationAudio: "./Izah-14.mp3",
+        explanation: "Düzgün cavab Variant B. Şəhidlərimiz vətənin suverenliyi, torpaqların müdafiəsi və ali mənəvi dəyərlər uğrunda canlarından keçməklə xalqımızın əbədi ehtiramını qazanıblar."
+      }
+    ];
+
     const defaultConfig = {
-      quizId: "toplu_sabit_001",
+      quizId: "tur_aktiv_001",
+      audioVersion: "v1",
       isOpen: false,
       autoCloseTime: "21:00",
       timeLimit: 35,
-      questions: [
-        {
-          question: "Qurani-Kərimin ən uzun surəsi olan Bəqərə surəsinin 255-ci ayəsi İslam mədəniyyətində hansı adla məşhurdur?",
-          options: ["Ayətül-Kürsi", "Ayətül-Mülk", "Ayətül-Nur", "Ayətül-Fəth"],
-          correct: 0,
-          questionAudio: "./Sual-1.mp3",
-          explanationAudio: "./Izah-1.mp3",
-          explanation: "Doğru cavab Variant A: Ayətül-Kürsi. Bəqərə surəsinin 255-ci ayəsi Allahın ucalığını, elmini, hakimiyyətini və qoruyuculuğunu bəyan edən ən məşhur ayələrdəndir."
-        },
-        {
-          question: "Qurani-Kərimdə hansı surə «Bismillahir-Rəhmanir-Rəhim» ifadəsi ilə başlamır?",
-          options: ["Tövbə surəsi", "Ənfal surəsi", "Yusif surəsi", "Kəhf surəsi"],
-          correct: 0,
-          questionAudio: "./Sual-2.mp3",
-          explanationAudio: "./Izah-2.mp3",
-          explanation: "Doğru cavab Variant A: Tövbə surəsi. Qurani-Kərimdə «Bismillahir-Rəhmanir-Rəhim» ilə başlamayan yeganə surə Tövbə surəsidir."
-        },
-        {
-          question: "Cəfəri əqidəsində Allahın heç kəsə zülm etməməsi və hər şeyə öz layiq olduğu yeri verməsi üsuliddinin hansı sütunu ilə ifadə olunur?",
-          options: ["Ədl, yəni ədalət", "Tövhid", "Nübüvvət", "Məad"],
-          correct: 0,
-          questionAudio: "./Sual-3.mp3",
-          explanationAudio: "./Izah-3.mp3",
-          explanation: "Doğru cavab Variant A: Ədl, yəni ədalət. Cəfəri əqidəsində ədl Allah-Taalanın heç kəsə haqsızlıq etməməsi, hər şeyi yerində və hikmətlə qoyması deməkdir."
-        },
-        {
-          question: "İslam əqidəsində «Məad» anlayışı nəyi ifadə edir?",
-          options: ["Ölümdən sonra yenidən dirilməyə və axirət hesabına iman gətirməyi", "Yalnız dünyada xeyirxah işlər görməyi", "Peyğəmbərlərin möcüzələrini öyrənməyi", "Mələklərin adlarını əzbərləməyi"],
-          correct: 0,
-          questionAudio: "./Sual-4.mp3",
-          explanationAudio: "./Izah-4.mp3",
-          explanation: "Doğru cavab Variant A: Ölümdən sonra yenidən dirilməyə və axirət hesabına iman gətirməyi. Məad insanın əməllərinin nəticəsi ilə qarşılaşacağı axirət aləminə və yenidən dirilişə inamdır."
-        },
-        {
-          question: "Cəfəri fiqhinə əsasən su tapılmadıqda və ya sudan istifadə etmək sağlamlığa zərər vurduqda dəstəmaz və ya qüsl əvəzinə hansı əməl yerinə yetirilir?",
-          options: ["Təyəmmüm", "Yalnız əlləri yumaq", "Məsh çəkmək", "Namazı tərk etmək"],
-          correct: 0,
-          questionAudio: "./Sual-5.mp3",
-          explanationAudio: "./Izah-5.mp3",
-          explanation: "Doğru cavab Variant A: Təyəmmüm. Su olmadıqda və ya suyun istifadəsi sağlamlıq, xəstəlik ya da təhlükə baxımından zərər yaratdıqda dəstəmaz və ya qüslün əvəzinə təyəmmüm edilir."
-        },
-        {
-          question: "Qurani-Kərimdə Allah-Taalanın and içdiyi heyvan hansıdır?",
-          options: ["At", "Dəvə", "Qoyun", "İt"],
-          correct: 0,
-          questionAudio: "",
-          explanationAudio: "",
-          explanation: "Doğru cavab Variant A: At. Qurani-Kərimin Adiyat surəsində Allah-Taala tövşüyərək qaçan atlara and içir."
-        },
-        {
-          question: "Gündəlik vacib namazların rükusunda zikr deyilərkən bədənin hansı halda olması vacibdir?",
-          options: ["Bədənin tam aram və hərəkətsiz olması", "Başın yuxarı qaldırılması", "Əllərin yana açılması", "Ayaqların bir-birindən tam aralanması"],
-          correct: 0,
-          questionAudio: "./Sual-7.mp3",
-          explanationAudio: "./Izah-7.mp3",
-          explanation: "Doğru cavab Variant A: Bədənin tam aram və hərəkətsiz olması. Rükuda zikr deyilərkən bədənin aram və sabit saxlanması vacib şərtdir. Qəsdən hərəkət etmək rükunun düzgünlüyünə xələl gətirir."
-        },
-        {
-          question: "Cəfəri fiqhinə görə gündəlik beş vacib namazın ümumi rükət sayı neçədir?",
-          options: ["17 rükət", "15 rükət", "19 rükət", "20 rükət"],
-          correct: 0,
-          questionAudio: "./Sual-8.mp3",
-          explanationAudio: "./Izah-8.mp3",
-          explanation: "Doğru cavab Variant A: 17 rükət. Gündəlik beş vacib namazın rükətləri belədir: Sübh namazı 2 rükət, Zöhr namazı 4 rükət, Əsr namazı 4 rükət, Şam namazı 3 rükət və Xiftən namazı 4 rükət — cəmi 17 rükət."
-        },
-        {
-          question: "Hicri 10-cu ildə Həzrət Peyğəmbər (səllallahu əleyhi və alih) Vida həccindən qaydarkən Məkkə ilə Mədinə arasında hansı məkanda Həzrət Əlini möminlərin mövlası elan etdi?",
-          options: ["Qədir-Xum", "Ühüd dağı", "Bədr quyusu", "Taif vadisi"],
-          correct: 0,
-          questionAudio: "./Sual-9.mp3",
-          explanationAudio: "./Izah-9.mp3",
-          explanation: "Doğru cavab Variant A: Qədir-Xum. Hicri 10-cu ildə Vida həccindən dönüş yolunda Qədir-Xum məntəqəsində Həzrət Peyğəmbər (səllallahu əleyhi və alih) Həzrət Əlini möminlərin mövlası elan etdi."
-        },
-        {
-          question: "İslam tarixində ilk azanı oxuyan və Həzrət Peyğəmbərin (səllallahu əleyhi və alih) müəzzini kimi tanınan səhabə kimdir?",
-          options: ["Bilal Həbəşi", "Salman Farsi", "Əbuzər Ğəffari", "Miqdad ibn Əsvəd"],
-          correct: 0,
-          questionAudio: "./Sual-10.mp3",
-          explanationAudio: "./Izah-10.mp3",
-          explanation: "Doğru cavab Variant A: Bilal Həbəşi. Bilal Həbəşi Həzrət Peyğəmbərin (səllallahu əleyhi və alih) ilk müəzzini idi və İslam tarixində ilk azanı o səsləndirmişdir."
-        },
-        {
-          question: "Əxlaqi dəyərlərə əsasən insanın çətin anlarda qəzəbini udması, inciklikləri bağışlaması və kin saxlamaması hansı keyfiyyətin təzahürüdür?",
-          options: ["Əfv və hilm", "Təkəbbür", "Həsəd", "Qəflət"],
-          correct: 0,
-          questionAudio: "./Sual-11.mp3",
-          explanationAudio: "./Izah-11.mp3",
-          explanation: "Doğru cavab Variant A: Əfv və hilm. Çətin vəziyyətdə qəzəbi cilovlamaq, bağışlamaq və kin bəsləməmək əxlaqi kamilliyin, əfv və hilm sifətlərinin göstəricisidir."
-        },
-        {
-          question: "Azərbaycan klassik ədəbiyyatında «Bustan» əsərinin müəllifi kimi tanınan və hikmətli hekayələri ilə seçilən şair kimdir?",
-          options: ["Sədi Şirazi", "Nizami Gəncəvi", "Füzuli", "Xaqani Şirvani"],
-          correct: 0,
-          questionAudio: "./Sual-12.mp3",
-          explanationAudio: "./Izah-12.mp3",
-          explanation: "Doğru cavab Variant A: Sədi Şirazi. Sədi Şirazi «Bustan» əsərində ibrətamiz və hikmətli hekayələr vasitəsilə əxlaq, ədalət və insanlıq dəyərlərini işıqlandırmışdır."
-        },
-        {
-          question: "Klassik hikmət ədəbiyyatında «Kiçik bir yaxşılığı dəyərləndirməyən insan böyük nemətlərə də şükür etməz» fikri əsasən hansı mənəvi dəyərlə bağlıdır?",
-          options: ["Şükür və vəfa", "Laqeydlik", "İnadkarlıq", "Şöhrətpərəstlik"],
-          correct: 0,
-          questionAudio: "./Sual-13.mp3",
-          explanationAudio: "./Izah-13.mp3",
-          explanation: "Doğru cavab Variant A: Şükür və vəfa. Klassik hikmət ədəbiyyatında az olan yaxşılığı qiymətləndirmək və minnətdarlıq göstərmək şükür və vəfa əxlaqının əsas şərtlərindəndir."
-        },
-        {
-          question: "Məhəmməd Füzulinin yaradıcılığında mənəvi kamillik, elm və hikmət axtarışı hansı xüsusiyyətlə səciyyələnir?",
-          options: ["İrfani dərinlik və dərin insani hissiyatla", "Yalnız rəsmi salnamə üslubu ilə", "Quru statistik sadalama ilə", "Məişət dialoqlarının təsviri ilə"],
-          correct: 0,
-          questionAudio: "./Sual-14.mp3",
-          explanationAudio: "./Izah-14.mp3",
-          explanation: "Doğru cavab Variant A: İrfani dərinlik və dərin insani hissiyatla. Məhəmməd Füzulinin yaradıcılığı eşq, hikmət, mənəvi kamillik və dərin insani duyğuların vəhdəti ilə seçilir."
-        }
-      ]
+      questions: structuredClone(defaultQuestions),
+      stagedQuestions: []
     };
 
-    function computeQuestionsSignature(questions) {
-      const normalized = (Array.isArray(questions) ? questions : []).map(q => ({
-        q: String(q.question || "").trim(),
-        o: Array.isArray(q.options) ? q.options.map(x => String(x || "").trim()) : [],
-        c: Number(q.correct) || 0
-      }));
-      const raw = JSON.stringify(normalized);
-      let hash = 2166136261;
-      for (let i = 0; i < raw.length; i++) {
-        hash ^= raw.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
+    function sanitizeQuestionItem(q, idx = 0) {
+      if (!q || typeof q !== "object") return null;
+      const question = String(q.question || "").trim();
+      const options = Array.isArray(q.options) && q.options.length === 4
+        ? q.options.map(o => String(o || "").trim())
+        : [];
+      if (!question || options.length !== 4 || options.some(o => !o)) {
+        return null;
       }
-      return "toplu_" + (hash >>> 0).toString(36);
+      const correct = [0, 1, 2, 3].includes(Number(q.correct)) ? Number(q.correct) : 0;
+      const rawQAudio = q.questionAudio !== undefined ? String(q.questionAudio).trim() : `./Sual-${idx + 1}.mp3`;
+      const rawEAudio = q.explanationAudio !== undefined ? String(q.explanationAudio).trim() : `./Izah-${idx + 1}.mp3`;
+      return {
+        question,
+        options,
+        correct,
+        questionAudio: rawQAudio,
+        explanationAudio: rawEAudio,
+        explanation: String(q.explanation || q.izah || "").trim()
+      };
+    }
+
+    function normalizeConfig(parsed) {
+      if (!parsed || typeof parsed !== "object") return structuredClone(defaultConfig);
+
+      const qArr = Array.isArray(parsed.questions)
+        ? parsed.questions.map((q, i) => sanitizeQuestionItem(q, i)).filter(Boolean)
+        : [];
+
+      const stagedArr = Array.isArray(parsed.stagedQuestions)
+        ? parsed.stagedQuestions.map((q, i) => sanitizeQuestionItem(q, i)).filter(Boolean)
+        : [];
+
+      const timeStr = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(parsed.autoCloseTime || ""))
+        ? String(parsed.autoCloseTime)
+        : "21:00";
+
+      return {
+        quizId: String(parsed.quizId || "tur_aktiv_001"),
+        audioVersion: String(parsed.audioVersion || "v1"),
+        isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : false,
+        autoCloseTime: timeStr,
+        timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 35,
+        questions: qArr.length > 0 ? qArr : structuredClone(defaultQuestions),
+        stagedQuestions: stagedArr
+      };
     }
 
     let adminSession = loadAdminSession();
@@ -1054,38 +1194,6 @@
       return !isPastAutoClose(cfg);
     }
 
-    function normalizeConfig(parsed) {
-      if (!parsed || typeof parsed !== "object") return structuredClone(defaultConfig);
-      const qArr = Array.isArray(parsed.questions) && parsed.questions.length > 0
-        ? parsed.questions.map((q, i) => {
-            const fallbackQ = defaultConfig.questions[i] || defaultConfig.questions[0];
-            return {
-              question: String(q.question || "").trim(),
-              options: Array.isArray(q.options) && q.options.length === 4
-                ? q.options.map(o => String(o || "").trim())
-                : structuredClone(fallbackQ.options),
-              correct: [0, 1, 2, 3].includes(Number(q.correct)) ? Number(q.correct) : 0,
-              questionAudio: i === 5 ? "" : String(q.questionAudio !== undefined ? q.questionAudio : (fallbackQ.questionAudio || "")).trim(),
-              explanationAudio: i === 5 ? "" : String(q.explanationAudio !== undefined ? q.explanationAudio : (fallbackQ.explanationAudio || "")).trim(),
-              explanation: String(q.explanation || q.izah || "").trim()
-            };
-          }).filter(q => q.question && q.options.every(o => o))
-        : structuredClone(defaultConfig.questions);
-
-      const finalQuestions = qArr.length > 0 ? qArr : structuredClone(defaultConfig.questions);
-      const timeStr = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(parsed.autoCloseTime || ""))
-        ? String(parsed.autoCloseTime)
-        : "21:00";
-
-      return {
-        quizId: computeQuestionsSignature(finalQuestions),
-        isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : false,
-        autoCloseTime: timeStr,
-        timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 35,
-        questions: finalQuestions
-      };
-    }
-
     function loadLocalConfig() {
       try {
         const raw = localStorage.getItem(STORAGE_CONFIG_KEY);
@@ -1216,8 +1324,14 @@
     }
 
     let config = loadLocalConfig();
-    let draftQuestions = structuredClone(config.questions);
+    let editorTarget = "active";
+    let draftActiveQuestions = structuredClone(config.questions);
+    let draftStagedQuestions = structuredClone(config.stagedQuestions);
     let editingQIndex = -1;
+
+    function getActiveDraftList() {
+      return editorTarget === "staged" ? draftStagedQuestions : draftActiveQuestions;
+    }
 
     let currentPlayer = "";
     let currentQuizId = "";
@@ -1328,31 +1442,25 @@
 
         isAdminTestMode = adminCanTest;
         const normName = normalizeName(rawName);
-        const activeQuizId = computeQuestionsSignature(config.questions);
+        const activeQuizId = config.quizId || "tur_aktiv_001";
 
         if (!isAdminTestMode) {
           const localKey = `resulullah_done_${activeQuizId}_${normName}`;
           if (localStorage.getItem(localKey) === "1") {
-            errEl.textContent = `"${rawName}" adı ilə bu sual toplusunda artıq iştirak edilib. Suallar dəyişdikdə yenidən qoşula bilərsiniz.`;
+            errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni tur açıldıqda yenidən qoşula bilərsiniz.`;
             errEl.classList.remove("hidden");
             return;
           }
 
           const localScores = loadLocalScores();
-          const alreadyPlayedLocal = localScores.some(item => {
-            const itemQuizId = item.quizId || (Array.isArray(item.details) && item.details.length > 0
-              ? computeQuestionsSignature(item.details.map(d => ({
-                  question: d.question || "",
-                  options: [],
-                  correct: d.correct || 0
-                })))
-              : activeQuizId);
-            return itemQuizId === activeQuizId && normalizeName(item.name) === normName;
-          });
+          const alreadyPlayedLocal = localScores.some(item =>
+            (item.quizId || "tur_aktiv_001") === activeQuizId &&
+            normalizeName(item.name) === normName
+          );
 
           if (alreadyPlayedLocal) {
             localStorage.setItem(localKey, "1");
-            errEl.textContent = `"${rawName}" adı ilə bu sual toplusunda artıq iştirak edilib. Suallar dəyişdikdə yenidən qoşula bilərsiniz.`;
+            errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni tur açıldıqda yenidən qoşula bilərsiniz.`;
             errEl.classList.remove("hidden");
             return;
           }
@@ -1384,6 +1492,12 @@
     const quizAudioPlayer = new Audio();
     let activeAudioType = null;
 
+    function withAudioVersion(srcUrl) {
+      const ver = encodeURIComponent(config.audioVersion || "v1");
+      const sep = srcUrl.includes("?") ? "&" : "?";
+      return `${srcUrl}${sep}v=${ver}`;
+    }
+
     function stopQuizAudio() {
       quizAudioPlayer.pause();
       quizAudioPlayer.currentTime = 0;
@@ -1408,8 +1522,7 @@
       }
       stopQuizAudio();
       activeAudioType = type;
-      const sep = srcUrl.includes("?") ? "&" : "?";
-      quizAudioPlayer.src = `${srcUrl}${sep}v=${Date.now()}`;
+      quizAudioPlayer.src = withAudioVersion(srcUrl);
 
       const btn = type === "question"
         ? document.getElementById("playQuestionAudioBtn")
@@ -1442,14 +1555,15 @@
     }
 
     function testAdminAudio(idx, kind) {
-      const q = draftQuestions[idx];
+      const list = getActiveDraftList();
+      const q = list[idx];
       if (!q) return;
       const src = kind === "explanation" ? q.explanationAudio : q.questionAudio;
       if (!src) {
-        alert("Bu sual üçün səs bağlıdır.");
+        alert("Bu sual üçün səs faylı təyin edilməyib.");
         return;
       }
-      playAudioSource(src, `admin_${kind}_${idx}`);
+      playAudioSource(src, `admin_${editorTarget}_${kind}_${idx}`);
     }
 
     function toggleQuestionAudio() {
@@ -1643,7 +1757,7 @@
 
         const localList = loadLocalScores();
         const existsLocal = localList.some(
-          item => (item.quizId || currentQuizId) === currentQuizId && normalizeName(item.name) === normName
+          item => (item.quizId || "tur_aktiv_001") === currentQuizId && normalizeName(item.name) === normName
         );
         if (!existsLocal) {
           localList.push(entry);
@@ -1679,7 +1793,9 @@
 
     function clearQuestionEditor() {
       editingQIndex = -1;
-      document.getElementById("editorHeading").textContent = "Yeni sual əlavə et";
+      document.getElementById("editorHeading").textContent = editorTarget === "staged"
+        ? "Yeni tur üçün sual əlavə et"
+        : "Aktiv tura sual əlavə et";
       document.getElementById("addOrUpdateQBtn").textContent = "➕ Sualı siyahıya əlavə et";
       document.getElementById("cancelEditQBtn").classList.add("hidden");
       document.getElementById("adminQuestion").value = "";
@@ -1688,32 +1804,49 @@
       document.getElementById("adminOpt2").value = "";
       document.getElementById("adminOpt3").value = "";
       document.getElementById("adminCorrect").value = "0";
+      document.getElementById("adminAudioPath").value = "";
+      document.getElementById("adminExpAudioPath").value = "";
       document.getElementById("adminExplanation").value = "";
     }
 
+    function switchEditorTarget(target) {
+      if (editorTarget === target) return;
+      editorTarget = target;
+      document.getElementById("tabActiveQuestions").classList.toggle("active", target === "active");
+      document.getElementById("tabStagedQuestions").classList.toggle("active", target === "staged");
+      document.getElementById("stagedBanner").classList.toggle("hidden", target !== "staged");
+      document.getElementById("editorListLabel").textContent = target === "staged"
+        ? "Yeni tur hazırlığı (Gözləmədə)"
+        : "Aktiv tur sualları";
+      clearQuestionEditor();
+      renderDraftQuestions();
+    }
+
     function renderDraftQuestions() {
+      const list = getActiveDraftList();
       const listEl = document.getElementById("adminQuestionsList");
-      document.getElementById("adminQTotal").textContent = String(draftQuestions.length);
+      document.getElementById("adminQTotal").textContent = String(list.length);
       listEl.innerHTML = "";
 
-      if (draftQuestions.length === 0) {
-        listEl.innerHTML = `<div style="color:#b9a892; font-size:0.88rem; padding:6px;">Siyahıda sual yoxdur. Aşağıdan ən azı bir sual əlavə edin.</div>`;
+      if (list.length === 0) {
+        listEl.innerHTML = `<div style="color:#b9a892; font-size:0.88rem; padding:6px;">${
+          editorTarget === "staged"
+            ? "Yeni tur hazırlığında hələ sual yoxdur. Aşağıdan sualları əlavə edib gözləmədə saxlaya bilərsiniz."
+            : "Aktiv siyahıda sual yoxdur. Aşağıdan ən azı bir sual əlavə edin."
+        }</div>`;
         return;
       }
 
-      draftQuestions.forEach((q, idx) => {
+      list.forEach((q, idx) => {
         const row = document.createElement("div");
         row.className = "q-item";
         const expBadge = q.explanation
           ? ` <span style="color:#7ee0b3; font-size:0.78rem;">(İzahlı)</span>`
           : "";
-        const audioStateBadge = (!q.questionAudio && !q.explanationAudio)
-          ? ` <span style="color:#b9a892; font-size:0.78rem;">(Səs bağlı)</span>`
-          : "";
         row.innerHTML = `
           <div>
             <strong>${idx + 1}.</strong> ${escapeHtml(q.question)}
-            <span style="color:#c9a266; font-size:0.82rem;"> [${LETTERS[q.correct] || "A"}]</span>${expBadge}${audioStateBadge}
+            <span style="color:#c9a266; font-size:0.82rem;"> [${LETTERS[q.correct] || "A"}]</span>${expBadge}
           </div>
           <div class="q-item-actions">
             ${q.questionAudio ? `<button type="button" class="btn-small" onclick="testAdminAudio(${idx}, 'question')">🔊 Sual</button>` : ""}
@@ -1726,7 +1859,7 @@
       });
     }
 
-    function addOrUpdateQuestion() {
+    function buildQuestionFromEditor(targetIdx, prevQ) {
       const qText = document.getElementById("adminQuestion").value.trim();
       const opts = [
         document.getElementById("adminOpt0").value.trim(),
@@ -1736,34 +1869,42 @@
       ];
       const correct = parseInt(document.getElementById("adminCorrect").value, 10) || 0;
       const explanation = document.getElementById("adminExplanation").value.trim();
+      const rawQAudio = document.getElementById("adminAudioPath").value.trim();
+      const rawEAudio = document.getElementById("adminExpAudioPath").value.trim();
 
       if (!qText || opts.some(o => !o)) {
+        return null;
+      }
+
+      const nextNum = targetIdx + 1;
+      const questionAudio = rawQAudio || (prevQ ? prevQ.questionAudio : `./Sual-${nextNum}.mp3`);
+      const explanationAudio = rawEAudio || (prevQ ? prevQ.explanationAudio : `./Izah-${nextNum}.mp3`);
+
+      return {
+        question: qText,
+        options: opts,
+        correct,
+        questionAudio,
+        explanationAudio,
+        explanation
+      };
+    }
+
+    function addOrUpdateQuestion() {
+      const list = getActiveDraftList();
+      const prevQ = editingQIndex >= 0 ? list[editingQIndex] : null;
+      const targetIdx = editingQIndex >= 0 ? editingQIndex : list.length;
+      const item = buildQuestionFromEditor(targetIdx, prevQ);
+
+      if (!item) {
         alert("Zəhmət olmasa sualı və bütün 4 variantı doldurun.");
         return;
       }
 
-      const prevQ = editingQIndex >= 0 ? draftQuestions[editingQIndex] : null;
-      const targetIdx = editingQIndex >= 0 ? editingQIndex : draftQuestions.length;
-      const nextNum = targetIdx + 1;
-      const isMutedSixth = targetIdx === 5;
-
-      const item = {
-        question: qText,
-        options: opts,
-        correct,
-        questionAudio: isMutedSixth
-          ? ""
-          : (prevQ && prevQ.questionAudio !== undefined ? prevQ.questionAudio : `./Sual-${nextNum}.mp3`),
-        explanationAudio: isMutedSixth
-          ? ""
-          : (prevQ && prevQ.explanationAudio !== undefined ? prevQ.explanationAudio : `./Izah-${nextNum}.mp3`),
-        explanation
-      };
-
-      if (editingQIndex >= 0 && editingQIndex < draftQuestions.length) {
-        draftQuestions[editingQIndex] = item;
+      if (editingQIndex >= 0 && editingQIndex < list.length) {
+        list[editingQIndex] = item;
       } else {
-        draftQuestions.push(item);
+        list.push(item);
       }
 
       clearQuestionEditor();
@@ -1771,7 +1912,8 @@
     }
 
     function editQuestion(idx) {
-      const q = draftQuestions[idx];
+      const list = getActiveDraftList();
+      const q = list[idx];
       if (!q) return;
       editingQIndex = idx;
       document.getElementById("editorHeading").textContent = `Sual #${idx + 1} redaktə olunur`;
@@ -1784,6 +1926,8 @@
       document.getElementById("adminOpt2").value = q.options[2] || "";
       document.getElementById("adminOpt3").value = q.options[3] || "";
       document.getElementById("adminCorrect").value = String(q.correct ?? 0);
+      document.getElementById("adminAudioPath").value = q.questionAudio || "";
+      document.getElementById("adminExpAudioPath").value = q.explanationAudio || "";
       document.getElementById("adminExplanation").value = q.explanation || "";
     }
 
@@ -1792,11 +1936,12 @@
     }
 
     function deleteQuestion(idx) {
-      if (draftQuestions.length <= 1) {
-        alert("Yarışmada ən azı 1 sual qalmalıdır.");
+      const list = getActiveDraftList();
+      if (editorTarget === "active" && list.length <= 1) {
+        alert("Aktiv yarışmada ən azı 1 sual qalmalıdır.");
         return;
       }
-      draftQuestions.splice(idx, 1);
+      list.splice(idx, 1);
       if (editingQIndex === idx) {
         clearQuestionEditor();
       }
@@ -1805,7 +1950,8 @@
 
     async function loadAdminPanel() {
       config = await fetchRemoteConfig();
-      draftQuestions = structuredClone(config.questions);
+      draftActiveQuestions = structuredClone(config.questions);
+      draftStagedQuestions = structuredClone(config.stagedQuestions || []);
       clearQuestionEditor();
 
       document.getElementById("adminStatus").value = config.isOpen ? "open" : "closed";
@@ -1817,73 +1963,91 @@
       await renderAdminLeaderboards();
     }
 
-    async function saveAdminSettings() {
-      const pendingQ = document.getElementById("adminQuestion").value.trim();
-      const pendingOpts = [
-        document.getElementById("adminOpt0").value.trim(),
-        document.getElementById("adminOpt1").value.trim(),
-        document.getElementById("adminOpt2").value.trim(),
-        document.getElementById("adminOpt3").value.trim()
-      ];
-      const pendingExp = document.getElementById("adminExplanation").value.trim();
+    async function persistConfigState({ launchStaged = false } = {}) {
+      const list = getActiveDraftList();
+      const prevQ = editingQIndex >= 0 ? list[editingQIndex] : null;
+      const targetIdx = editingQIndex >= 0 ? editingQIndex : list.length;
+      const pendingItem = buildQuestionFromEditor(targetIdx, prevQ);
 
-      if (pendingQ && pendingOpts.every(o => o)) {
-        const prevQ = editingQIndex >= 0 ? draftQuestions[editingQIndex] : null;
-        const targetIdx = editingQIndex >= 0 ? editingQIndex : draftQuestions.length;
-        const nextNum = targetIdx + 1;
-        const isMutedSixth = targetIdx === 5;
-        const pendingItem = {
-          question: pendingQ,
-          options: pendingOpts,
-          correct: parseInt(document.getElementById("adminCorrect").value, 10) || 0,
-          questionAudio: isMutedSixth
-            ? ""
-            : (prevQ && prevQ.questionAudio !== undefined ? prevQ.questionAudio : `./Sual-${nextNum}.mp3`),
-          explanationAudio: isMutedSixth
-            ? ""
-            : (prevQ && prevQ.explanationAudio !== undefined ? prevQ.explanationAudio : `./Izah-${nextNum}.mp3`),
-          explanation: pendingExp
-        };
-        if (editingQIndex >= 0 && editingQIndex < draftQuestions.length) {
-          draftQuestions[editingQIndex] = pendingItem;
+      if (pendingItem) {
+        if (editingQIndex >= 0 && editingQIndex < list.length) {
+          list[editingQIndex] = pendingItem;
         } else {
-          draftQuestions.push(pendingItem);
+          list.push(pendingItem);
         }
         clearQuestionEditor();
         renderDraftQuestions();
       }
 
-      if (draftQuestions.length === 0) {
-        alert("Zəhmət olmasa ən azı bir sual əlavə edin.");
+      if (draftActiveQuestions.length === 0) {
+        alert("Zəhmət olmasa aktiv yarışmada ən azı bir sual saxlayın.");
         return;
+      }
+
+      if (launchStaged) {
+        if (draftStagedQuestions.length === 0) {
+          alert("Yeni tur kimi işə salmaq üçün əvvəlcə 'Yeni tur hazırlığı' bölməsinə suallar əlavə edin.");
+          return;
+        }
+        if (!confirm(`Hazırlanan ${draftStagedQuestions.length} sualı yeni aktiv tur kimi işə salmaq istəyirsiniz?`)) {
+          return;
+        }
       }
 
       const tVal = parseInt(document.getElementById("adminTime").value, 10);
       const closeVal = document.getElementById("adminAutoCloseTime").value;
       const closeTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(closeVal) ? closeVal : "21:00";
-      const stableQuizId = computeQuestionsSignature(draftQuestions);
+
+      const nextActiveQuestions = launchStaged
+        ? structuredClone(draftStagedQuestions)
+        : structuredClone(draftActiveQuestions);
+      const nextStagedQuestions = launchStaged
+        ? []
+        : structuredClone(draftStagedQuestions);
+      const nextQuizId = launchStaged
+        ? "tur_" + Date.now().toString(36)
+        : (config.quizId || "tur_aktiv_001");
+      const nextAudioVersion = launchStaged
+        ? "v_" + Date.now().toString(36)
+        : (config.audioVersion || "v1");
 
       const updated = {
-        quizId: stableQuizId,
-        isOpen: document.getElementById("adminStatus").value === "open",
+        quizId: nextQuizId,
+        audioVersion: nextAudioVersion,
+        isOpen: launchStaged ? true : document.getElementById("adminStatus").value === "open",
         autoCloseTime: closeTime,
         timeLimit: Number.isFinite(tVal) && tVal >= 5 ? tVal : 35,
-        questions: structuredClone(draftQuestions)
+        questions: nextActiveQuestions,
+        stagedQuestions: nextStagedQuestions
       };
 
       const msg = document.getElementById("adminSaveMsg");
       try {
         await dbPut("config", updated, true);
         config = updated;
+        draftActiveQuestions = structuredClone(updated.questions);
+        draftStagedQuestions = structuredClone(updated.stagedQuestions);
+        document.getElementById("adminStatus").value = updated.isOpen ? "open" : "closed";
         saveLocalConfig(updated);
         applyConfigToHome(updated);
-        msg.textContent = `✓ ${updated.questions.length} suallı vəziyyət yadda saxlanıldı (Avtomatik bağlanma: ${updated.autoCloseTime}).`;
+        renderDraftQuestions();
+        msg.textContent = launchStaged
+          ? `✓ Yeni tur işə salındı (${updated.questions.length} sual aktivdir, gözləmə siyahısı təmizləndi).`
+          : `✓ Yadda saxlanıldı: Aktiv turda ${updated.questions.length} sual, gözləmədə ${updated.stagedQuestions.length} sual var.`;
         msg.classList.remove("hidden");
       } catch (err) {
         if (handleAuthError(err)) return;
         msg.textContent = "✕ Bazaya yazmaq mümkün olmadı. Firebase Rules və girişi yoxlayın.";
         msg.classList.remove("hidden");
       }
+    }
+
+    async function saveAdminSettings() {
+      await persistConfigState({ launchStaged: false });
+    }
+
+    async function launchStagedRound() {
+      await persistConfigState({ launchStaged: true });
     }
 
     function formatDetailsHtml(item) {
