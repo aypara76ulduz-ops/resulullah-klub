@@ -39,6 +39,32 @@
       padding: 16px;
     }
 
+    .site-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .site-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      background: var(--card);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .site-link-btn:hover {
+      background: var(--soft);
+      border-color: var(--primary);
+    }
+
     header {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary));
       color: #fff;
@@ -159,11 +185,6 @@
       color: var(--text);
     }
 
-    textarea {
-      min-height: 76px;
-      resize: vertical;
-    }
-
     .options {
       display: grid;
       gap: 10px;
@@ -278,6 +299,11 @@
 </head>
 <body>
   <div class="container">
+    <nav class="site-links" aria-label="Əsas səhifələr">
+      <a class="site-link-btn" href="./xetm.html">📖 Xətm Lövhəsi</a>
+      <a class="site-link-btn" href="./elanlar.html">📢 Məclislər və Elanlar</a>
+    </nav>
+
     <header>
       <h1>🕌 Rəsulullah Məscidi — Səsli Bilik Yarışması</h1>
       <p>14 suallıq interaktiv səsli bilik yarışı, nəticə cədvəli və idarəçi hazırlıq paneli</p>
@@ -548,7 +574,7 @@
       {
         id: 12,
         question: "Azərbaycan ədəbiyyatının görkəmli şairi Məhəmməd Füzulinin məşhur «Leyli və Məcnun» əsəri hansı janrdadır?",
-        options: ["Poemа (məsnəvi)", "Qoşma", "Bayatı", "Felyeton"],
+        options: ["Poema (məsnəvi)", "Qoşma", "Bayatı", "Felyeton"],
         correct: 0,
         explanation: "Məhəmməd Füzulinin «Leyli və Məcnun» əsəri klassik Şərq ədəbiyyatında məsnəvi formasında yazılmış məşhur poemadır.",
         questionAudio: "./sual12.mp3",
@@ -653,7 +679,6 @@
       }
     }
 
-    // Səs idarəetməsi
     const audioPlayer = new Audio();
     const audioStatusText = document.getElementById("audioStatusText");
 
@@ -676,7 +701,7 @@
           audioStatusText.textContent = `${label} oxunur (${src})`;
         })
         .catch(() => {
-          audioStatusText.textContent = `Səs faylı tapılmadı və ya oxunmadı: ${src}`;
+          audioStatusText.textContent = `Səs faylı oxunmadı: ${src} (faylın mövcudluğunu və səs yazısını yoxlayın)`;
         });
     }
 
@@ -684,7 +709,6 @@
       audioStatusText.textContent = "Səs bitdi";
     });
 
-    // Bölmələr arası keçid
     const tabQuiz = document.getElementById("tabQuiz");
     const tabLeaderboard = document.getElementById("tabLeaderboard");
     const tabAdmin = document.getElementById("tabAdmin");
@@ -714,7 +738,6 @@
     tabLeaderboard.addEventListener("click", () => showSection("leaderboard"));
     tabAdmin.addEventListener("click", () => showSection("admin"));
 
-    // Yarış məntiqi
     let currentQuestions = [];
     let currentIndex = 0;
     let score = 0;
@@ -888,7 +911,6 @@
       registrationCard.classList.remove("hidden");
     });
 
-    // Nəticələr cədvəli
     const leaderboardBody = document.getElementById("leaderboardBody");
     const exportNotice = document.getElementById("exportNotice");
 
@@ -930,7 +952,6 @@
       });
     });
 
-    // İdarəçi paneli
     let adminAuthenticated = false;
     const adminLoginCard = document.getElementById("adminLoginCard");
     const adminPanelContent = document.getElementById("adminPanelContent");
@@ -1008,7 +1029,6 @@
       return String(str || "").replace(/'/g, "\\'");
     }
 
-    // Service Worker qeydiyyatı
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
