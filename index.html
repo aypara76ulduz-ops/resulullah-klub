@@ -782,10 +782,10 @@
       </select>
 
       <label for="adminAudioPath">Sual səs faylı (MP3)</label>
-      <input type="text" id="adminAudioPath" placeholder="Məsələn: ./Sual-1.mp3" />
+      <input type="text" id="adminAudioPath" placeholder="Məsələn: ./sual1.mp3" />
 
       <label for="adminExpAudioPath">İzah səs faylı (MP3)</label>
-      <input type="text" id="adminExpAudioPath" placeholder="Məsələn: ./Izah-1.mp3" />
+      <input type="text" id="adminExpAudioPath" placeholder="Məsələn: ./izah1.mp3" />
 
       <label for="adminExplanation">Qısa izah (İstəyə bağlı)</label>
       <textarea id="adminExplanation" rows="2" placeholder="Cavabdan sonra görünəcək qısa izahı yazın..."></textarea>
@@ -837,8 +837,8 @@
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
 
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v25";
-    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v14";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v26";
+    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v15";
     const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
     const LETTERS = ["A", "B", "C", "D"];
 
@@ -847,24 +847,24 @@
         question: "Qurani-Kərimin ən uzun surəsi olan Bəqərə surəsinin 255-ci ayəsi İslam mədəniyyətində hansı adla məşhurdur?",
         options: ["Ayətül-Kürsi", "Ayətül-Mülk", "Ayətül-Nur", "Ayətül-Fəth"],
         correct: 0,
-        questionAudio: "./Sual-1.mp3",
-        explanationAudio: "./Izah-1.mp3",
+        questionAudio: "./sual1.mp3",
+        explanationAudio: "./izah1.mp3",
         explanation: "Doğru cavab Variant A: Ayətül-Kürsi. Bəqərə surəsinin 255-ci ayəsi Allahın ucalığını, elmini, hakimiyyətini və qoruyuculuğunu bəyan edən ən məşhur ayələrdəndir."
       },
       {
         question: "Qurani-Kərimdə neçə surə vardır?",
         options: ["115 surə", "113 surə", "114 surə", "112 surə"],
         correct: 2,
-        questionAudio: "./Sual-2.mp3",
-        explanationAudio: "./Izah-2.mp3",
+        questionAudio: "./sual2.mp3",
+        explanationAudio: "./izah2.mp3",
         explanation: "Düzgün cavab Variant C. Qurani-Kərim Fatihə surəsi ilə başlayıb Nas surəsi ilə bitən 114 surədən ibarətdir."
       },
       {
         question: "Qurani-Kərimdə Bismillahir-Rəhmanir-Rəhim hansı surədə ayrıca bir ayə kimi gəlir?",
         options: ["Şüəra surəsi", "Nəhl surəsi", "Bəqərə surəsi", "Nəml surəsi"],
         correct: 3,
-        questionAudio: "./Sual-3.mp3",
-        explanationAudio: "./Izah-3.mp3",
+        questionAudio: "./sual3.mp3",
+        explanationAudio: "./izah3.mp3",
         explanation: "Düzgün cavab Variant D. Nəml surəsinin 30-cu ayəsi Süleyman peyğəmbərin Səba məlikəsi Bəlqisə göndərdiyi məktubun başlanğıcını ifadə edir; Bəlqis məktubu aldıqdan sonra öz əyanlarına bu məktubun Süleymandan gəldiyini və Allahın adı ilə başladığını bildirir."
       },
       {
@@ -876,16 +876,16 @@
           "insanın sözünün nəzakətli və axıcı olması ilə"
         ],
         correct: 1,
-        questionAudio: "./Sual-4.mp3",
-        explanationAudio: "./Izah-4.mp3",
+        questionAudio: "./sual4.mp3",
+        explanationAudio: "./izah4.mp3",
         explanation: "Düzgün cavab Variant B. Əhli-beyt hədislərində insanın dəyərinə görə elm, hikmət, təqva və faydalı əməllərlə bağlıdır."
       },
       {
         question: "İslam əxlaqında insanın başqalarının çətinliyini öz çətinliyi kimi hiss edib yardım etməsi hansı mənəvi dəyərlə bağlıdır?",
         options: ["vəfa və ehtiram", "səxavət və ehtiyatlılıq", "təvazö və səbir", "isar və mərhəmət"],
         correct: 3,
-        questionAudio: "./Sual-5.mp3",
-        explanationAudio: "./Izah-5.mp3",
+        questionAudio: "./sual5.mp3",
+        explanationAudio: "./izah5.mp3",
         explanation: "Düzgün cavab Variant D. İsar və mərhəmət möminin ehtiyaclı insanlara qarşı şəfqət göstərməsi və onları öz ehtiyacından üstün tutub onlara yardım etməsidir."
       },
       {
@@ -897,16 +897,16 @@
           "hədislərin toplanması və çıxarılması elmini"
         ],
         correct: 1,
-        questionAudio: "./Sual-6.mp3",
-        explanationAudio: "./Izah-6.mp3",
+        questionAudio: "./sual6.mp3",
+        explanationAudio: "./izah6.mp3",
         explanation: "Düzgün cavab Variant B. Cəfəri əqidəsində imamət nübüvvətin davamı kimi dinin qorunması, izahı və ümmətin doğru yola yönəldilməsi üçün ilahi bir məqamdır."
       },
       {
         question: "Kəlam elmində Allahın heç bir şeyə və heç kimə möhtac ola bilməz, bütün varlıqların ona möhtac olması hansı sifətlə ifadə olunur?",
         options: ["hikmət", "qüdrət", "qəniyyət", "bəqa"],
         correct: 2,
-        questionAudio: "./Sual-7.mp3",
-        explanationAudio: "./Izah-7.mp3",
+        questionAudio: "./sual7.mp3",
+        explanationAudio: "./izah7.mp3",
         explanation: "Düzgün cavab Variant C. Allah-Taala zatında qəni və saməddir ki, kainatdakı hər bir varlıq mövcudluğu və davamını onun iradəsinə möhtacdır."
       },
       {
@@ -918,8 +918,8 @@
           "ayaqların topuqdan aşağı su ilə yuyulması"
         ],
         correct: 0,
-        questionAudio: "./Sual-8.mp3",
-        explanationAudio: "./Izah-8.mp3",
+        questionAudio: "./sual8.mp3",
+        explanationAudio: "./izah8.mp3",
         explanation: "Düzgün cavab Variant A. Cəfəri fiqhinə görə dəstəmazda üzün yuxarıdan aşağı yuyulması, sağ və sol qolların dirsəklərdən başlayaraq yuyulması, başın ön hissəsinə və ayaqların üstünə məsh çəkilməsi vacibdir."
       },
       {
@@ -931,8 +931,8 @@
           "alın, iki əlin içi, iki diz və iki ayağın baş barmaqları"
         ],
         correct: 3,
-        questionAudio: "./Sual-9.mp3",
-        explanationAudio: "./Izah-9.mp3",
+        questionAudio: "./sual9.mp3",
+        explanationAudio: "./izah9.mp3",
         explanation: "Düzgün cavab Variant D. Səcdədə alınla yanaşı iki əlin içi, iki diz və iki ayağın baş barmaqlarının səcdəgah və yerə toxunması şəriət hökmüdür."
       },
       {
@@ -944,32 +944,32 @@
           "Ayaqların bir-birindən tam aralanması"
         ],
         correct: 0,
-        questionAudio: "./Sual-10.mp3",
-        explanationAudio: "./Izah-10.mp3",
+        questionAudio: "./sual10.mp3",
+        explanationAudio: "./izah10.mp3",
         explanation: "Doğru cavab Variant A: Bədənin tam aram və hərəkətsiz olması. Rükuda zikr deyilərkən bədənin aram və sabit saxlanması vacib şərtdir. Qəsdən hərəkət etmək rükunun düzgünlüyünə xələl gətirir."
       },
       {
         question: "Qurani-Kərimdə ulul-əzm peyğəmbərlərdən biri kimi adı çəkiləndə səbir rəmzi sayılan peyğəmbər kimdir?",
         options: ["Həzrət Yaqub", "Həzrət Əyyub", "Həzrət Nuh", "Həzrət İsmayıl"],
         correct: 2,
-        questionAudio: "./Sual-11.mp3",
-        explanationAudio: "./Izah-11.mp3",
+        questionAudio: "./sual11.mp3",
+        explanationAudio: "./izah11.mp3",
         explanation: "Düzgün cavab Variant C. Həzrət Nuh uzun müddət ərzində sınaqlara baxmayaraq tövhid dəvətini yorulmadan davam etdirən ulul-əzm peyğəmbərlərdəndir."
       },
       {
         question: "Azərbaycan klassik ədəbiyyatında Leyli və Məcnun poemasının müəllifi olan dahi şairimiz kimdir?",
         options: ["Məhəmməd Füzuli", "Nizami Gəncəvi", "İmadəddin Nəsimi", "Şah İsmayıl Xətai"],
         correct: 0,
-        questionAudio: "./Sual-12.mp3",
-        explanationAudio: "./Izah-12.mp3",
+        questionAudio: "./sual12.mp3",
+        explanationAudio: "./izah12.mp3",
         explanation: "Düzgün cavab A variantı. Məhəmməd Füzulinin Leyli və Məcnun əsəri ilahi eşq, mənəvi kamillik və dərin insani hissiyatın ən parlaq nümunələrindəndir."
       },
       {
         question: "Azərbaycan tarixində elmi, fəlsəfi və astronomik irsi ilə dünya şöhrəti qazanmış, Marağa rəsədxanasının banisi olan alim kimdir?",
         options: ["Bəhmənyar Azərbaycanı", "Nəsirəddin Tusi", "Hənifə Dinəvari", "Xətib Təbrizi"],
         correct: 1,
-        questionAudio: "./Sual-13.mp3",
-        explanationAudio: "./Izah-13.mp3",
+        questionAudio: "./sual13.mp3",
+        explanationAudio: "./izah13.mp3",
         explanation: "Düzgün cavab Variant B. 13-cü əsrdə yaşamış Nəsirəddin Tusi riyaziyyat, astronomiya, fəlsəfə və əxlaq sahələrində dərin iz buraxmış alimdir."
       },
       {
@@ -981,8 +981,8 @@
           "yalnız sülh və ictimai fəaliyyətlə"
         ],
         correct: 1,
-        questionAudio: "./Sual-14.mp3",
-        explanationAudio: "./Izah-14.mp3",
+        questionAudio: "./sual14.mp3",
+        explanationAudio: "./izah14.mp3",
         explanation: "Düzgün cavab Variant B. Şəhidlərimiz vətənin suverenliyi, torpaqların müdafiəsi və ali mənəvi dəyərlər uğrunda canlarından keçməklə xalqımızın əbədi ehtiramını qazanıblar."
       }
     ];
@@ -992,8 +992,8 @@
         question: "Qurani-Kərimin ən uzun surəsi olan Bəqərə surəsinin 255-ci ayəsi İslam mədəniyyətində hansı adla məşhurdur?",
         options: ["Ayətül-Kürsi", "Ayətül-Mülk", "Ayətül-Nur", "Ayətül-Fəth"],
         correct: 0,
-        questionAudio: "./Sual-1.mp3",
-        explanationAudio: "./Izah-1.mp3",
+        questionAudio: "./sual1.mp3",
+        explanationAudio: "./izah1.mp3",
         explanation: "Doğru cavab Variant A: Ayətül-Kürsi. Bəqərə surəsinin 255-ci ayəsi Allahın ucalığını, elmini, hakimiyyətini və qoruyuculuğunu bəyan edən ən məşhur ayələrdəndir."
       }
     ];
@@ -1018,8 +1018,8 @@
         return null;
       }
       const correct = [0, 1, 2, 3].includes(Number(q.correct)) ? Number(q.correct) : 0;
-      const rawQAudio = q.questionAudio !== undefined ? String(q.questionAudio).trim() : `./Sual-${idx + 1}.mp3`;
-      const rawEAudio = q.explanationAudio !== undefined ? String(q.explanationAudio).trim() : `./Izah-${idx + 1}.mp3`;
+      const rawQAudio = q.questionAudio !== undefined ? String(q.questionAudio).trim() : `./sual${idx + 1}.mp3`;
+      const rawEAudio = q.explanationAudio !== undefined ? String(q.explanationAudio).trim() : `./izah${idx + 1}.mp3`;
       return {
         question,
         options,
@@ -1969,8 +1969,8 @@
       }
 
       const nextNum = targetIdx + 1;
-      const questionAudio = rawQAudio || (prevQ ? prevQ.questionAudio : `./Sual-${nextNum}.mp3`);
-      const explanationAudio = rawEAudio || (prevQ ? prevQ.explanationAudio : `./Izah-${nextNum}.mp3`);
+      const questionAudio = rawQAudio || (prevQ ? prevQ.questionAudio : `./sual${nextNum}.mp3`);
+      const explanationAudio = rawEAudio || (prevQ ? prevQ.explanationAudio : `./izah${nextNum}.mp3`);
 
       return {
         question: qText,
