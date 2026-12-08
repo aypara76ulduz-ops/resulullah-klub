@@ -745,7 +745,7 @@
       <div class="q-list-box">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
           <h3 style="margin-bottom:0;"><span id="editorListLabel">Aktiv tur sualları</span> (<span id="adminQTotal">0</span> sual)</h3>
-          <span id="adminAudioTestStatus" style="font-size:0.8rem; color:#b9a892;">Səs yoxlaması hazırdır</span>
+          <span id="adminAudioTestStatus" style="font-size:0.8rem; color:#b9a892;">MP3 yoxlanılır; alınmasa Səsli Oxuducu işləyir</span>
         </div>
         <div id="adminQuestionsList"></div>
         <button id="loadNew14ToStagedBtn" class="btn-secondary hidden" type="button" onclick="loadNew14IntoStaged()">
@@ -837,8 +837,8 @@
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
 
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v22";
-    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v11";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v23";
+    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v12";
     const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
     const LETTERS = ["A", "B", "C", "D"];
 
@@ -1446,7 +1446,7 @@
       renderDraftQuestions();
       const msg = document.getElementById("adminSaveMsg");
       if (msg) {
-        msg.textContent = `✓ Yeni 14 sual gözləmə siyahısına yükləndi. İndi sınaqdan keçirə və ya 'Ayarları və hazırlanan sualları yadda saxla' ilə bazaya yaza bilərsiniz.`;
+        msg.textContent = "✓ Yeni 14 sual gözləmə siyahısına yükləndi. İndi sınaqdan keçirə və ya 'Ayarları və hazırlanan sualları yadda saxla' ilə bazaya yaza bilərsiniz.";
         msg.classList.remove("hidden");
       }
     }
@@ -1556,6 +1556,7 @@
 
     const quizAudioPlayer = new Audio();
     let activeAudioType = null;
+    let isSpeakingFallback = false;
 
     function withAudioVersion(srcUrl) {
       const ver = encodeURIComponent(config.audioVersion || "v1");
@@ -1563,60 +1564,155 @@
       return `${srcUrl}${sep}v=${ver}`;
     }
 
+    function setAudioUiState(type, buttonText, statusText, adminText) {
+      const qBtn = document.getElementById("playQuestionAudioBtn");
+      const qStatus = document.getElementById("questionAudioStatus");
+      const eBtn = document.getElementById("playExplanationAudioBtn");
+      const eStatus = document.getElementById("explanationAudioStatus");
+      const adminStatus = document.getElementById("adminAudioTestStatus");
+
+      if (type === "question") {
+        if (qBtn && buttonText) qBtn.textContent = buttonText;
+        if (qStatus && statusText) qStatus.textContent = statusText;
+      } else if (type === "explanation") {
+        if (eBtn && buttonText) eBtn.textContent = buttonText;
+        if (eStatus && statusText) eStatus.textContent = statusText;
+      }
+
+      if (adminStatus && adminText) {
+        adminStatus.textContent = adminText;
+      }
+    }
+
+    function stopSpeechFallback() {
+      isSpeakingFallback = false;
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+        } catch {}
+      }
+    }
+
     function stopQuizAudio() {
       quizAudioPlayer.pause();
       quizAudioPlayer.currentTime = 0;
+      quizAudioPlayer.onended = null;
+      quizAudioPlayer.onerror = null;
+      stopSpeechFallback();
       activeAudioType = null;
+
       const qBtn = document.getElementById("playQuestionAudioBtn");
       const qStatus = document.getElementById("questionAudioStatus");
       if (qBtn) qBtn.textContent = "🔊 Sualı dinlə";
       if (qStatus) qStatus.textContent = "Səs hazır gözləyir";
+
       const eBtn = document.getElementById("playExplanationAudioBtn");
       const eStatus = document.getElementById("explanationAudioStatus");
       if (eBtn) eBtn.textContent = "🔊 İzahı dinlə";
       if (eStatus) eStatus.textContent = "İzah səsi hazır gözləyir";
+
       const adminStatus = document.getElementById("adminAudioTestStatus");
-      if (adminStatus) adminStatus.textContent = "Səs yoxlaması hazırdır";
+      if (adminStatus) adminStatus.textContent = "MP3 yoxlanılır; alınmasa Səsli Oxuducu işləyir";
     }
 
-    function playAudioSource(srcUrl, type) {
-      if (!srcUrl) return;
-      if (activeAudioType === type && !quizAudioPlayer.paused) {
+    function speakFallbackText(spokenText, type, srcUrl) {
+      if (typeof window === "undefined" || !("speechSynthesis" in window) || !spokenText) {
+        setAudioUiState(
+          type,
+          type === "explanation" ? "🔊 İzahı dinlə" : "🔊 Sualı dinlə",
+          "MP3 faylı tapılmadı",
+          `✕ Fayl tapılmadı: ${srcUrl}`
+        );
+        return false;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(spokenText);
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const azVoice = voices.find(v => (v.lang || "").toLowerCase().startsWith("az"))
+          || voices.find(v => (v.lang || "").toLowerCase().startsWith("tr"));
+        if (azVoice) utter.voice = azVoice;
+        utter.lang = (azVoice && azVoice.lang) || "az-AZ";
+        utter.rate = 0.98;
+
+        isSpeakingFallback = true;
+        setAudioUiState(
+          type,
+          "⏹ Dayandır",
+          "MP3 tapılmadı — Səsli Oxuducu ilə oxunur",
+          `🔊 Səsli Oxuducu (${srcUrl} əvəzinə)`
+        );
+
+        utter.onend = () => {
+          if (isSpeakingFallback) {
+            stopQuizAudio();
+          }
+        };
+        utter.onerror = () => {
+          isSpeakingFallback = false;
+          setAudioUiState(
+            type,
+            type === "explanation" ? "🔊 İzahı dinlə" : "🔊 Sualı dinlə",
+            "Səs oxudulmadı",
+            `✕ Oxudulmadı: ${srcUrl}`
+          );
+        };
+
+        window.speechSynthesis.speak(utter);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function playAudioSource(srcUrl, type, fallbackText = "") {
+      if (!srcUrl && !fallbackText) return;
+
+      if (activeAudioType === type && (!quizAudioPlayer.paused || isSpeakingFallback)) {
         stopQuizAudio();
         return;
       }
+
       stopQuizAudio();
       activeAudioType = type;
+
+      if (!srcUrl) {
+        speakFallbackText(fallbackText, type, "səs faylı yoxdur");
+        return;
+      }
+
       quizAudioPlayer.src = withAudioVersion(srcUrl);
+      setAudioUiState(type, "⏹ Dayandır", "MP3 yüklənir...", `Oxudulur: ${srcUrl}`);
 
-      const btn = type === "question"
-        ? document.getElementById("playQuestionAudioBtn")
-        : document.getElementById("playExplanationAudioBtn");
-      const status = type === "question"
-        ? document.getElementById("questionAudioStatus")
-        : document.getElementById("explanationAudioStatus");
-      const adminStatus = document.getElementById("adminAudioTestStatus");
-
-      if (btn) btn.textContent = "⏹ Dayandır";
-      if (status) status.textContent = "Səs oxudulur...";
-      if (adminStatus) adminStatus.textContent = `Oxudulur: ${srcUrl}`;
+      let handledFallback = false;
+      const triggerFallback = () => {
+        if (handledFallback) return;
+        handledFallback = true;
+        speakFallbackText(fallbackText, type, srcUrl);
+      };
 
       quizAudioPlayer.onended = () => {
         stopQuizAudio();
       };
       quizAudioPlayer.onerror = () => {
-        activeAudioType = null;
-        if (btn) btn.textContent = type === "question" ? "🔊 Sualı dinlə" : "🔊 İzahı dinlə";
-        if (status) status.textContent = "Səs faylı tapılmadı";
-        if (adminStatus) adminStatus.textContent = `✕ Tapılmadı: ${srcUrl}`;
+        triggerFallback();
       };
 
-      quizAudioPlayer.play().catch(() => {
-        activeAudioType = null;
-        if (btn) btn.textContent = type === "question" ? "🔊 Sualı dinlə" : "🔊 İzahı dinlə";
-        if (status) status.textContent = "Səsi başlatmaq mümkün olmadı";
-        if (adminStatus) adminStatus.textContent = `✕ Başladılmadı: ${srcUrl}`;
-      });
+      const playPromise = quizAudioPlayer.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {
+          triggerFallback();
+        });
+      }
+    }
+
+    function formatQuestionForSpeech(q) {
+      if (!q) return "";
+      const optsPart = Array.isArray(q.options)
+        ? q.options.map((o, i) => `${LETTERS[i] || i + 1}: ${o}`).join(". ")
+        : "";
+      return `${q.question}. Variantlar: ${optsPart}`;
     }
 
     function testAdminAudio(idx, kind) {
@@ -1624,23 +1720,28 @@
       const q = list[idx];
       if (!q) return;
       const src = kind === "explanation" ? q.explanationAudio : q.questionAudio;
-      if (!src) {
-        alert("Bu sual üçün səs faylı təyin edilməyib.");
+      const fallbackText = kind === "explanation"
+        ? (q.explanation || `Düzgün cavab ${LETTERS[q.correct] || "A"} variantıdır.`)
+        : formatQuestionForSpeech(q);
+
+      if (!src && !fallbackText) {
+        alert("Bu sual üçün səs və ya mətn tapılmadı.");
         return;
       }
-      playAudioSource(src, `admin_${editorTarget}_${kind}_${idx}`);
+      playAudioSource(src, `admin_${editorTarget}_${kind}_${idx}`, fallbackText);
     }
 
     function toggleQuestionAudio() {
       const q = activeQuizQuestions[currentQIndex];
-      if (!q || !q.questionAudio) return;
-      playAudioSource(q.questionAudio, "question");
+      if (!q) return;
+      playAudioSource(q.questionAudio, "question", formatQuestionForSpeech(q));
     }
 
     function toggleExplanationAudio() {
       const q = activeQuizQuestions[currentQIndex];
-      if (!q || !q.explanationAudio) return;
-      playAudioSource(q.explanationAudio, "explanation");
+      if (!q) return;
+      const expText = q.explanation || `Düzgün cavab ${LETTERS[q.correct] || "A"} variantıdır.`;
+      playAudioSource(q.explanationAudio, "explanation", expText);
     }
 
     function renderQuestion() {
@@ -1651,7 +1752,7 @@
       const q = activeQuizQuestions[currentQIndex];
       const qAudioBar = document.getElementById("questionAudioBar");
       if (qAudioBar) {
-        qAudioBar.classList.toggle("hidden", !q.questionAudio);
+        qAudioBar.classList.remove("hidden");
       }
       document.getElementById("qProgress").textContent = `Sual ${currentQIndex + 1} / ${activeQuizQuestions.length}`;
       document.getElementById("questionText").textContent = q.question;
@@ -1722,15 +1823,11 @@
       }
 
       const expText = String(q.explanation || "").trim();
-      const expAudioHtml = q.explanationAudio
-        ? `<div class="audio-bar" style="margin-top:10px; margin-bottom:0;">
+      const expAudioHtml = `<div class="audio-bar" style="margin-top:10px; margin-bottom:0;">
              <button class="audio-btn" type="button" id="playExplanationAudioBtn" onclick="toggleExplanationAudio()">🔊 İzahı dinlə</button>
              <span class="audio-status" id="explanationAudioStatus">İzah səsi hazır gözləyir</span>
-           </div>`
-        : "";
-      const expHtml = (expText || expAudioHtml)
-        ? `<div class="feedback-explanation">${expText ? `<strong>Qısa izah:</strong> ${escapeHtml(expText)}` : ""}${expAudioHtml}</div>`
-        : "";
+           </div>`;
+      const expHtml = `<div class="feedback-explanation">${expText ? `<strong>Qısa izah:</strong> ${escapeHtml(expText)}` : ""}${expAudioHtml}</div>`;
 
       feedback.innerHTML = statusHtml + expHtml;
 
@@ -1916,8 +2013,8 @@
             <span style="color:#c9a266; font-size:0.82rem;"> [${LETTERS[q.correct] || "A"}]</span>${expBadge}
           </div>
           <div class="q-item-actions">
-            ${q.questionAudio ? `<button type="button" class="btn-small" onclick="testAdminAudio(${idx}, 'question')">🔊 Sual</button>` : ""}
-            ${q.explanationAudio ? `<button type="button" class="btn-small" onclick="testAdminAudio(${idx}, 'explanation')">🔊 İzah</button>` : ""}
+            <button type="button" class="btn-small" onclick="testAdminAudio(${idx}, 'question')">🔊 Sual</button>
+            <button type="button" class="btn-small" onclick="testAdminAudio(${idx}, 'explanation')">🔊 İzah</button>
             <button type="button" class="btn-small" onclick="editQuestion(${idx})">Dəyiş</button>
             <button type="button" class="btn-small-del" onclick="deleteQuestion(${idx})">Sil</button>
           </div>
