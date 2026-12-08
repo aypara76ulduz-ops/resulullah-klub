@@ -715,7 +715,7 @@
       <button class="btn-secondary" type="button" id="addOrUpdateQBtn" onclick="addOrUpdateQuestion()">➕ Sualı siyahıya əlavə et</button>
       <button class="btn-secondary hidden" type="button" id="cancelEditQBtn" onclick="cancelEditQuestion()">Redaktəni ləğv et</button>
 
-      <button class="btn-primary" type="button" onclick="saveAdminSettings()">💾 Bütün dəyişiklikləri yadda saxla (Yeni sual turu aç)</button>
+      <button class="btn-primary" type="button" onclick="saveAdminSettings()">💾 Bütün dəyişiklikləri yadda saxla</button>
       <div id="adminSaveMsg" class="msg-ok hidden"></div>
 
       <div class="info-box" style="margin-top: 22px; text-align: left;">
@@ -758,13 +758,13 @@
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
 
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v18";
-    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v7";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v19";
+    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v8";
     const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
     const LETTERS = ["A", "B", "C", "D"];
 
     const defaultConfig = {
-      quizId: "tur_14_sual_014",
+      quizId: "toplu_sabit_001",
       isOpen: false,
       autoCloseTime: "21:00",
       timeLimit: 35,
@@ -883,6 +883,21 @@
         }
       ]
     };
+
+    function computeQuestionsSignature(questions) {
+      const normalized = (Array.isArray(questions) ? questions : []).map(q => ({
+        q: String(q.question || "").trim(),
+        o: Array.isArray(q.options) ? q.options.map(x => String(x || "").trim()) : [],
+        c: Number(q.correct) || 0
+      }));
+      const raw = JSON.stringify(normalized);
+      let hash = 2166136261;
+      for (let i = 0; i < raw.length; i++) {
+        hash ^= raw.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return "toplu_" + (hash >>> 0).toString(36);
+    }
 
     let adminSession = loadAdminSession();
     let isAdminTestMode = false;
@@ -1057,16 +1072,17 @@
           }).filter(q => q.question && q.options.every(o => o))
         : structuredClone(defaultConfig.questions);
 
+      const finalQuestions = qArr.length > 0 ? qArr : structuredClone(defaultConfig.questions);
       const timeStr = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(parsed.autoCloseTime || ""))
         ? String(parsed.autoCloseTime)
         : "21:00";
 
       return {
-        quizId: String(parsed.quizId || "tur_14_sual_014"),
+        quizId: computeQuestionsSignature(finalQuestions),
         isOpen: typeof parsed.isOpen === "boolean" ? parsed.isOpen : false,
         autoCloseTime: timeStr,
         timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 35,
-        questions: qArr.length > 0 ? qArr : structuredClone(defaultConfig.questions)
+        questions: finalQuestions
       };
     }
 
@@ -1312,25 +1328,31 @@
 
         isAdminTestMode = adminCanTest;
         const normName = normalizeName(rawName);
-        const activeQuizId = config.quizId || "tur_14_sual_014";
+        const activeQuizId = computeQuestionsSignature(config.questions);
 
         if (!isAdminTestMode) {
           const localKey = `resulullah_done_${activeQuizId}_${normName}`;
           if (localStorage.getItem(localKey) === "1") {
-            errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.`;
+            errEl.textContent = `"${rawName}" adı ilə bu sual toplusunda artıq iştirak edilib. Suallar dəyişdikdə yenidən qoşula bilərsiniz.`;
             errEl.classList.remove("hidden");
             return;
           }
 
           const localScores = loadLocalScores();
-          const alreadyPlayedLocal = localScores.some(item =>
-            (item.quizId || "tur_14_sual_014") === activeQuizId &&
-            normalizeName(item.name) === normName
-          );
+          const alreadyPlayedLocal = localScores.some(item => {
+            const itemQuizId = item.quizId || (Array.isArray(item.details) && item.details.length > 0
+              ? computeQuestionsSignature(item.details.map(d => ({
+                  question: d.question || "",
+                  options: [],
+                  correct: d.correct || 0
+                })))
+              : activeQuizId);
+            return itemQuizId === activeQuizId && normalizeName(item.name) === normName;
+          });
 
           if (alreadyPlayedLocal) {
             localStorage.setItem(localKey, "1");
-            errEl.textContent = `"${rawName}" adı ilə bu sual turunda artıq iştirak edilib. Yeni suallar əlavə olunduqda yenidən qoşula bilərsiniz.`;
+            errEl.textContent = `"${rawName}" adı ilə bu sual toplusunda artıq iştirak edilib. Suallar dəyişdikdə yenidən qoşula bilərsiniz.`;
             errEl.classList.remove("hidden");
             return;
           }
@@ -1621,7 +1643,7 @@
 
         const localList = loadLocalScores();
         const existsLocal = localList.some(
-          item => (item.quizId || "tur_14_sual_014") === currentQuizId && normalizeName(item.name) === normName
+          item => (item.quizId || currentQuizId) === currentQuizId && normalizeName(item.name) === normName
         );
         if (!existsLocal) {
           localList.push(entry);
@@ -1839,10 +1861,10 @@
       const tVal = parseInt(document.getElementById("adminTime").value, 10);
       const closeVal = document.getElementById("adminAutoCloseTime").value;
       const closeTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(closeVal) ? closeVal : "21:00";
-      const newQuizId = "tur_" + Date.now().toString(36);
+      const stableQuizId = computeQuestionsSignature(draftQuestions);
 
       const updated = {
-        quizId: newQuizId,
+        quizId: stableQuizId,
         isOpen: document.getElementById("adminStatus").value === "open",
         autoCloseTime: closeTime,
         timeLimit: Number.isFinite(tVal) && tVal >= 5 ? tVal : 35,
@@ -1855,7 +1877,7 @@
         config = updated;
         saveLocalConfig(updated);
         applyConfigToHome(updated);
-        msg.textContent = `✓ ${updated.questions.length} suallı yeni tur yadda saxlanıldı (Avtomatik bağlanma: ${updated.autoCloseTime}).`;
+        msg.textContent = `✓ ${updated.questions.length} suallı vəziyyət yadda saxlanıldı (Avtomatik bağlanma: ${updated.autoCloseTime}).`;
         msg.classList.remove("hidden");
       } catch (err) {
         if (handleAuthError(err)) return;
