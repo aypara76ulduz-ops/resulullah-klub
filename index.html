@@ -748,6 +748,9 @@
           <span id="adminAudioTestStatus" style="font-size:0.8rem; color:#b9a892;">Səs yoxlaması hazırdır</span>
         </div>
         <div id="adminQuestionsList"></div>
+        <button id="loadNew14ToStagedBtn" class="btn-secondary hidden" type="button" onclick="loadNew14IntoStaged()">
+          📥 Yeni 14 sualı gözləməyə yüklə
+        </button>
         <button id="testStagedBtn" class="btn-secondary hidden" type="button" onclick="testStagedQuestions()">
           🧪 Gözləmədəki sualları sınaqdan keçir (Yeni turu açmadan)
         </button>
@@ -834,12 +837,12 @@
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
 
-    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v21";
-    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v10";
+    const STORAGE_CONFIG_KEY = "resulullah_klub_config_v22";
+    const STORAGE_SCORES_KEY = "resulullah_klub_scores_v11";
     const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
     const LETTERS = ["A", "B", "C", "D"];
 
-    const defaultQuestions = [
+    const new14Questions = [
       {
         question: "Qurani-Kərimin ən uzun surəsi olan Bəqərə surəsinin 255-ci ayəsi İslam mədəniyyətində hansı adla məşhurdur?",
         options: ["Ayətül-Kürsi", "Ayətül-Mülk", "Ayətül-Nur", "Ayətül-Fəth"],
@@ -984,6 +987,17 @@
       }
     ];
 
+    const defaultQuestions = [
+      {
+        question: "Qurani-Kərimin ən uzun surəsi olan Bəqərə surəsinin 255-ci ayəsi İslam mədəniyyətində hansı adla məşhurdur?",
+        options: ["Ayətül-Kürsi", "Ayətül-Mülk", "Ayətül-Nur", "Ayətül-Fəth"],
+        correct: 0,
+        questionAudio: "./sual1.mp3",
+        explanationAudio: "./izah1.mp3",
+        explanation: "Doğru cavab Variant A: Ayətül-Kürsi. Bəqərə surəsinin 255-ci ayəsi Allahın ucalığını, elmini, hakimiyyətini və qoruyuculuğunu bəyan edən ən məşhur ayələrdəndir."
+      }
+    ];
+
     const defaultConfig = {
       quizId: "tur_aktiv_001",
       audioVersion: "v1",
@@ -991,7 +1005,7 @@
       autoCloseTime: "21:00",
       timeLimit: 35,
       questions: structuredClone(defaultQuestions),
-      stagedQuestions: []
+      stagedQuestions: structuredClone(new14Questions)
     };
 
     function sanitizeQuestionItem(q, idx = 0) {
@@ -1038,7 +1052,7 @@
         autoCloseTime: timeStr,
         timeLimit: Number(parsed.timeLimit) >= 5 ? Number(parsed.timeLimit) : 35,
         questions: qArr.length > 0 ? qArr : structuredClone(defaultQuestions),
-        stagedQuestions: stagedArr
+        stagedQuestions: stagedArr.length > 0 ? stagedArr : structuredClone(new14Questions)
       };
     }
 
@@ -1426,6 +1440,17 @@
       renderQuestion();
     }
 
+    function loadNew14IntoStaged() {
+      draftStagedQuestions = structuredClone(new14Questions);
+      clearQuestionEditor();
+      renderDraftQuestions();
+      const msg = document.getElementById("adminSaveMsg");
+      if (msg) {
+        msg.textContent = `✓ Yeni 14 sual gözləmə siyahısına yükləndi. İndi sınaqdan keçirə və ya 'Ayarları və hazırlanan sualları yadda saxla' ilə bazaya yaza bilərsiniz.`;
+        msg.classList.remove("hidden");
+      }
+    }
+
     function testStagedQuestions() {
       const pendingItem = buildQuestionFromEditor(
         editingQIndex >= 0 ? editingQIndex : draftStagedQuestions.length,
@@ -1442,7 +1467,7 @@
       }
 
       if (!Array.isArray(draftStagedQuestions) || draftStagedQuestions.length === 0) {
-        alert("Gözləmədə sınaqdan keçiriləcək sual yoxdur. Əvvəlcə sual əlavə edin.");
+        alert("Gözləmədə sınaqdan keçiriləcək sual yoxdur. 'Yeni 14 sualı gözləməyə yüklə' düyməsini basın və ya sual əlavə edin.");
         return;
       }
 
@@ -1855,6 +1880,7 @@
       document.getElementById("tabActiveQuestions").classList.toggle("active", target === "active");
       document.getElementById("tabStagedQuestions").classList.toggle("active", target === "staged");
       document.getElementById("stagedBanner").classList.toggle("hidden", target !== "staged");
+      document.getElementById("loadNew14ToStagedBtn").classList.toggle("hidden", target !== "staged");
       document.getElementById("testStagedBtn").classList.toggle("hidden", target !== "staged");
       document.getElementById("editorListLabel").textContent = target === "staged"
         ? "Yeni tur hazırlığı (Gözləmədə)"
@@ -1872,7 +1898,7 @@
       if (list.length === 0) {
         listEl.innerHTML = `<div style="color:#b9a892; font-size:0.88rem; padding:6px;">${
           editorTarget === "staged"
-            ? "Yeni tur hazırlığında hələ sual yoxdur. Aşağıdan sualları əlavə edib gözləmədə saxlaya bilərsiniz."
+            ? "Yeni tur hazırlığında hələ sual yoxdur. 'Yeni 14 sualı gözləməyə yüklə' düyməsini basın və ya sual əlavə edin."
             : "Aktiv siyahıda sual yoxdur. Aşağıdan ən azı bir sual əlavə edin."
         }</div>`;
         return;
@@ -1992,7 +2018,9 @@
     async function loadAdminPanel() {
       config = await fetchRemoteConfig();
       draftActiveQuestions = structuredClone(config.questions);
-      draftStagedQuestions = structuredClone(config.stagedQuestions || []);
+      draftStagedQuestions = Array.isArray(config.stagedQuestions) && config.stagedQuestions.length > 0
+        ? structuredClone(config.stagedQuestions)
+        : structuredClone(new14Questions);
       clearQuestionEditor();
 
       document.getElementById("adminStatus").value = config.isOpen ? "open" : "closed";
