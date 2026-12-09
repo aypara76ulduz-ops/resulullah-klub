@@ -1,9 +1,10 @@
-const CACHE_NAME = "resulullah-maarif-v8";
+const CACHE_NAME = "resulullah-maarif-v9";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./elanlar.html",
   "./xetm.html",
+  "./xutbe.html",
   "./manifest.json"
 ];
 
