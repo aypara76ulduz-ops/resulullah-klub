@@ -399,6 +399,7 @@
       <div class="nav-group">
         <a class="nav-link" href="./">← Bilik yarışması</a>
         <a class="nav-link" href="./xetm.html">📖 Xətm lövhəsi</a>
+        <a class="nav-link" href="./xutbe.html">🕌 Cümə xütbəsi</a>
       </div>
       <button class="admin-btn" id="topAdminBtn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
     </div>
@@ -463,11 +464,11 @@
         <div class="form-row">
           <div>
             <label for="majlisDateInput">Tarix</label>
-            <input type="text" id="majlisDateInput" placeholder="Məsələn: 05.12.2026" />
+            <input type="text" id="majlisDateInput" placeholder="Məsələn: 10.01.2027" />
           </div>
           <div>
             <label for="majlisTimeInput">Saat</label>
-            <input type="text" id="majlisTimeInput" placeholder="Məsələn: 14:00" />
+            <input type="text" id="majlisTimeInput" placeholder="Məsələn: 09:00" />
           </div>
         </div>
 
@@ -551,6 +552,68 @@
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;")
         .replaceAll("'", "&#39;");
+    }
+
+    function parseFlexibleDate(rawStr) {
+      const str = String(rawStr || "").trim();
+      if (!str) return null;
+
+      // GG.AA.İİİİ və ya GG/AA/İİİİ və ya GG-AA-İİİİ (istəyə bağlı saat ilə)
+      const dmyMatch = /(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?:\s+(\d{1,2}):(\d{2}))?/.exec(str);
+      if (dmyMatch) {
+        const day = Number(dmyMatch[1]);
+        const month = Number(dmyMatch[2]);
+        const year = Number(dmyMatch[3]);
+        const hour = dmyMatch[4] !== undefined ? Number(dmyMatch[4]) : 0;
+        const min = dmyMatch[5] !== undefined ? Number(dmyMatch[5]) : 0;
+        const dt = new Date(year, month - 1, day, hour, min, 0, 0);
+        if (dt.getFullYear() === year && dt.getMonth() === month - 1 && dt.getDate() === day) {
+          return dt.getTime();
+        }
+      }
+
+      // İİİİ-AA-GG və ya İİİİ.AA.GG
+      const ymdMatch = /(\d{4})[./-](\d{1,2})[./-](\d{1,2})(?:[T\s](\d{1,2}):(\d{2}))?/.exec(str);
+      if (ymdMatch) {
+        const year = Number(ymdMatch[1]);
+        const month = Number(ymdMatch[2]);
+        const day = Number(ymdMatch[3]);
+        const hour = ymdMatch[4] !== undefined ? Number(ymdMatch[4]) : 0;
+        const min = ymdMatch[5] !== undefined ? Number(ymdMatch[5]) : 0;
+        const dt = new Date(year, month - 1, day, hour, min, 0, 0);
+        if (dt.getFullYear() === year && dt.getMonth() === month - 1 && dt.getDate() === day) {
+          return dt.getTime();
+        }
+      }
+
+      const parsed = Date.parse(str);
+      return Number.isFinite(parsed) ? parsed : null;
+    }
+
+    function sortMajlisOldestFirst(list) {
+      return [...list].map((item, origIdx) => ({ item, origIdx })).sort((a, b) => {
+        const tsA = parseFlexibleDate(a.item.date);
+        const tsB = parseFlexibleDate(b.item.date);
+
+        if (tsA !== null && tsB !== null && tsA !== tsB) {
+          return tsA - tsB;
+        }
+        if (tsA !== null && tsB === null) return -1;
+        if (tsA === null && tsB !== null) return 1;
+        return a.origIdx - b.origIdx;
+      }).map(entry => entry.item);
+    }
+
+    function sortNoticesOldestFirst(list) {
+      return [...list].map((item, origIdx) => ({ item, origIdx })).sort((a, b) => {
+        const tsA = parseFlexibleDate(a.item.createdAt);
+        const tsB = parseFlexibleDate(b.item.createdAt);
+
+        if (tsA !== null && tsB !== null && tsA !== tsB) {
+          return tsA - tsB;
+        }
+        return b.origIdx - a.origIdx;
+      }).map(entry => entry.item);
     }
 
     function showLoginErr(text) {
@@ -651,13 +714,16 @@
     }
 
     function renderBoard() {
+      const orderedMajlis = sortMajlisOldestFirst(boardData.majlis);
+      const orderedNotices = sortNoticesOldestFirst(boardData.notices);
+
       const majlisEl = document.getElementById("majlisList");
       majlisEl.innerHTML = "";
 
-      if (!boardData.majlis.length) {
+      if (!orderedMajlis.length) {
         majlisEl.innerHTML = `<div class="empty-box">Hazırda qeyd olunmuş məclis yoxdur.</div>`;
       } else {
-        boardData.majlis.forEach(item => {
+        orderedMajlis.forEach(item => {
           const card = document.createElement("div");
           card.className = "majlis-card";
           card.innerHTML = `
@@ -679,10 +745,10 @@
       const noticesEl = document.getElementById("noticesList");
       noticesEl.innerHTML = "";
 
-      if (!boardData.notices.length) {
+      if (!orderedNotices.length) {
         noticesEl.innerHTML = `<div class="empty-box">Hazırda yeni elan yoxdur.</div>`;
       } else {
-        boardData.notices.forEach(item => {
+        orderedNotices.forEach(item => {
           const card = document.createElement("div");
           card.className = `notice-card ${item.urgent ? "urgent" : ""}`;
           card.innerHTML = `
@@ -778,10 +844,10 @@
         if (idx >= 0) {
           boardData.majlis[idx] = entry;
         } else {
-          boardData.majlis.unshift(entry);
+          boardData.majlis.push(entry);
         }
       } else {
-        boardData.majlis.unshift(entry);
+        boardData.majlis.push(entry);
       }
 
       const saved = await saveBoard();
@@ -833,7 +899,7 @@
       const now = new Date();
       const createdAt = now.toLocaleDateString("az-AZ") + " " + now.toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" });
 
-      boardData.notices.unshift({
+      boardData.notices.push({
         id: "n_" + Date.now().toString(36),
         title,
         text,
@@ -865,9 +931,12 @@
     }
 
     function renderAdminLists() {
+      const orderedMajlis = sortMajlisOldestFirst(boardData.majlis);
+      const orderedNotices = sortNoticesOldestFirst(boardData.notices);
+
       const mList = document.getElementById("adminMajlisList");
       mList.innerHTML = "";
-      boardData.majlis.forEach(item => {
+      orderedMajlis.forEach(item => {
         const div = document.createElement("div");
         div.className = "admin-entry";
         div.innerHTML = `
@@ -887,7 +956,7 @@
 
       const nList = document.getElementById("adminNoticesList");
       nList.innerHTML = "";
-      boardData.notices.forEach(item => {
+      orderedNotices.forEach(item => {
         const div = document.createElement("div");
         div.className = "admin-entry";
         div.innerHTML = `
