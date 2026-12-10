@@ -1,104 +1,159 @@
-
 <!DOCTYPE html>
 <html lang="az">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sual-cavab — Rəsulullah Məscidi</title>
+  <title>Rəsulullah Məscidi — Sual-cavab</title>
+  <link rel="icon" type="image/x-icon" href="./favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1b140f" />
   <style>
+    :root {
+      --bg: #110d0a;
+      --card: #1b140f;
+      --card-2: #241b14;
+      --border: #3d2d20;
+      --gold: #e6c38c;
+      --gold-soft: #c9a266;
+      --text: #f7efe2;
+      --muted: #b9a892;
+      --ok: #2e7d5b;
+      --err: #9e3b33;
+    }
+
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
 
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Arial, sans-serif;
-      background-color: #0e0c0a;
-      color: #f3efe6;
-      line-height: 1.6;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top, #271b12 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 14px 40px;
+      line-height: 1.55;
     }
 
     .container {
-      max-width: 780px;
+      max-width: 740px;
       margin: 0 auto;
-      padding: 12px 16px 40px;
     }
 
-    .site-top-header {
+    .site-header {
       text-align: center;
-      padding: 14px 16px 6px;
+      margin-bottom: 12px;
+      padding-top: 4px;
     }
 
-    .mosque-brand {
-      font-size: 15px;
+    .site-brand {
+      font-size: 0.95rem;
       font-weight: 700;
-      letter-spacing: 2px;
+      letter-spacing: 2.5px;
+      color: var(--gold);
       text-transform: uppercase;
-      color: #e6c77b;
     }
 
-    .top-nav-pills {
+    .top-bar {
       display: flex;
-      flex-wrap: wrap;
       justify-content: center;
-      gap: 8px;
-      padding: 8px 12px 18px;
-    }
-
-    .nav-pill {
-      display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      border-radius: 999px;
-      text-decoration: none;
-      font-size: 13.5px;
-      color: #eae6dc;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(212, 175, 55, 0.35);
-    }
-
-    .nav-pill.active,
-    .nav-pill:hover {
-      background: rgba(212, 175, 55, 0.16);
-      border-color: #e6c77b;
-    }
-
-    .page-card {
-      background: #171411;
-      border: 1px solid rgba(212, 175, 55, 0.25);
-      border-radius: 14px;
-      padding: 20px;
-    }
-
-    h1 {
-      margin: 0 0 8px;
-      font-size: 24px;
-      color: #f7e4b2;
-    }
-
-    .subtitle {
-      margin: 0 0 20px;
-      color: #c8c0b0;
-      font-size: 14.5px;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(212, 175, 55, 0.35);
-      background: #100e0c;
-      color: #fff;
-      font-size: 14.5px;
+      gap: 8px;
+      flex-wrap: wrap;
       margin-bottom: 16px;
     }
 
-    .faq-item {
-      border: 1px solid rgba(255, 255, 255, 0.08);
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: linear-gradient(135deg, #163d2d, #0d241b);
+      color: #ebd0a2;
+      border: 1px solid #3c7a5e;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      background: linear-gradient(135deg, #1f523d, #133326);
+      border-color: #ebd0a2;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.5rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .search-input,
+    input[type="text"],
+    textarea {
+      width: 100%;
+      background: #120d09;
+      border: 1px solid var(--border);
+      color: var(--text);
       border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .search-input {
+      margin-bottom: 14px;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+      margin-top: 12px;
+    }
+
+    .faq-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       margin-bottom: 10px;
-      background: #1c1814;
       overflow: hidden;
     }
 
@@ -107,9 +162,9 @@
       text-align: left;
       background: transparent;
       border: none;
-      color: #f5ebd2;
-      padding: 14px 16px;
-      font-size: 15px;
+      color: var(--text);
+      padding: 13px 15px;
+      font-size: 0.96rem;
       font-weight: 600;
       cursor: pointer;
       display: flex;
@@ -118,97 +173,291 @@
       gap: 12px;
     }
 
+    .faq-question:hover {
+      color: var(--gold);
+    }
+
+    .faq-sign {
+      color: var(--gold);
+      font-size: 1.15rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
     .faq-answer {
       display: none;
-      padding: 0 16px 14px;
-      color: #ddd5c5;
-      font-size: 14.5px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 12px 15px 14px;
+      color: #e6dccb;
+      font-size: 0.92rem;
+      border-top: 1px dashed var(--border);
+      background: rgba(0, 0, 0, 0.16);
+      white-space: pre-line;
     }
 
     .faq-item.open .faq-answer {
       display: block;
-      padding-top: 12px;
+    }
+
+    .privacy-note {
+      background: rgba(230, 195, 140, 0.08);
+      border: 1px dashed var(--gold-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      color: #f3e5c8;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      background: linear-gradient(135deg, #ebd0a2, #c89d5e);
+      color: #1a120b;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .msg-ok {
+      color: #7ee0b3;
+      font-size: 0.9rem;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(46, 125, 91, 0.2);
+      border: 1px solid rgba(72, 184, 135, 0.4);
+    }
+
+    .msg-err {
+      color: #ff9c92;
+      font-size: 0.9rem;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(158, 59, 51, 0.2);
+      border: 1px solid rgba(255, 130, 118, 0.4);
+    }
+
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
 <body>
-  <header class="site-top-header">
-    <div class="mosque-brand">RƏSULULLAH MƏSCİDİ</div>
-  </header>
+  <div class="container">
+    <header class="site-header">
+      <div class="site-brand">✦ RƏSULULLAH MƏSCİDİ ✦</div>
+    </header>
 
-  <nav class="top-nav-pills" aria-label="Əsas bölmələr">
-    <a href="index.html" class="nav-pill">🏠 Ana səhifə</a>
-    <a href="elanlar.html" class="nav-pill">📢 Məclislər və Elanlar</a>
-    <a href="xetm.html" class="nav-pill">📖 Xətm lövhəsi</a>
-    <a href="xutbe.html" class="nav-pill">🕌 Cümə xütbəsi</a>
-    <a href="sual-cavab.html" class="nav-pill active">❓ Sual-cavab</a>
-    <a href="idareci.html" class="nav-pill">🔒 İdarəçi</a>
-  </nav>
+    <div class="top-bar">
+      <a class="nav-link" href="./index.html">🏠 Yarışma</a>
+      <a class="nav-link" href="./elanlar.html">📢 Məclislər və Elanlar</a>
+      <a class="nav-link" href="./xetm.html">📖 Xətm lövhəsi</a>
+      <a class="nav-link" href="./xutbe.html">🕌 Cümə xütbəsi</a>
+      <a class="nav-link active" href="./sual-cavab.html">❓ Sual-cavab</a>
+    </div>
 
-  <main class="container">
-    <section class="page-card">
+    <!-- 1. AÇIQ ÜMUMİ SUAL-CAVAB SİYAHISI -->
+    <section class="card">
       <h1>Sual-cavab</h1>
-      <p class="subtitle">Tez-tez verilən suallar və əsas məlumatlar.</p>
+      <p class="subtitle">Tez-tez verilən suallar və ümumi izahlar (hər kəs üçün açıqdır).</p>
 
       <input
         type="search"
-        id="faq-search"
+        id="faqSearch"
         class="search-input"
-        placeholder="Sual üzrə axtarış edin..."
+        placeholder="Sual və ya mövzu üzrə axtarış edin..."
       />
 
-      <div id="faq-list">
-        <article class="faq-item">
-          <button type="button" class="faq-question">
-            <span>Məscid elanlarını və proqramlarını haradan izləmək olar?</span>
-            <span>+</span>
-          </button>
-          <div class="faq-answer">
-            Ən son elanlar və məlumatlar saytın «Məclislər və Elanlar» bölməsində paylaşılır.
-          </div>
-        </article>
-
-        <article class="faq-item">
-          <button type="button" class="faq-question">
-            <span>Cümə xütbələri və xətm bölgüsü necə aparılır?</span>
-            <span>+</span>
-          </button>
-          <div class="faq-answer">
-            Xütbə qeydlərinə «Cümə xütbəsi», xətm cüzlərinin vəziyyətinə isə «Xətm lövhəsi» bölməsindən baxa bilərsiniz.
-          </div>
-        </article>
-
-        <article class="faq-item">
-          <button type="button" class="faq-question">
-            <span>Yeni sualımı necə göndərə bilərəm?</span>
-            <span>+</span>
-          </button>
-          <div class="faq-answer">
-            Suallarınızı uyğun məclis və ya icma kanalı vasitəsilə idarəçiyə yönləndirə bilərsiniz; cavablar bu bölməyə əlavə olunacaq.
-          </div>
-        </article>
-      </div>
+      <div id="faqList"></div>
     </section>
-  </main>
+
+    <!-- 2. FƏRDİ SUAL GÖNDƏRMƏ FORMU (YALNIZ İDARƏÇİYƏ GEDİR) -->
+    <section class="card">
+      <h2>✉️ İdarəçiyə fərdi sual göndər</h2>
+      <div class="privacy-note">
+        🔒 Yazdığınız fərdi sual saytda açıq şəkildə dərc olunmur və digər ziyarətçilərə görünmür. Sualınız birbaşa idarəçiyə yönləndirilir.
+      </div>
+
+      <form id="privateQuestionForm">
+        <label for="senderName">Adınız (İstəyə bağlı — anonim də yaza bilərsiniz)</label>
+        <input type="text" id="senderName" maxlength="80" placeholder="Məsələn: Əli (və ya boş buraxın)" />
+
+        <label for="senderContact">Əlaqə vasitəsi (İstəyə bağlı — cavab üçün)</label>
+        <input type="text" id="senderContact" maxlength="100" placeholder="Məsələn: WhatsApp / Telegram və ya boş buraxın" />
+
+        <label for="questionBody">Sualınız *</label>
+        <textarea id="questionBody" rows="4" maxlength="2000" placeholder="Sualınızı aydın şəkildə buraya yazın..." required></textarea>
+
+        <div id="formFeedback" class="hidden"></div>
+        <button type="submit" id="sendPrivateBtn" class="btn-primary">Sualı idarəçiyə göndər</button>
+      </form>
+    </section>
+  </div>
 
   <script>
-    document.querySelectorAll(".faq-question").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const item = btn.closest(".faq-item");
-        const sign = btn.querySelector("span:last-child");
-        item.classList.toggle("open");
-        sign.textContent = item.classList.contains("open") ? "−" : "+";
-      });
-    });
+    const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
 
-    document.getElementById("faq-search").addEventListener("input", (e) => {
+    // Açıq ümumi suallar (hər kəs oxuya bilər)
+    const staticFaqItems = [
+      {
+        question: "Məscid elanlarını və məclis proqramlarını haradan izləmək olar?",
+        answer: "Ən son elanlar və məclis cədvəlləri yuxarıdakı «Məclislər və Elanlar» bölməsində paylaşılır."
+      },
+      {
+        question: "Cümə xütbələri və xətm cüzləri necə izlənir?",
+        answer: "Xütbə xülasələrini «Cümə xütbəsi» səhifəsindən, xətm cüzlərinin bölgüsünü isə «Xətm lövhəsi» bölməsindən izləyə bilərsiniz."
+      },
+      {
+        question: "Bilik yarışmasında iştirak qaydaları necədir?",
+        answer: "Hər sual turunda bir ad və soyadla yalnız bir dəfə iştirak etmək mümkündür. Xallar 1 aylıq dövr üzrə toplanır və qaliblər ayın son cümə günü elan olunur."
+      },
+      {
+        question: "Göndərdiyim fərdi sualı başqa ziyarətçilər görə bilərmi?",
+        answer: "Xeyr. Fərdi sual bölməsindən göndərilən müraciətlər yalnız idarəçiyə çatır və digər istifadəçilərə göstərilmir."
+      }
+    ];
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function renderFaqList(items) {
+      const faqListEl = document.getElementById("faqList");
+      faqListEl.innerHTML = "";
+
+      if (!Array.isArray(items) || items.length === 0) {
+        faqListEl.innerHTML = `<p style="color:#b9a892; text-align:center;">Hələ sual əlavə edilməyib.</p>`;
+        return;
+      }
+
+      items.forEach((item) => {
+        const article = document.createElement("article");
+        article.className = "faq-item";
+        article.innerHTML = `
+          <button type="button" class="faq-question">
+            <span>${escapeHtml(item.question)}</span>
+            <span class="faq-sign">+</span>
+          </button>
+          <div class="faq-answer">${escapeHtml(item.answer)}</div>
+        `;
+
+        const btn = article.querySelector(".faq-question");
+        const sign = article.querySelector(".faq-sign");
+        btn.addEventListener("click", () => {
+          article.classList.toggle("open");
+          sign.textContent = article.classList.contains("open") ? "−" : "+";
+        });
+
+        faqListEl.appendChild(article);
+      });
+    }
+
+    async function loadPublicFaq() {
+      let combined = [...staticFaqItems];
+      try {
+        const res = await fetch(`${DB_URL}/public_faq.json`, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === "object") {
+            const remoteItems = Object.values(data)
+              .filter((x) => x && x.question && x.answer)
+              .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+            combined = [...remoteItems, ...combined];
+          }
+        }
+      } catch {
+        // Şəbəkə xətası olarsa statik siyahı göstərilir
+      }
+      renderFaqList(combined);
+    }
+
+    document.getElementById("faqSearch").addEventListener("input", (e) => {
       const q = e.target.value.trim().toLowerCase();
       document.querySelectorAll(".faq-item").forEach((item) => {
         const text = item.textContent.toLowerCase();
         item.style.display = text.includes(q) ? "" : "none";
       });
     });
+
+    // Fərdi sualın göndərilməsi (yalnız baza yazılır, oxunmur)
+    document.getElementById("privateQuestionForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const feedbackEl = document.getElementById("formFeedback");
+      const sendBtn = document.getElementById("sendPrivateBtn");
+
+      const nameVal = document.getElementById("senderName").value.trim().replace(/\s+/g, " ");
+      const contactVal = document.getElementById("senderContact").value.trim().replace(/\s+/g, " ");
+      const questionVal = document.getElementById("questionBody").value.trim();
+
+      feedbackEl.className = "hidden";
+
+      if (questionVal.length < 5) {
+        feedbackEl.textContent = "Zəhmət olmasa sualınızı bir az daha ətraflı yazın.";
+        feedbackEl.className = "msg-err";
+        return;
+      }
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("az-AZ") + " " + now.toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" });
+
+      const payload = {
+        name: nameVal || "Anonim",
+        contact: contactVal || "",
+        question: questionVal,
+        date: dateStr,
+        ts: Date.now(),
+        status: "new"
+      };
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = "Göndərilir...";
+
+      try {
+        const res = await fetch(`${DB_URL}/private_questions.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          throw new Error("WRITE_ERROR");
+        }
+
+        document.getElementById("senderName").value = "";
+        document.getElementById("senderContact").value = "";
+        document.getElementById("questionBody").value = "";
+
+        feedbackEl.textContent = "✓ Sualınız uğurla idarəçiyə göndərildi. Təşəkkür edirik!";
+        feedbackEl.className = "msg-ok";
+      } catch {
+        feedbackEl.textContent = "✕ Sual göndərilərkən xəta baş verdi. Zəhmət olmasa bir az sonra yenidən yoxlayın.";
+        feedbackEl.className = "msg-err";
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = "Sualı idarəçiyə göndər";
+      }
+    });
+
+    loadPublicFaq();
   </script>
 </body>
 </html>
