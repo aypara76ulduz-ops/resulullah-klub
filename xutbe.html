@@ -53,7 +53,7 @@
       flex-wrap: wrap;
     }
 
-    .nav-link, .edit-btn {
+    .nav-link, .edit-btn, .small-btn {
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -86,6 +86,14 @@
     .edit-btn:hover {
       background: rgba(230, 195, 140, 0.22);
       border-color: var(--gold-soft);
+    }
+
+    .small-btn {
+      background: var(--card-2);
+      color: var(--gold);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      font-size: 0.82rem;
     }
 
     .card {
@@ -154,6 +162,20 @@
       margin-bottom: 6px;
     }
 
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .card-head h2 {
+      font-size: 1.15rem;
+      color: var(--gold);
+    }
+
     label {
       display: block;
       font-size: 0.88rem;
@@ -162,7 +184,10 @@
       margin-bottom: 5px;
     }
 
-    input[type="text"], textarea {
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    textarea {
       width: 100%;
       background: #120d09;
       border: 1px solid var(--border);
@@ -171,6 +196,12 @@
       padding: 10px 12px;
       font-size: 0.92rem;
       font-family: inherit;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--gold);
     }
 
     textarea {
@@ -220,7 +251,7 @@
         <a class="nav-link" href="./xetm.html">📖 Xətm lövhəsi</a>
         <a class="nav-link" href="./elanlar.html">📢 Məclislər və Elanlar</a>
       </div>
-      <button class="edit-btn" type="button" onclick="toggleSermonEditor()">✏️ Xülasəni yenilə</button>
+      <button class="edit-btn" type="button" onclick="handleEditButtonClick()">✏️ Xülasəni yenilə</button>
     </div>
 
     <section class="card">
@@ -239,8 +270,27 @@
       </div>
     </section>
 
+    <section id="authCard" class="card hidden">
+      <div class="card-head">
+        <h2>İdarəçi girişi</h2>
+        <button type="button" class="small-btn" onclick="hidePanels()">Bağla</button>
+      </div>
+
+      <label for="authEmail">İdarəçi e-poçtu</label>
+      <input type="email" id="authEmail" value="rasulullah2014@gmail.com" autocomplete="username" />
+
+      <label for="authPassword">Şifrə</label>
+      <input type="password" id="authPassword" placeholder="Şifrənizi daxil edin" autocomplete="current-password" />
+
+      <button class="btn-primary" type="button" id="loginBtn" onclick="signInAdmin()">Daxil ol və yeniləməni aç</button>
+      <div id="authNotice" class="msg-err hidden"></div>
+    </section>
+
     <section id="editorCard" class="card hidden">
-      <h2>Cümə xütbəsi məlumatlarını yenilə</h2>
+      <div class="card-head">
+        <h2>Cümə xütbəsi məlumatlarını yenilə</h2>
+        <button type="button" class="small-btn" onclick="signOutAdmin()">Çıxış et</button>
+      </div>
 
       <label for="inputTopic">Xütbənin mövzusu</label>
       <input type="text" id="inputTopic" />
@@ -260,9 +310,11 @@
   </div>
 
   <script>
+    const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
     const SERMON_PATH = "fridaySermon";
     const SERMON_KEY = "resulullah_friday_sermon_v1";
+    const AUTH_KEY = "resulullah_klub_auth_session_v1";
 
     const defaultSermon = {
       topic: "Cümə Xütbəsinin Xülasəsi",
@@ -270,6 +322,141 @@
       summary: "Bu həftənin cümə xütbəsində iman, əxlaq, məsuliyyət, ailə və cəmiyyət daxilində qarşılıqlı hörmət və həmrəyliyin əhəmiyyəti vurğulanmışdır. Cümədə iştirak edənlər üçün mövzunun yenidən xatırlanması, iştirak edə bilməyənlər üçün isə əsas fikirlərin qısa xülasəsi burada paylaşılır.",
       advice: "Bu həftə söz və davranışlarımızda səmimiyyəti, ətrafımızdakılara qarşı mərhəməti və üzərimizə düşən məsuliyyəti diqqətdə saxlayaq."
     };
+
+    let adminSession = loadAdminSession();
+
+    function loadAdminSession() {
+      try {
+        const raw = sessionStorage.getItem(AUTH_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.idToken || !parsed.expiresAt) return null;
+        if (Date.now() >= Number(parsed.expiresAt)) {
+          sessionStorage.removeItem(AUTH_KEY);
+          return null;
+        }
+        return parsed;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveAdminSession(authResp) {
+      const expiresInSec = Number(authResp.expiresIn) || 3600;
+      const session = {
+        idToken: authResp.idToken,
+        refreshToken: authResp.refreshToken || "",
+        email: authResp.email || "",
+        expiresAt: Date.now() + Math.max(60, expiresInSec - 30) * 1000
+      };
+      adminSession = session;
+      sessionStorage.setItem(AUTH_KEY, JSON.stringify(session));
+    }
+
+    function clearAdminSession() {
+      adminSession = null;
+      sessionStorage.removeItem(AUTH_KEY);
+    }
+
+    async function refreshAdminTokenIfNeeded() {
+      if (!adminSession) return null;
+      if (Date.now() < Number(adminSession.expiresAt)) {
+        return adminSession.idToken;
+      }
+      if (!adminSession.refreshToken || !FIREBASE_API_KEY) {
+        clearAdminSession();
+        return null;
+      }
+      try {
+        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            grant_type: "refresh_token",
+            refresh_token: adminSession.refreshToken
+          })
+        });
+        if (!res.ok) {
+          clearAdminSession();
+          return null;
+        }
+        const data = await res.json();
+        saveAdminSession({
+          idToken: data.id_token,
+          refreshToken: data.refresh_token,
+          expiresIn: data.expires_in,
+          email: adminSession.email
+        });
+        return adminSession.idToken;
+      } catch {
+        return null;
+      }
+    }
+
+    function hidePanels() {
+      document.getElementById("authCard").classList.add("hidden");
+      document.getElementById("editorCard").classList.add("hidden");
+      document.getElementById("authNotice").classList.add("hidden");
+      document.getElementById("saveNotice").classList.add("hidden");
+    }
+
+    async function handleEditButtonClick() {
+      const token = await refreshAdminTokenIfNeeded();
+      hidePanels();
+      if (token) {
+        document.getElementById("editorCard").classList.remove("hidden");
+      } else {
+        document.getElementById("authPassword").value = "";
+        document.getElementById("authCard").classList.remove("hidden");
+      }
+    }
+
+    async function signInAdmin() {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const notice = document.getElementById("authNotice");
+      const btn = document.getElementById("loginBtn");
+
+      notice.classList.add("hidden");
+      if (!email || !password) {
+        notice.textContent = "Zəhmət olmasa e-poçt və şifrəni daxil edin.";
+        notice.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email,
+            password,
+            returnSecureToken: true
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.idToken) {
+          notice.textContent = "E-poçt və ya şifrə yanlışdır.";
+          notice.classList.remove("hidden");
+          return;
+        }
+        saveAdminSession(data);
+        document.getElementById("authPassword").value = "";
+        document.getElementById("authCard").classList.add("hidden");
+        document.getElementById("editorCard").classList.remove("hidden");
+      } catch {
+        notice.textContent = "Giriş zamanı şəbəkə xətası baş verdi.";
+        notice.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function signOutAdmin() {
+      clearAdminSession();
+      hidePanels();
+    }
 
     function normalizeSermon(rawObj) {
       if (!rawObj || typeof rawObj !== "object") return { ...defaultSermon };
@@ -317,17 +504,14 @@
     }
 
     async function pushRemoteSermon(data) {
-      const res = await fetch(`${DB_URL}/${SERMON_PATH}.json`, {
+      const token = await refreshAdminTokenIfNeeded();
+      if (!token) throw new Error("AUTH_REQUIRED");
+      const res = await fetch(`${DB_URL}/${SERMON_PATH}.json?auth=${encodeURIComponent(token)}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data)
       });
       if (!res.ok) throw new Error("Firebase yazma xətası");
-    }
-
-    function toggleSermonEditor() {
-      document.getElementById("editorCard").classList.toggle("hidden");
-      document.getElementById("saveNotice").classList.add("hidden");
     }
 
     async function saveSermon() {
@@ -352,10 +536,19 @@
         notice.textContent = "✓ Xülasə Firebase bazasına yazıldı — bütün cihazlarda görünəcək.";
         notice.classList.add("msg-ok");
         notice.classList.remove("hidden");
-      } catch {
-        notice.textContent = "✕ Firebase-ə yazıla bilmədi (yalnız bu cihazda saxlandı). Firebase Rules icazələrini yoxlayın.";
-        notice.classList.add("msg-err");
-        notice.classList.remove("hidden");
+      } catch (err) {
+        if (err && err.message === "AUTH_REQUIRED") {
+          clearAdminSession();
+          document.getElementById("editorCard").classList.add("hidden");
+          document.getElementById("authCard").classList.remove("hidden");
+          const authNotice = document.getElementById("authNotice");
+          authNotice.textContent = "Sessiya bitib, zəhmət olmasa yenidən daxil olun.";
+          authNotice.classList.remove("hidden");
+        } else {
+          notice.textContent = "✕ Firebase-ə yazıla bilmədi (yalnız bu cihazda saxlandı).";
+          notice.classList.add("msg-err");
+          notice.classList.remove("hidden");
+        }
       } finally {
         btn.disabled = false;
       }
