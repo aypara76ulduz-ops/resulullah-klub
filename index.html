@@ -215,6 +215,23 @@
       border-color: var(--gold);
     }
 
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 7px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
     .btn-primary {
       width: 100%;
       margin-top: 14px;
@@ -295,6 +312,20 @@
 
     .btn-small:hover {
       border-color: var(--gold);
+    }
+
+    .btn-small-mute {
+      background: rgba(230, 195, 140, 0.08);
+      color: #d6c3a5;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-small-mute:hover {
+      border-color: var(--gold-soft);
     }
 
     .btn-small-del {
@@ -783,10 +814,18 @@
       </select>
 
       <label for="adminAudioPath">Sual səs faylı (MP3)</label>
-      <input type="text" id="adminAudioPath" placeholder="Məsələn: ./sual1.mp3" />
+      <input type="text" id="adminAudioPath" placeholder="Məsələn: ./sual1.mp3" oninput="syncMuteFromAudioInput('question')" />
+      <label class="check-row">
+        <input type="checkbox" id="adminMuteQuestionAudio" onchange="toggleAudioInputByMute('question')" />
+        <span>🔇 Bu sualın səsini bağla (iştirakçıya səs düyməsi çıxmasın)</span>
+      </label>
 
       <label for="adminExpAudioPath">İzah səs faylı (MP3)</label>
-      <input type="text" id="adminExpAudioPath" placeholder="Məsələn: ./izah1.mp3" />
+      <input type="text" id="adminExpAudioPath" placeholder="Məsələn: ./izah1.mp3" oninput="syncMuteFromAudioInput('explanation')" />
+      <label class="check-row">
+        <input type="checkbox" id="adminMuteExpAudio" onchange="toggleAudioInputByMute('explanation')" />
+        <span>🔇 Bu izahın səsini bağla (iştirakçıya izah səsi düyməsi çıxmasın)</span>
+      </label>
 
       <label for="adminExplanation">Qısa izah (İstəyə bağlı)</label>
       <textarea id="adminExplanation" rows="2" placeholder="Cavabdan sonra görünəcək qısa izahı yazın..."></textarea>
@@ -1642,10 +1681,63 @@
       if (!q) return;
       const src = kind === "explanation" ? q.explanationAudio : q.questionAudio;
       if (!src) {
-        alert("Bu sual üçün səs faylı təyin edilməyib.");
+        alert("Bu hissə üçün səs bağlıdır və ya fayl təyin edilməyib.");
         return;
       }
       playAudioSource(src, `admin_${editorTarget}_${kind}_${idx}`);
+    }
+
+    function toggleAudioMuteQuick(idx) {
+      const list = getActiveDraftList();
+      const q = list[idx];
+      if (!q) return;
+      const hasAnyAudio = Boolean(q.questionAudio || q.explanationAudio);
+      if (hasAnyAudio) {
+        q.questionAudio = "";
+        q.explanationAudio = "";
+      } else {
+        q.questionAudio = `./sual${idx + 1}.mp3`;
+        q.explanationAudio = `./izah${idx + 1}.mp3`;
+      }
+      if (editingQIndex === idx) {
+        document.getElementById("adminAudioPath").value = q.questionAudio || "";
+        document.getElementById("adminExpAudioPath").value = q.explanationAudio || "";
+        document.getElementById("adminMuteQuestionAudio").checked = !q.questionAudio;
+        document.getElementById("adminMuteExpAudio").checked = !q.explanationAudio;
+      }
+      renderDraftQuestions();
+    }
+
+    function syncMuteFromAudioInput(kind) {
+      if (kind === "question") {
+        const val = document.getElementById("adminAudioPath").value.trim();
+        document.getElementById("adminMuteQuestionAudio").checked = !val;
+      } else {
+        const val = document.getElementById("adminExpAudioPath").value.trim();
+        document.getElementById("adminMuteExpAudio").checked = !val;
+      }
+    }
+
+    function toggleAudioInputByMute(kind) {
+      if (kind === "question") {
+        const muted = document.getElementById("adminMuteQuestionAudio").checked;
+        const input = document.getElementById("adminAudioPath");
+        if (muted) {
+          input.value = "";
+        } else if (!input.value.trim()) {
+          const idx = editingQIndex >= 0 ? editingQIndex : getActiveDraftList().length;
+          input.value = `./sual${idx + 1}.mp3`;
+        }
+      } else {
+        const muted = document.getElementById("adminMuteExpAudio").checked;
+        const input = document.getElementById("adminExpAudioPath");
+        if (muted) {
+          input.value = "";
+        } else if (!input.value.trim()) {
+          const idx = editingQIndex >= 0 ? editingQIndex : getActiveDraftList().length;
+          input.value = `./izah${idx + 1}.mp3`;
+        }
+      }
     }
 
     function toggleQuestionAudio() {
@@ -1888,6 +1980,8 @@
       document.getElementById("adminCorrect").value = "0";
       document.getElementById("adminAudioPath").value = "";
       document.getElementById("adminExpAudioPath").value = "";
+      document.getElementById("adminMuteQuestionAudio").checked = false;
+      document.getElementById("adminMuteExpAudio").checked = false;
       document.getElementById("adminExplanation").value = "";
     }
 
@@ -1927,14 +2021,22 @@
         const expBadge = q.explanation
           ? ` <span style="color:#7ee0b3; font-size:0.78rem;">(İzahlı)</span>`
           : "";
+        const mutedBadge = (!q.questionAudio && !q.explanationAudio)
+          ? ` <span style="color:#ff9c92; font-size:0.78rem;">(Səssiz)</span>`
+          : (!q.questionAudio
+            ? ` <span style="color:#c9a266; font-size:0.78rem;">(Sual səssiz)</span>`
+            : (!q.explanationAudio ? ` <span style="color:#c9a266; font-size:0.78rem;">(İzah səssiz)</span>` : ""));
+        const hasAnyAudio = Boolean(q.questionAudio || q.explanationAudio);
+
         row.innerHTML = `
           <div>
             <strong>${idx + 1}.</strong> ${escapeHtml(q.question)}
-            <span style="color:#c9a266; font-size:0.82rem;"> [${LETTERS[q.correct] || "A"}]</span>${expBadge}
+            <span style="color:#c9a266; font-size:0.82rem;"> [${LETTERS[q.correct] || "A"}]</span>${expBadge}${mutedBadge}
           </div>
           <div class="q-item-actions">
             ${q.questionAudio ? `<button type="button" class="btn-small" onclick="testAdminAudio(${idx}, 'question')">🔊 Sual</button>` : ""}
             ${q.explanationAudio ? `<button type="button" class="btn-small" onclick="testAdminAudio(${idx}, 'explanation')">🔊 İzah</button>` : ""}
+            <button type="button" class="btn-small-mute" onclick="toggleAudioMuteQuick(${idx})">${hasAnyAudio ? "🔇 Səsi bağla" : "🔊 Səsi aç"}</button>
             <button type="button" class="btn-small" onclick="editQuestion(${idx})">Dəyiş</button>
             <button type="button" class="btn-small-del" onclick="deleteQuestion(${idx})">Sil</button>
           </div>
@@ -1953,6 +2055,8 @@
       ];
       const correct = parseInt(document.getElementById("adminCorrect").value, 10) || 0;
       const explanation = document.getElementById("adminExplanation").value.trim();
+      const muteQ = document.getElementById("adminMuteQuestionAudio").checked;
+      const muteE = document.getElementById("adminMuteExpAudio").checked;
       const rawQAudio = document.getElementById("adminAudioPath").value.trim();
       const rawEAudio = document.getElementById("adminExpAudioPath").value.trim();
 
@@ -1961,8 +2065,12 @@
       }
 
       const nextNum = targetIdx + 1;
-      const questionAudio = rawQAudio || (prevQ ? prevQ.questionAudio : `./sual${nextNum}.mp3`);
-      const explanationAudio = rawEAudio || (prevQ ? prevQ.explanationAudio : `./izah${nextNum}.mp3`);
+      const questionAudio = muteQ
+        ? ""
+        : (rawQAudio || (prevQ && prevQ.questionAudio ? prevQ.questionAudio : (prevQ ? "" : `./sual${nextNum}.mp3`)));
+      const explanationAudio = muteE
+        ? ""
+        : (rawEAudio || (prevQ && prevQ.explanationAudio ? prevQ.explanationAudio : (prevQ ? "" : `./izah${nextNum}.mp3`)));
 
       return {
         question: qText,
@@ -2012,6 +2120,8 @@
       document.getElementById("adminCorrect").value = String(q.correct ?? 0);
       document.getElementById("adminAudioPath").value = q.questionAudio || "";
       document.getElementById("adminExpAudioPath").value = q.explanationAudio || "";
+      document.getElementById("adminMuteQuestionAudio").checked = !q.questionAudio;
+      document.getElementById("adminMuteExpAudio").checked = !q.explanationAudio;
       document.getElementById("adminExplanation").value = q.explanation || "";
     }
 
