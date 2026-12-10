@@ -190,8 +190,19 @@
       cursor: pointer;
     }
 
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .msg-ok {
       color: #7ee0b3;
+      font-size: 0.86rem;
+      margin-top: 8px;
+    }
+
+    .msg-err {
+      color: #ff9c92;
       font-size: 0.86rem;
       margin-top: 8px;
     }
@@ -243,12 +254,14 @@
       <label for="inputAdvice">Həftəlik əməli tövsiyə</label>
       <textarea id="inputAdvice" style="min-height: 70px;"></textarea>
 
-      <button class="btn-primary" type="button" onclick="saveSermon()">Yadda saxla</button>
-      <div id="saveNotice" class="msg-ok hidden">✓ Xülasə yadda saxlanıldı.</div>
+      <button class="btn-primary" type="button" id="saveSermonBtn" onclick="saveSermon()">Yadda saxla</button>
+      <div id="saveNotice" class="msg-ok hidden"></div>
     </section>
   </div>
 
   <script>
+    const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
+    const SERMON_PATH = "fridaySermon";
     const SERMON_KEY = "resulullah_friday_sermon_v1";
 
     const defaultSermon = {
@@ -258,26 +271,58 @@
       advice: "Bu həftə söz və davranışlarımızda səmimiyyəti, ətrafımızdakılara qarşı mərhəməti və üzərimizə düşən məsuliyyəti diqqətdə saxlayaq."
     };
 
-    function loadSermon() {
+    function normalizeSermon(rawObj) {
+      if (!rawObj || typeof rawObj !== "object") return { ...defaultSermon };
+      return {
+        topic: String(rawObj.topic || "").trim() || defaultSermon.topic,
+        date: String(rawObj.date || "").trim() || defaultSermon.date,
+        summary: String(rawObj.summary || "").trim() || defaultSermon.summary,
+        advice: String(rawObj.advice || "").trim() || defaultSermon.advice
+      };
+    }
+
+    function loadLocalSermon() {
       try {
         const raw = localStorage.getItem(SERMON_KEY);
-        return raw ? { ...defaultSermon, ...JSON.parse(raw) } : { ...defaultSermon };
+        return raw ? normalizeSermon(JSON.parse(raw)) : { ...defaultSermon };
       } catch {
         return { ...defaultSermon };
       }
     }
 
-    function renderSermon() {
-      const data = loadSermon();
-      document.getElementById("displayTopic").textContent = data.topic;
-      document.getElementById("displayDate").textContent = data.date;
-      document.getElementById("displaySummary").textContent = data.summary;
-      document.getElementById("displayAdvice").textContent = data.advice;
+    function saveLocalSermon(data) {
+      try {
+        localStorage.setItem(SERMON_KEY, JSON.stringify(data));
+      } catch {}
+    }
 
-      document.getElementById("inputTopic").value = data.topic;
-      document.getElementById("inputDate").value = data.date;
-      document.getElementById("inputSummary").value = data.summary;
-      document.getElementById("inputAdvice").value = data.advice;
+    function applySermonToUi(data) {
+      const clean = normalizeSermon(data);
+      document.getElementById("displayTopic").textContent = clean.topic;
+      document.getElementById("displayDate").textContent = clean.date;
+      document.getElementById("displaySummary").textContent = clean.summary;
+      document.getElementById("displayAdvice").textContent = clean.advice;
+
+      document.getElementById("inputTopic").value = clean.topic;
+      document.getElementById("inputDate").value = clean.date;
+      document.getElementById("inputSummary").value = clean.summary;
+      document.getElementById("inputAdvice").value = clean.advice;
+    }
+
+    async function fetchRemoteSermon() {
+      const res = await fetch(`${DB_URL}/${SERMON_PATH}.json`, { cache: "no-store" });
+      if (!res.ok) throw new Error("Firebase oxuma xətası");
+      const data = await res.json();
+      return data ? normalizeSermon(data) : null;
+    }
+
+    async function pushRemoteSermon(data) {
+      const res = await fetch(`${DB_URL}/${SERMON_PATH}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+      if (!res.ok) throw new Error("Firebase yazma xətası");
     }
 
     function toggleSermonEditor() {
@@ -285,19 +330,50 @@
       document.getElementById("saveNotice").classList.add("hidden");
     }
 
-    function saveSermon() {
-      const updated = {
-        topic: document.getElementById("inputTopic").value.trim() || defaultSermon.topic,
-        date: document.getElementById("inputDate").value.trim() || defaultSermon.date,
-        summary: document.getElementById("inputSummary").value.trim() || defaultSermon.summary,
-        advice: document.getElementById("inputAdvice").value.trim() || defaultSermon.advice
-      };
-      localStorage.setItem(SERMON_KEY, JSON.stringify(updated));
-      renderSermon();
-      document.getElementById("saveNotice").classList.remove("hidden");
+    async function saveSermon() {
+      const btn = document.getElementById("saveSermonBtn");
+      const notice = document.getElementById("saveNotice");
+      notice.classList.remove("msg-ok", "msg-err");
+      notice.classList.add("hidden");
+
+      const updated = normalizeSermon({
+        topic: document.getElementById("inputTopic").value,
+        date: document.getElementById("inputDate").value,
+        summary: document.getElementById("inputSummary").value,
+        advice: document.getElementById("inputAdvice").value
+      });
+
+      saveLocalSermon(updated);
+      applySermonToUi(updated);
+
+      btn.disabled = true;
+      try {
+        await pushRemoteSermon(updated);
+        notice.textContent = "✓ Xülasə Firebase bazasına yazıldı — bütün cihazlarda görünəcək.";
+        notice.classList.add("msg-ok");
+        notice.classList.remove("hidden");
+      } catch {
+        notice.textContent = "✕ Firebase-ə yazıla bilmədi (yalnız bu cihazda saxlandı). Firebase Rules icazələrini yoxlayın.";
+        notice.classList.add("msg-err");
+        notice.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+      }
     }
 
-    renderSermon();
+    async function initSermonPage() {
+      const localData = loadLocalSermon();
+      applySermonToUi(localData);
+      try {
+        const remoteData = await fetchRemoteSermon();
+        if (remoteData) {
+          saveLocalSermon(remoteData);
+          applySermonToUi(remoteData);
+        }
+      } catch {}
+    }
+
+    initSermonPage();
   </script>
 </body>
 </html>
