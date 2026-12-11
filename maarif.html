@@ -697,7 +697,7 @@
 
       <div class="info-box">
         <h2>Xoş gəlmisiniz!</h2>
-        <p>Yarışmada iştirak etmək üçün ad və soyadınızı daxil edin. Hər sual toplusunda bir adla yalnız bir dəfə iştirak etmək mümkündür; yarışma hər gün təyin olunmuş vaxtda avtomatik bağlanır. Xallar 1 aylıq dövr üzrə toplanır və qaliblər ayın son cümə günü elan olunur.</p>
+        <p>Yarışmada iştirak etmək üçün ad və soyadınızı tam daxil edin (təkcə ad yazmaq olmaz). Hər sual toplusunda bir adla yalnız bir dəfə iştirak etmək mümkündür; yarışma hər gün təyin olunmuş vaxtda avtomatik bağlanır. Xallar 1 aylıq dövr üzrə toplanır və qaliblər ayın son cümə günü elan olunur.</p>
       </div>
 
       <div class="stats-row">
@@ -711,7 +711,7 @@
         </div>
       </div>
 
-      <label for="playerName">Ad və Soyadınız</label>
+      <label for="playerName">Ad və Soyadınız (məcburi)</label>
       <input type="text" id="playerName" placeholder="Məsələn: Mirkazım Kazımlı" />
       <div id="homeErr" class="msg-err hidden"></div>
       <button class="btn-primary" type="button" id="startBtn" onclick="startQuiz()">Yarışmaya başla</button>
@@ -895,6 +895,7 @@
     const STORAGE_CONFIG_KEY = "resulullah_klub_config_v30";
     const STORAGE_SCORES_KEY = "resulullah_klub_scores_v19";
     const STORAGE_AUTH_KEY = "resulullah_klub_auth_session_v1";
+    const STORAGE_IDENTITY_KEY = "resulullah_maarif_identity_v1";
     const LETTERS = ["A", "B", "C", "D"];
     const MAINTENANCE_BANNER_TEXT = "Əziz iştirakçılar, yarışma sualları və səslər yenilənir. Bu, texniki səbəblərə görə bir qədər vaxt apara bilər. Məclislər, elanlar və cüzlər bölmələri aktivdir.";
 
@@ -1237,11 +1238,112 @@
       goHome();
     }
 
-    function normalizeName(name) {
-      return String(name || "")
-        .trim()
+    function cleanSpaces(str) {
+      return String(str || "").trim().replace(/\s+/g, " ");
+    }
+
+    // Ad və soyad məcburiyyəti: ən azı 2 söz (hər biri ən azı 2 hərf)
+    function validateFullName(rawName) {
+      const cleaned = cleanSpaces(rawName);
+      if (!cleaned) {
+        return { ok: false, error: "Zəhmət olmasa ad və soyadınızı daxil edin." };
+      }
+      const words = cleaned.split(" ").filter(w => w.length >= 2);
+      if (words.length < 2) {
+        return {
+          ok: false,
+          error: "Təkcə ad yazmaq olmaz. Ad və soyadınızı tam daxil edin (məsələn: Mirkazım Kazımlı)."
+        };
+      }
+      return { ok: true, value: cleaned };
+    }
+
+    // Hərf/ yazı fərqlərini eyni kökə gətirən normallaşdırma
+    function canonicalNameKey(name) {
+      const charMap = {
+        "ə": "e",
+        "ı": "i",
+        "ö": "o",
+        "ü": "u",
+        "ğ": "g",
+        "ş": "s",
+        "ç": "c"
+      };
+      return cleanSpaces(name)
+        .toLocaleLowerCase("az")
+        .split("")
+        .map(ch => charMap[ch] || ch)
+        .join("")
+        .replace(/[^a-z0-9\s]/g, "")
         .replace(/\s+/g, " ")
-        .toLocaleLowerCase("az");
+        .trim();
+    }
+
+    // Söz sırası fərqini də tutan kimlik imzası
+    function sortedNameSignature(name) {
+      const canon = canonicalNameKey(name);
+      if (!canon) return "";
+      return canon.split(" ").filter(Boolean).sort().join("|");
+    }
+
+    function normalizeName(name) {
+      return canonicalNameKey(name);
+    }
+
+    function loadSavedIdentity() {
+      try {
+        const raw = localStorage.getItem(STORAGE_IDENTITY_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveBoundIdentity(fullName) {
+      const record = {
+        displayName: fullName,
+        exactKey: canonicalNameKey(fullName),
+        sigKey: sortedNameSignature(fullName)
+      };
+      try {
+        localStorage.setItem(STORAGE_IDENTITY_KEY, JSON.stringify(record));
+      } catch {}
+      return record;
+    }
+
+    // Ad/soyadda dəyişiklik edib başqa adla/dəyişilmiş yazılışla girməyə icazə vermir
+    function verifyIdentityGuard(rawName, allowFirstBind = true) {
+      const check = validateFullName(rawName);
+      if (!check.ok) {
+        return { ok: false, error: check.error };
+      }
+
+      const currentExact = canonicalNameKey(check.value);
+      const currentSig = sortedNameSignature(check.value);
+      const saved = loadSavedIdentity();
+
+      if (saved && saved.sigKey) {
+        if (currentSig !== saved.sigKey) {
+          return {
+            ok: false,
+            error: `Ad və ya soyadınızda dəyişiklik aşkarlandı. Bu cihazda "${saved.displayName}" adı ilə qeyd olunmusunuz; başqa ad və ya soyadla daxil olmağa icazə verilmir.`
+          };
+        }
+        if (currentExact !== saved.exactKey) {
+          return {
+            ok: false,
+            error: `Ad və soyadınızda yazılış dəyişikliyi aşkarlandı. Zəhmət olmasa əvvəl qeyd olunan "${saved.displayName}" yazılışından istifadə edin.`
+          };
+        }
+        return { ok: true, name: saved.displayName };
+      }
+
+      if (!allowFirstBind) {
+        return { ok: false, error: "İştirakçı kimliyi təsdiqlənməyib." };
+      }
+
+      const created = saveBoundIdentity(check.value);
+      return { ok: true, name: created.displayName };
     }
 
     function parseTimeToMinutes(hhmm) {
@@ -1546,19 +1648,24 @@
         }
 
         const nameInput = document.getElementById("playerName");
-        let rawName = nameInput.value.trim().replace(/\s+/g, " ");
+        let rawName = cleanSpaces(nameInput.value);
         if (!rawName && adminCanTest) {
           rawName = "İdarəçi Yoxlama";
         }
-        if (!rawName) {
-          errEl.textContent = "Zəhmət olmasa ad və soyadınızı yazın.";
-          errEl.classList.remove("hidden");
-          startBtn.disabled = false;
-          nameInput.focus();
-          return;
-        }
 
         const testMode = adminCanTest;
+        if (!testMode) {
+          const idCheck = verifyIdentityGuard(rawName, true);
+          if (!idCheck.ok) {
+            errEl.textContent = idCheck.error;
+            errEl.classList.remove("hidden");
+            startBtn.disabled = false;
+            nameInput.focus();
+            return;
+          }
+          rawName = idCheck.name;
+        }
+
         const normName = normalizeName(rawName);
         const activeQuizId = config.quizId || "tur_aktiv_001";
 
@@ -2288,7 +2395,7 @@
     function buildCumulativeRows(scores) {
       const map = new Map();
       scores.forEach(item => {
-        const display = String(item.name || "").trim().replace(/\s+/g, " ");
+        const display = cleanSpaces(item.name);
         const norm = normalizeName(display);
         if (!norm) return;
         const pts = Number(item.score) || 0;
