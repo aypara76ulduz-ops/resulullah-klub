@@ -47,13 +47,7 @@
       margin-bottom: 14px;
     }
 
-    .nav-group {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .nav-link, .edit-btn, .small-btn {
+    .back-link, .edit-btn, .small-btn {
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -66,15 +60,15 @@
       transition: 0.2s;
     }
 
-    .nav-link {
-      background: linear-gradient(135deg, #163d2d, #0d241b);
-      color: #ebd0a2;
-      border: 1px solid #3c7a5e;
+    .back-link {
+      background: var(--card-2);
+      color: var(--gold);
+      border: 1px solid var(--border);
     }
 
-    .nav-link:hover {
-      background: linear-gradient(135deg, #1f523d, #133326);
-      border-color: #ebd0a2;
+    .back-link:hover {
+      border-color: var(--gold-soft);
+      background: rgba(230, 195, 140, 0.12);
     }
 
     .edit-btn {
@@ -246,11 +240,7 @@
 <body>
   <div class="container">
     <div class="top-bar">
-      <div class="nav-group">
-        <a class="nav-link" href="./maarif.html">🎓 Maarif ocağı</a>
-        <a class="nav-link" href="./xetm.html">📖 Xətm lövhəsi</a>
-        <a class="nav-link" href="./elanlar.html">📢 Məclislər və Elanlar</a>
-      </div>
+      <a class="back-link" href="./index.html">← Əsas menyu</a>
       <button class="edit-btn" type="button" onclick="handleEditButtonClick()">✏️ Xülasəni yenilə</button>
     </div>
 
