@@ -541,7 +541,7 @@
 
       <div class="form-row">
         <div>
-          <label for="readerName">Ad və Soyadınız</label>
+          <label for="readerName">Ad və Soyadınız (məcburi)</label>
           <input type="text" id="readerName" placeholder="Məsələn: Mirkazım Kazımlı" />
         </div>
         <div>
@@ -655,11 +655,54 @@
       );
     }
 
-    function normalizeName(str) {
+    function cleanWhitespace(str) {
       return String(str || "")
         .trim()
+        .replace(/\s+/g, " ");
+    }
+
+    // Ad və soyad məcburiyyəti: ən azı iki ayrı söz (hər biri ən azı 2 hərf)
+    function validateFullName(rawStr) {
+      const cleaned = cleanWhitespace(rawStr);
+      if (!cleaned) {
+        return { ok: false, message: "Zəhmət olmasa ad və soyadınızı yazın." };
+      }
+      const parts = cleaned.split(" ").filter(p => p.length >= 2);
+      if (parts.length < 2) {
+        return {
+          ok: false,
+          message: "Təkcə ad yazmaq olmaz. Ad və soyadınızı tam daxil edin (məsələn: Mirkazım Kazımlı)."
+        };
+      }
+      return { ok: true, value: cleaned };
+    }
+
+    // Ad/soyaddakı kiçik dəyişiklikləri (hərf/boşluq/əvəzləmə) tutmaq üçün normallaşdırma
+    function canonicalNameKey(str) {
+      const map = {
+        "ə": "e",
+        "ı": "i",
+        "ö": "o",
+        "ü": "u",
+        "ğ": "g",
+        "ş": "s",
+        "ç": "c"
+      };
+      return cleanWhitespace(str)
+        .toLocaleLowerCase("az")
+        .split("")
+        .map(ch => map[ch] || ch)
+        .join("")
+        .replace(/[^a-z0-9\s]/g, "")
         .replace(/\s+/g, " ")
-        .toLocaleLowerCase("az");
+        .trim();
+    }
+
+    // Söz sırası fərqi olsa belə (Ad Soyad / Soyad Ad) eyni şəxsi tanımaq üçün
+    function sortedIdentitySignature(str) {
+      const canon = canonicalNameKey(str);
+      if (!canon) return "";
+      return canon.split(" ").filter(Boolean).sort().join("|");
     }
 
     function parseDeadlineDate(str) {
@@ -1070,15 +1113,22 @@
       }
 
       const nameInput = document.getElementById("readerName");
-      const name = nameInput.value.trim().replace(/\s+/g, " ");
-      if (!name) {
-        showErr("Cüz götürmək üçün zəhmət olmasa ad və soyadınızı yazın.");
+      const check = validateFullName(nameInput.value);
+      if (!check.ok) {
+        showErr(check.message);
         nameInput.focus();
         return;
       }
 
+      const name = check.value;
       const dedication = document.getElementById("readerDedicationSelect").value || GENERAL_INTENTION;
-      khatm.juz[key] = { name, dedication, done: false };
+      khatm.juz[key] = {
+        name,
+        dedication,
+        done: false,
+        nameKey: canonicalNameKey(name)
+      };
+
       const saved = await persistPublicJuzChange();
       if (saved) {
         showOk(`✓ ${key}-ci cüz "${name}" adına qeyd olundu.`);
@@ -1096,13 +1146,34 @@
       const current = khatm.juz[key];
       if (!current || !current.name) return;
 
-      const typedName = document.getElementById("readerName").value.trim().replace(/\s+/g, " ");
       const isAdmin = isAuthorizedAdmin(currentUser);
-      const isSameReader = typedName && normalizeName(typedName) === normalizeName(current.name);
+      if (!isAdmin) {
+        const nameInput = document.getElementById("readerName");
+        const check = validateFullName(nameInput.value);
+        if (!check.ok) {
+          showErr(check.message);
+          nameInput.focus();
+          return;
+        }
 
-      if (!isAdmin && !isSameReader) {
-        showErr(`Bu cüzü "${current.name}" götürüb. Tamamlamaq üçün "Ad və Soyadınız" xanasına "${current.name}" yazın (və ya idarəçi daxil olsun).`);
-        return;
+        const typedCanon = canonicalNameKey(check.value);
+        const holderCanon = current.nameKey || canonicalNameKey(current.name);
+        const typedSig = sortedIdentitySignature(check.value);
+        const holderSig = sortedIdentitySignature(current.name);
+
+        // Dəqiq uyğunluq və ya ad-soyadda kiçik dəyişiklik aşkarlanarsa icazə verilmir
+        if (typedCanon !== holderCanon) {
+          if (typedSig && holderSig && typedSig === holderSig) {
+            showErr(
+              `Ad və soyadınızda dəyişiklik aşkarlandı. Bu cüz "${current.name}" adına qeyd olunub; eyni yazılışla daxil olun.`
+            );
+          } else {
+            showErr(
+              `Bu cüzü "${current.name}" götürüb. Ad və soyadınızda dəyişiklik edib başqasının cüzünü tamamlamaq mümkün deyil.`
+            );
+          }
+          return;
+        }
       }
 
       khatm.juz[key] = { ...current, done: true };
