@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rəsulullah Məscidi — Məclislər və Elanlar</title>
+  <title>Rəsulullah Məscidi — Elanlar</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#081510" />
   <style>
     :root {
       --bg: #081510;
@@ -14,7 +16,6 @@
       --gold-soft: #c9a76e;
       --text: #f3f7f4;
       --muted: #a6bdb2;
-      --ok: #2e7d5b;
       --urgent-bg: rgba(158, 59, 51, 0.22);
       --urgent-border: rgba(255, 130, 118, 0.45);
     }
@@ -100,12 +101,6 @@
       margin-bottom: 12px;
     }
 
-    h3 {
-      font-size: 0.98rem;
-      color: var(--gold);
-      margin-bottom: 8px;
-    }
-
     .subtitle {
       text-align: center;
       color: var(--muted);
@@ -113,94 +108,10 @@
       margin-bottom: 16px;
     }
 
-    .section-tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .tab-btn {
-      background: var(--card-2);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 15px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .tab-btn.active {
-      background: linear-gradient(135deg, rgba(235, 208, 162, 0.24), rgba(46, 125, 91, 0.35));
-      color: var(--gold);
-      border-color: var(--gold);
-    }
-
     .item-grid {
       display: grid;
       grid-template-columns: 1fr;
       gap: 12px;
-    }
-
-    .majlis-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
-    }
-
-    .majlis-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-
-    .majlis-title {
-      font-size: 1.04rem;
-      font-weight: 700;
-      color: var(--gold);
-    }
-
-    .type-pill {
-      font-size: 0.75rem;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: rgba(235, 208, 162, 0.14);
-      color: var(--gold);
-      border: 1px solid rgba(235, 208, 162, 0.35);
-    }
-
-    .majlis-meta {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px 12px;
-      background: #0b1c15;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .majlis-meta span strong {
-      color: var(--gold);
-      display: block;
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 2px;
-    }
-
-    .majlis-note {
-      font-size: 0.9rem;
-      color: var(--text);
     }
 
     .notice-card {
@@ -246,6 +157,12 @@
       margin-right: 6px;
     }
 
+    .notice-text {
+      font-size: 0.92rem;
+      color: var(--text);
+      white-space: pre-line;
+    }
+
     .empty-box {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -254,12 +171,6 @@
       text-align: center;
       color: var(--muted);
       font-size: 0.9rem;
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
     }
 
     label {
@@ -273,8 +184,7 @@
     input[type="text"],
     input[type="email"],
     input[type="password"],
-    textarea,
-    select {
+    textarea {
       width: 100%;
       background: #091812;
       border: 1px solid var(--border);
@@ -286,8 +196,7 @@
     }
 
     input:focus,
-    textarea:focus,
-    select:focus {
+    textarea:focus {
       outline: none;
       border-color: var(--gold);
     }
@@ -344,16 +253,6 @@
       font-size: 0.85rem;
     }
 
-    .btn-small {
-      background: var(--card-2);
-      color: var(--gold);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 5px 9px;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
-
     .btn-small-del {
       background: rgba(158, 59, 51, 0.22);
       color: #ffb4ac;
@@ -379,12 +278,6 @@
     .hidden {
       display: none !important;
     }
-
-    @media (max-width: 640px) {
-      .form-row, .majlis-meta {
-        grid-template-columns: 1fr;
-      }
-    }
   </style>
 </head>
 <body>
@@ -395,31 +288,14 @@
     </div>
 
     <section class="card">
-      <div class="badge">✦ Məclislər və Elanlar ✦</div>
+      <div class="badge">✦ Elanlar ✦</div>
       <h1>Rəsulullah Məscidi</h1>
-      <p class="subtitle">Məclislər və Elanlar Lövhəsi</p>
-
-      <div class="section-tabs">
-        <button type="button" class="tab-btn active" id="tabAll" onclick="setFilterTab('all')">Hamısı</button>
-        <button type="button" class="tab-btn" id="tabMajlis" onclick="setFilterTab('majlis')">Məclislər</button>
-        <button type="button" class="tab-btn" id="tabNotices" onclick="setFilterTab('notices')">Elanlar</button>
-      </div>
-
-      <div id="majlisSection">
-        <h2>Məclislər</h2>
-        <div class="item-grid" id="majlisList"></div>
-      </div>
-
-      <hr id="sectionDivider" style="border: none; border-top: 1px solid var(--border); margin: 20px 0;" />
-
-      <div id="noticesSection">
-        <h2>Elanlar</h2>
-        <div class="item-grid" id="noticesList"></div>
-      </div>
+      <p class="subtitle">Elanlar Lövhəsi</p>
+      <div class="item-grid" id="noticesList"></div>
     </section>
 
     <section id="adminBox" class="card hidden">
-      <h2>Məclis və Elan İdarəetməsi</h2>
+      <h2>Elan İdarəetməsi</h2>
 
       <div id="loginStep">
         <label for="adminEmailInput">İdarəçi E-poçtu</label>
@@ -438,43 +314,6 @@
           <button type="button" class="btn-small-del" onclick="logoutAdmin()">Çıxış et</button>
         </div>
 
-        <h3>Yeni məclis əlavə et / yenilə</h3>
-
-        <div class="form-row">
-          <div>
-            <label for="majlisTitleInput">Məclisin adı / kimə aid olduğu</label>
-            <input type="text" id="majlisTitleInput" placeholder="Məsələn: Mərhum Əli bəyin üç məclisi" />
-          </div>
-          <div>
-            <label for="majlisTypeInput">Məclis növü</label>
-            <input type="text" id="majlisTypeInput" placeholder="Məsələn: Üç məclisi / Cümə axşamı / Qırxı / İl" />
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div>
-            <label for="majlisDateInput">Tarix</label>
-            <input type="text" id="majlisDateInput" placeholder="Məsələn: 10.01.2027" />
-          </div>
-          <div>
-            <label for="majlisTimeInput">Saat</label>
-            <input type="text" id="majlisTimeInput" placeholder="Məsələn: 09:00" />
-          </div>
-        </div>
-
-        <label for="majlisPlaceInput">Məkan / Ünvan</label>
-        <input type="text" id="majlisPlaceInput" placeholder="Məsələn: Güzdək qəsəbəsi, məscid / ev ünvanı" />
-
-        <label for="majlisNoteInput">Qeyd</label>
-        <textarea id="majlisNoteInput" rows="2" placeholder="Əlavə məlumat, ehsan qeydi və s..."></textarea>
-
-        <button class="btn-secondary" type="button" onclick="saveMajlisItem()">➕ Məclisi yadda saxla</button>
-        <div id="adminMajlisList"></div>
-
-        <hr style="border: none; border-top: 1px solid var(--border); margin: 20px 0;" />
-
-        <h3>Yeni elan əlavə et</h3>
-
         <label for="noticeTitleInput">Elanın başlığı</label>
         <input type="text" id="noticeTitleInput" placeholder="Məsələn: Cümə xətmi və bilik yarışması" />
 
@@ -488,7 +327,6 @@
 
         <button class="btn-secondary" type="button" onclick="addNoticeItem()">📢 Elanı əlavə et</button>
         <div id="adminNoticesList"></div>
-
         <div id="adminMsg" class="msg-ok hidden"></div>
       </div>
     </section>
@@ -523,9 +361,6 @@
       majlis: [],
       notices: []
     };
-
-    let activeTab = "all";
-    let editingMajlisId = null;
 
     function isAuthorizedAdmin(user) {
       return Boolean(
@@ -576,20 +411,6 @@
 
       const parsed = Date.parse(str);
       return Number.isFinite(parsed) ? parsed : null;
-    }
-
-    function sortMajlisOldestFirst(list) {
-      return [...list].map((item, origIdx) => ({ item, origIdx })).sort((a, b) => {
-        const tsA = parseFlexibleDate(a.item.date);
-        const tsB = parseFlexibleDate(b.item.date);
-
-        if (tsA !== null && tsB !== null && tsA !== tsB) {
-          return tsA - tsB;
-        }
-        if (tsA !== null && tsB === null) return -1;
-        if (tsA === null && tsB !== null) return 1;
-        return a.origIdx - b.origIdx;
-      }).map(entry => entry.item);
     }
 
     function sortNoticesOldestFirst(list) {
@@ -677,7 +498,7 @@
         localStorage.setItem(LOCAL_KEY, JSON.stringify(boardData));
         renderBoard();
         if (!document.getElementById("adminControls").classList.contains("hidden")) {
-          renderAdminLists();
+          renderAdminNotices();
         }
         return true;
       } catch {
@@ -686,72 +507,31 @@
       }
     }
 
-    function setFilterTab(tab) {
-      activeTab = tab;
-      document.getElementById("tabAll").classList.toggle("active", tab === "all");
-      document.getElementById("tabMajlis").classList.toggle("active", tab === "majlis");
-      document.getElementById("tabNotices").classList.toggle("active", tab === "notices");
-
-      const majlisSec = document.getElementById("majlisSection");
-      const noticesSec = document.getElementById("noticesSection");
-      const divider = document.getElementById("sectionDivider");
-
-      majlisSec.classList.toggle("hidden", tab === "notices");
-      noticesSec.classList.toggle("hidden", tab === "majlis");
-      divider.classList.toggle("hidden", tab !== "all");
-    }
-
     function renderBoard() {
-      const orderedMajlis = sortMajlisOldestFirst(boardData.majlis);
       const orderedNotices = sortNoticesOldestFirst(boardData.notices);
-
-      const majlisEl = document.getElementById("majlisList");
-      majlisEl.innerHTML = "";
-
-      if (!orderedMajlis.length) {
-        majlisEl.innerHTML = `<div class="empty-box">Hazırda qeyd olunmuş məclis yoxdur.</div>`;
-      } else {
-        orderedMajlis.forEach(item => {
-          const card = document.createElement("div");
-          card.className = "majlis-card";
-          card.innerHTML = `
-            <div class="majlis-top">
-              <div class="majlis-title">${escapeHtml(item.title)}</div>
-              ${item.type ? `<span class="type-pill">${escapeHtml(item.type)}</span>` : ""}
-            </div>
-            <div class="majlis-meta">
-              <span><strong>Tarix</strong>${escapeHtml(item.date || "—")}</span>
-              <span><strong>Saat</strong>${escapeHtml(item.time || "—")}</span>
-              <span><strong>Məkan / Ünvan</strong>${escapeHtml(item.place || "—")}</span>
-            </div>
-            <div class="majlis-note"><strong style="color:var(--gold-soft);">Qeyd:</strong> ${escapeHtml(item.note || "—")}</div>
-          `;
-          majlisEl.appendChild(card);
-        });
-      }
-
       const noticesEl = document.getElementById("noticesList");
       noticesEl.innerHTML = "";
 
       if (!orderedNotices.length) {
         noticesEl.innerHTML = `<div class="empty-box">Hazırda yeni elan yoxdur.</div>`;
-      } else {
-        orderedNotices.forEach(item => {
-          const card = document.createElement("div");
-          card.className = `notice-card ${item.urgent ? "urgent" : ""}`;
-          card.innerHTML = `
-            <div class="notice-header">
-              <div class="notice-title">
-                ${item.urgent ? `<span class="urgent-tag">VACİB</span>` : ""}
-                ${escapeHtml(item.title)}
-              </div>
-              <div class="notice-date">${escapeHtml(item.createdAt || "")}</div>
-            </div>
-            <div class="majlis-note">${escapeHtml(item.text || "")}</div>
-          `;
-          noticesEl.appendChild(card);
-        });
+        return;
       }
+
+      orderedNotices.forEach(item => {
+        const card = document.createElement("div");
+        card.className = `notice-card ${item.urgent ? "urgent" : ""}`;
+        card.innerHTML = `
+          <div class="notice-header">
+            <div class="notice-title">
+              ${item.urgent ? `<span class="urgent-tag">VACİB</span>` : ""}
+              ${escapeHtml(item.title)}
+            </div>
+            <div class="notice-date">${escapeHtml(item.createdAt || "")}</div>
+          </div>
+          <div class="notice-text">${escapeHtml(item.text || "")}</div>
+        `;
+        noticesEl.appendChild(card);
+      });
     }
 
     function toggleAdminBox() {
@@ -795,82 +575,6 @@
     async function logoutAdmin() {
       clearLoginErr();
       await signOut(auth);
-    }
-
-    function clearMajlisForm() {
-      editingMajlisId = null;
-      document.getElementById("majlisTitleInput").value = "";
-      document.getElementById("majlisTypeInput").value = "";
-      document.getElementById("majlisDateInput").value = "";
-      document.getElementById("majlisTimeInput").value = "";
-      document.getElementById("majlisPlaceInput").value = "";
-      document.getElementById("majlisNoteInput").value = "";
-    }
-
-    async function saveMajlisItem() {
-      const title = document.getElementById("majlisTitleInput").value.trim();
-      if (!title) {
-        alert("Zəhmət olmasa məclisin adını yazın.");
-        return;
-      }
-
-      const prevMajlis = [...boardData.majlis];
-      const prevEditingId = editingMajlisId;
-
-      const entry = {
-        id: editingMajlisId || ("m_" + Date.now().toString(36)),
-        title,
-        type: document.getElementById("majlisTypeInput").value.trim(),
-        date: document.getElementById("majlisDateInput").value.trim(),
-        time: document.getElementById("majlisTimeInput").value.trim(),
-        place: document.getElementById("majlisPlaceInput").value.trim(),
-        note: document.getElementById("majlisNoteInput").value.trim()
-      };
-
-      if (editingMajlisId) {
-        const idx = boardData.majlis.findIndex(x => x.id === editingMajlisId);
-        if (idx >= 0) {
-          boardData.majlis[idx] = entry;
-        } else {
-          boardData.majlis.push(entry);
-        }
-      } else {
-        boardData.majlis.push(entry);
-      }
-
-      const saved = await saveBoard();
-      if (saved) {
-        clearMajlisForm();
-        showAdminMsg("✓ Məclis məlumatı yadda saxlanıldı.");
-      } else {
-        boardData.majlis = prevMajlis;
-        editingMajlisId = prevEditingId;
-      }
-    }
-
-    function editMajlisItem(id) {
-      const item = boardData.majlis.find(x => x.id === id);
-      if (!item) return;
-      editingMajlisId = item.id;
-      document.getElementById("majlisTitleInput").value = item.title || "";
-      document.getElementById("majlisTypeInput").value = item.type || "";
-      document.getElementById("majlisDateInput").value = item.date || "";
-      document.getElementById("majlisTimeInput").value = item.time || "";
-      document.getElementById("majlisPlaceInput").value = item.place || "";
-      document.getElementById("majlisNoteInput").value = item.note || "";
-    }
-
-    async function deleteMajlisItem(id) {
-      if (!confirm("Bu məclisi silmək istəyirsiniz?")) return;
-      const prevMajlis = [...boardData.majlis];
-      boardData.majlis = boardData.majlis.filter(x => x.id !== id);
-      const saved = await saveBoard();
-      if (saved) {
-        if (editingMajlisId === id) clearMajlisForm();
-        showAdminMsg("✓ Məclis silindi.");
-      } else {
-        boardData.majlis = prevMajlis;
-      }
     }
 
     async function addNoticeItem() {
@@ -918,30 +622,8 @@
       }
     }
 
-    function renderAdminLists() {
-      const orderedMajlis = sortMajlisOldestFirst(boardData.majlis);
+    function renderAdminNotices() {
       const orderedNotices = sortNoticesOldestFirst(boardData.notices);
-
-      const mList = document.getElementById("adminMajlisList");
-      mList.innerHTML = "";
-      orderedMajlis.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "admin-entry";
-        div.innerHTML = `
-          <div style="font-size:0.82rem;">
-            <strong style="color:var(--gold);">${escapeHtml(item.title)}</strong>
-            <div style="color:var(--muted);">
-              Tarix: ${escapeHtml(item.date || "—")} | Saat: ${escapeHtml(item.time || "—")} | Məkan: ${escapeHtml(item.place || "—")}
-            </div>
-          </div>
-          <div style="display:flex; gap:6px; flex-shrink:0;">
-            <button type="button" class="btn-small" onclick="editMajlisItem('${escapeHtml(item.id)}')">Dəyiş</button>
-            <button type="button" class="btn-small-del" onclick="deleteMajlisItem('${escapeHtml(item.id)}')">Sil</button>
-          </div>
-        `;
-        mList.appendChild(div);
-      });
-
       const nList = document.getElementById("adminNoticesList");
       nList.innerHTML = "";
       orderedNotices.forEach(item => {
@@ -970,7 +652,7 @@
         adminControls.classList.remove("hidden");
         loggedEmailEl.textContent = currentUser.email;
         topAdminBtn.textContent = "🔓 İdarəçi (Aktiv)";
-        renderAdminLists();
+        renderAdminNotices();
       } else {
         loginStep.classList.remove("hidden");
         adminControls.classList.add("hidden");
@@ -985,13 +667,9 @@
       }
     });
 
-    window.setFilterTab = setFilterTab;
     window.toggleAdminBox = toggleAdminBox;
     window.loginAdmin = loginAdmin;
     window.logoutAdmin = logoutAdmin;
-    window.saveMajlisItem = saveMajlisItem;
-    window.editMajlisItem = editMajlisItem;
-    window.deleteMajlisItem = deleteMajlisItem;
     window.addNoticeItem = addNoticeItem;
     window.deleteNoticeItem = deleteNoticeItem;
 
