@@ -60,20 +60,20 @@
 
     .top-bar {
       display: flex;
-      justify-content: center;
+      justify-content: space-between;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
       margin-bottom: 16px;
     }
 
-    .nav-link {
+    .back-link {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      background: linear-gradient(135deg, #163d2d, #0d241b);
-      color: #ebd0a2;
-      border: 1px solid #3c7a5e;
+      background: var(--card-2);
+      color: var(--gold);
+      border: 1px solid var(--border);
       padding: 7px 14px;
       border-radius: 999px;
       font-size: 0.85rem;
@@ -83,9 +83,9 @@
       transition: 0.2s;
     }
 
-    .nav-link:hover {
-      background: linear-gradient(135deg, #1f523d, #133326);
-      border-color: #ebd0a2;
+    .back-link:hover {
+      border-color: var(--gold-soft);
+      background: rgba(230, 195, 140, 0.12);
     }
 
     .admin-btn {
@@ -679,10 +679,7 @@
     </header>
 
     <div class="top-bar">
-      <a class="nav-link" href="./index.html">🏠 Əsas səhifə</a>
-      <a class="nav-link" href="./elanlar.html">📢 Məclislər və Elanlar</a>
-      <a class="nav-link" href="./xetm.html">📖 Xətm lövhəsi</a>
-      <a class="nav-link" href="./xutbe.html">🕌 Cümə xütbəsi</a>
+      <a class="back-link" href="./index.html">← Əsas menyu</a>
       <button class="admin-btn" type="button" onclick="openAdminModal()">🔒 İdarəçi</button>
     </div>
 
@@ -745,7 +742,7 @@
 
       <div id="reviewBox" class="review-list"></div>
 
-      <button class="btn-primary" type="button" onclick="goHome()">Maarif Ocağı səhifəsinə qayıt</button>
+      <button class="btn-primary" type="button" onclick="goHome()">Əsas səhifəyə qayıt</button>
     </section>
 
     <section id="authScreen" class="card hidden">
@@ -887,7 +884,7 @@
       </div>
 
       <button class="btn-danger" type="button" onclick="clearLeaderboard()">🗑️ Nəticələri sıfırla</button>
-      <button class="btn-secondary" type="button" onclick="goHome()">Maarif Ocağı səhifəsinə qayıt</button>
+      <button class="btn-secondary" type="button" onclick="goHome()">Əsas səhifəyə qayıt</button>
     </section>
   </div>
 
