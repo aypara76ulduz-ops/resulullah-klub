@@ -59,6 +59,36 @@
       text-transform: uppercase;
     }
 
+    .jummah-banner {
+      background: linear-gradient(135deg, rgba(230, 195, 140, 0.16), rgba(36, 27, 20, 0.96));
+      border: 1px solid var(--gold-soft);
+      border-radius: 16px;
+      padding: 15px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    .jummah-badge {
+      font-size: 0.76rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      margin-bottom: 4px;
+    }
+
+    .jummah-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .jummah-text {
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -133,6 +163,10 @@
       color: var(--muted);
     }
 
+    .hidden {
+      display: none !important;
+    }
+
     @media (max-width: 560px) {
       .menu-grid {
         grid-template-columns: 1fr;
@@ -145,6 +179,12 @@
     <header class="site-header">
       <div class="site-brand">✦ RƏSULULLAH MƏSCİDİ ✦</div>
     </header>
+
+    <div id="jummahGreetingBanner" class="jummah-banner hidden">
+      <div class="jummah-badge">✦ Mübarək Cümə Günü ✦</div>
+      <div class="jummah-title">Cüməniz mübarək olsun!</div>
+      <p class="jummah-text">Uca Allah ibadətlərinizi, dualarınızı və xeyirli əməllərinizi qəbul etsin, ailənizə bərəkət, qəlblərinizə aramlıq versin.</p>
+    </div>
 
     <main class="card">
       <h1>Rəsulullah Məscidi</h1>
@@ -184,5 +224,14 @@
       </nav>
     </main>
   </div>
+
+  <script>
+    (function initAutoJummahGreeting() {
+      const banner = document.getElementById("jummahGreetingBanner");
+      if (!banner) return;
+      const isFriday = new Date().getDay() === 5;
+      banner.classList.toggle("hidden", !isFriday);
+    })();
+  </script>
 </body>
 </html>
