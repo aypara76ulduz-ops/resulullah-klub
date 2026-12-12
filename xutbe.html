@@ -146,6 +146,21 @@
       white-space: pre-line;
     }
 
+    .advice-box {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: rgba(230, 195, 140, 0.08);
+      border-left: 3px solid var(--gold);
+      font-size: 0.92rem;
+      color: #f3e5c8;
+      white-space: pre-line;
+    }
+
+    .advice-box strong {
+      color: var(--gold);
+    }
+
     .empty-box {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -290,7 +305,7 @@
     </main>
 
     <section id="adminBox" class="card hidden">
-      <h2>Xütbə Xülasəsi İdarəetməsi</h2>
+      <h2>Xütbə Xülasəsi və Tövsiyə İdarəetməsi</h2>
 
       <div id="loginStep">
         <label for="adminEmailInput">İdarəçi E-poçtu</label>
@@ -323,8 +338,11 @@
         <label for="khutbahSummaryInput">Xütbənin xülasəsi</label>
         <textarea id="khutbahSummaryInput" rows="4" placeholder="Xütbədə toxunulan əsas mövzuları və qısa xülasəni yazın..."></textarea>
 
+        <label for="khutbahAdviceInput">Həftənin əməli tövsiyəsi</label>
+        <textarea id="khutbahAdviceInput" rows="2" placeholder="Məsələn: Bu həftə ailə üzvləri və qonşularla xoş rəftara, ehtiyacı olana kiçik də olsa kömək etməyə diqqət ayıraq."></textarea>
+
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn-secondary" type="button" onclick="saveKhutbahItem()">➕ Xülasəni yadda saxla</button>
+          <button class="btn-secondary" type="button" onclick="saveKhutbahItem()">➕ Yadda saxla</button>
           <button class="btn-secondary" type="button" onclick="clearKhutbahForm()">Formu təmizlə</button>
         </div>
 
@@ -354,6 +372,7 @@
         title: "Həftəlik Cümə Xütbəsinin Xülasəsi",
         date: "11.12.2026",
         summary: "Bu həftənin xütbəsində təqva, əməlisalehlik, ailə və cəmiyyət daxilində qarşılıqlı hörmət və mərhəmət mövzularına toxunuldu.",
+        advice: "Bu həftə ailə daxilində mehriban ünsiyyətə, sözümüzə əməl etməyə və ehtiyacı olana mənəvi/maddi dəstək olmağa çalışaq.",
         ts: 1765400000000
       }
     ];
@@ -407,12 +426,13 @@
     function normalizeList(raw) {
       if (!Array.isArray(raw)) return [];
       return raw
-        .filter(x => x && (x.title || x.summary))
+        .filter(x => x && (x.title || x.summary || x.advice))
         .map((x, idx) => ({
           id: String(x.id || ("k_" + idx)),
           title: String(x.title || "Cümə Xütbəsinin Xülasəsi").trim(),
           date: String(x.date || "").trim(),
           summary: String(x.summary || "").trim(),
+          advice: String(x.advice || "").trim(),
           ts: Number(x.ts) || (idx + 1)
         }));
     }
@@ -492,12 +512,17 @@
       ordered.forEach(item => {
         const card = document.createElement("article");
         card.className = "khutbah-item";
+        const adviceHtml = item.advice
+          ? `<div class="advice-box"><strong>Həftənin əməli tövsiyəsi:</strong> ${escapeHtml(item.advice)}</div>`
+          : "";
+
         card.innerHTML = `
           <div class="khutbah-top">
             <div class="khutbah-title">${escapeHtml(item.title)}</div>
             ${item.date ? `<div class="khutbah-date">${escapeHtml(item.date)}</div>` : ""}
           </div>
-          <div class="khutbah-body">${escapeHtml(item.summary)}</div>
+          ${item.summary ? `<div class="khutbah-body">${escapeHtml(item.summary)}</div>` : ""}
+          ${adviceHtml}
         `;
         container.appendChild(card);
       });
@@ -551,15 +576,17 @@
       document.getElementById("khutbahTitleInput").value = "";
       document.getElementById("khutbahDateInput").value = "";
       document.getElementById("khutbahSummaryInput").value = "";
+      document.getElementById("khutbahAdviceInput").value = "";
     }
 
     async function saveKhutbahItem() {
       const title = document.getElementById("khutbahTitleInput").value.trim();
       const date = document.getElementById("khutbahDateInput").value.trim();
       const summary = document.getElementById("khutbahSummaryInput").value.trim();
+      const advice = document.getElementById("khutbahAdviceInput").value.trim();
 
-      if (!summary) {
-        alert("Zəhmət olmasa xütbənin xülasəsini yazın.");
+      if (!summary && !advice) {
+        alert("Zəhmət olmasa xütbənin xülasəsini və ya həftənin əməli tövsiyəsini yazın.");
         return;
       }
 
@@ -571,6 +598,7 @@
         title: title || "Həftəlik Cümə Xütbəsinin Xülasəsi",
         date,
         summary,
+        advice,
         ts: Date.now()
       };
 
@@ -589,7 +617,7 @@
       const ok = await saveKhutbahsToDb();
       if (ok) {
         clearKhutbahForm();
-        showAdminMsg("✓ Xütbə xülasəsi yadda saxlanıldı.");
+        showAdminMsg("✓ Məlumat yadda saxlanıldı.");
       } else {
         khutbahList = prevList;
         editingId = prevEditingId;
@@ -603,17 +631,18 @@
       document.getElementById("khutbahTitleInput").value = item.title || "";
       document.getElementById("khutbahDateInput").value = item.date || "";
       document.getElementById("khutbahSummaryInput").value = item.summary || "";
+      document.getElementById("khutbahAdviceInput").value = item.advice || "";
       document.getElementById("khutbahTitleInput").focus();
     }
 
     async function deleteKhutbahItem(id) {
-      if (!confirm("Bu xütbə xülasəsini siyahıdan silmək istəyirsiniz?")) return;
+      if (!confirm("Bu qeydi siyahıdan silmək istəyirsiniz?")) return;
       const prevList = structuredClone(khutbahList);
       khutbahList = khutbahList.filter(x => x.id !== id);
       const ok = await saveKhutbahsToDb();
       if (ok) {
         if (editingId === id) clearKhutbahForm();
-        showAdminMsg("✓ Xütbə xülasəsi silindi.");
+        showAdminMsg("✓ Qeyd silindi.");
       } else {
         khutbahList = prevList;
       }
@@ -631,7 +660,8 @@
           <div style="font-size:0.84rem;">
             <strong style="color:var(--gold);">${escapeHtml(item.title)}</strong>
             ${item.date ? `<span style="color:var(--muted); margin-left:6px;">(${escapeHtml(item.date)})</span>` : ""}
-            <div style="color:var(--muted); margin-top:3px;">${escapeHtml(item.summary)}</div>
+            ${item.summary ? `<div style="color:var(--muted); margin-top:3px;">${escapeHtml(item.summary)}</div>` : ""}
+            ${item.advice ? `<div style="color:#f3e5c8; margin-top:4px;"><strong>Tövsiyə:</strong> ${escapeHtml(item.advice)}</div>` : ""}
           </div>
           <div style="display:flex; gap:6px; flex-shrink:0;">
             <button type="button" class="btn-small" onclick="editKhutbahItem('${escapeHtml(item.id)}')">Dəyiş</button>
