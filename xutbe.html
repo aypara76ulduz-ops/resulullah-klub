@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rəsulullah Məscidi — Cümə Xütbəsi</title>
+  <title>Rəsulullah Məscidi — Cümə xütbəsi</title>
+  <link rel="icon" type="image/x-icon" href="./favicon.ico" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#1b140f" />
   <style>
@@ -34,7 +35,7 @@
     }
 
     .container {
-      max-width: 760px;
+      max-width: 740px;
       margin: 0 auto;
     }
 
@@ -42,52 +43,25 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
       margin-bottom: 14px;
     }
 
-    .back-link, .edit-btn, .small-btn {
+    .back-link {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      text-decoration: none;
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .back-link {
+      gap: 6px;
       background: var(--card-2);
       color: var(--gold);
       border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
     }
 
     .back-link:hover {
-      border-color: var(--gold-soft);
-      background: rgba(230, 195, 140, 0.12);
-    }
-
-    .edit-btn {
-      background: rgba(230, 195, 140, 0.12);
-      color: var(--gold);
-      border: 1px solid var(--border);
-    }
-
-    .edit-btn:hover {
-      background: rgba(230, 195, 140, 0.22);
-      border-color: var(--gold-soft);
-    }
-
-    .small-btn {
-      background: var(--card-2);
-      color: var(--gold);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      font-size: 0.82rem;
+      border-color: var(--gold);
     }
 
     .card {
@@ -96,7 +70,6 @@
       border-radius: 18px;
       padding: 24px 20px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-      margin-bottom: 18px;
     }
 
     .badge {
@@ -105,7 +78,7 @@
       letter-spacing: 2px;
       color: var(--gold-soft);
       text-transform: uppercase;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     h1 {
@@ -115,125 +88,44 @@
       margin-bottom: 6px;
     }
 
-    .meta {
+    .date-line {
       text-align: center;
       color: var(--muted);
       font-size: 0.9rem;
       margin-bottom: 18px;
     }
 
-    .box {
+    .audio-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .audio-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    audio {
+      width: 100%;
+      accent-color: #e6c38c;
+    }
+
+    .summary-box {
       background: var(--card-2);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
-      margin-bottom: 14px;
-    }
-
-    .box h2 {
-      font-size: 1.05rem;
-      color: var(--gold);
-      margin-bottom: 8px;
-    }
-
-    .box p {
       color: var(--text);
-      font-size: 0.95rem;
-      white-space: pre-line;
+      font-size: 0.96rem;
     }
 
-    .advice-box {
-      background: rgba(46, 125, 91, 0.14);
-      border: 1px solid rgba(72, 184, 135, 0.4);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 10px;
-    }
-
-    .advice-box h2 {
-      font-size: 1.02rem;
-      color: #9be8c4;
-      margin-bottom: 6px;
-    }
-
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-
-    .card-head h2 {
-      font-size: 1.15rem;
-      color: var(--gold);
-    }
-
-    label {
-      display: block;
-      font-size: 0.88rem;
-      color: var(--gold);
+    .summary-box p + p {
       margin-top: 10px;
-      margin-bottom: 5px;
-    }
-
-    input[type="text"],
-    input[type="email"],
-    input[type="password"],
-    textarea {
-      width: 100%;
-      background: #120d09;
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
-      font-family: inherit;
-    }
-
-    input:focus,
-    textarea:focus {
-      outline: none;
-      border-color: var(--gold);
-    }
-
-    textarea {
-      min-height: 110px;
-      resize: vertical;
-    }
-
-    .btn-primary {
-      margin-top: 14px;
-      background: linear-gradient(135deg, #ebd0a2, #c89d5e);
-      color: #1a120b;
-      border: none;
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .msg-ok {
-      color: #7ee0b3;
-      font-size: 0.86rem;
-      margin-top: 8px;
-    }
-
-    .msg-err {
-      color: #ff9c92;
-      font-size: 0.86rem;
-      margin-top: 8px;
-    }
-
-    .hidden {
-      display: none !important;
     }
   </style>
 </head>
@@ -241,322 +133,23 @@
   <div class="container">
     <div class="top-bar">
       <a class="back-link" href="./index.html">← Əsas menyu</a>
-      <button class="edit-btn" type="button" onclick="handleEditButtonClick()">✏️ Xülasəni yenilə</button>
     </div>
 
-    <section class="card">
-      <div class="badge">✦ Rəsulullah Məscidi ✦</div>
-      <h1 id="displayTopic">Cümə Xütbəsinin Xülasəsi</h1>
-      <div class="meta" id="displayDate">Tarix: Həftəlik Cümə Xütbəsi</div>
+    <main class="card">
+      <div class="badge">✦ Cümə Xütbəsi ✦</div>
+      <h1 id="khutbahTitle">Həftəlik Cümə Xütbəsinin Xülasəsi</h1>
+      <p class="date-line" id="khutbahDate">11.12.2026 · Abşeron rayonu Güzdək qəsəbəsi</p>
 
-      <div class="box">
-        <h2>Xütbənin əsas məğzi</h2>
-        <p id="displaySummary">Bu həftənin cümə xütbəsində iman, əxlaq, məsuliyyət, ailə və cəmiyyət daxilində qarşılıqlı hörmət və həmrəyliyin əhəmiyyəti vurğulanmışdır. Cümədə iştirak edənlər üçün mövzunun yenidən xatırlanması, iştirak edə bilməyənlər üçün isə əsas fikirlərin qısa xülasəsi burada paylaşılır.</p>
+      <div class="audio-box">
+        <div class="audio-title">🔊 Xütbənin səs yazısı</div>
+        <audio id="khutbahAudio" controls preload="metadata" src="./xutbe.mp3"></audio>
       </div>
 
-      <div class="advice-box">
-        <h2>Həftəlik əməli tövsiyə</h2>
-        <p id="displayAdvice">Bu həftə söz və davranışlarımızda səmimiyyəti, ətrafımızdakılara qarşı mərhəməti və üzərimizə düşən məsuliyyəti diqqətdə saxlayaq.</p>
-      </div>
-    </section>
-
-    <section id="authCard" class="card hidden">
-      <div class="card-head">
-        <h2>İdarəçi girişi</h2>
-        <button type="button" class="small-btn" onclick="hidePanels()">Bağla</button>
-      </div>
-
-      <label for="authEmail">İdarəçi e-poçtu</label>
-      <input type="email" id="authEmail" value="rasulullah2014@gmail.com" autocomplete="username" />
-
-      <label for="authPassword">Şifrə</label>
-      <input type="password" id="authPassword" placeholder="Şifrənizi daxil edin" autocomplete="current-password" />
-
-      <button class="btn-primary" type="button" id="loginBtn" onclick="signInAdmin()">Daxil ol və yeniləməni aç</button>
-      <div id="authNotice" class="msg-err hidden"></div>
-    </section>
-
-    <section id="editorCard" class="card hidden">
-      <div class="card-head">
-        <h2>Cümə xütbəsi məlumatlarını yenilə</h2>
-        <button type="button" class="small-btn" onclick="signOutAdmin()">Çıxış et</button>
-      </div>
-
-      <label for="inputTopic">Xütbənin mövzusu</label>
-      <input type="text" id="inputTopic" />
-
-      <label for="inputDate">Tarix</label>
-      <input type="text" id="inputDate" placeholder="Məsələn: 11.12.2026 · Hicri 1448" />
-
-      <label for="inputSummary">Xütbənin xülasəsi</label>
-      <textarea id="inputSummary"></textarea>
-
-      <label for="inputAdvice">Həftəlik əməli tövsiyə</label>
-      <textarea id="inputAdvice" style="min-height: 70px;"></textarea>
-
-      <button class="btn-primary" type="button" id="saveSermonBtn" onclick="saveSermon()">Yadda saxla</button>
-      <div id="saveNotice" class="msg-ok hidden"></div>
-    </section>
+      <article class="summary-box" id="khutbahSummary">
+        <p>Bu həftənin xütbəsində təqva, əməlisalehlik, ailə və cəmiyyət daxilində qarşılıqlı hörmət və mərhəmət mövzularına toxunuldu.</p>
+        <p>Xütbənin tam səs yazısını yuxarıdakı pleyer vasitəsilə dinləyə bilərsiniz.</p>
+      </article>
+    </main>
   </div>
-
-  <script>
-    const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
-    const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
-    const SERMON_PATH = "fridaySermon";
-    const SERMON_KEY = "resulullah_friday_sermon_v1";
-    const AUTH_KEY = "resulullah_klub_auth_session_v1";
-
-    const defaultSermon = {
-      topic: "Cümə Xütbəsinin Xülasəsi",
-      date: "Tarix: Həftəlik Cümə Xütbəsi",
-      summary: "Bu həftənin cümə xütbəsində iman, əxlaq, məsuliyyət, ailə və cəmiyyət daxilində qarşılıqlı hörmət və həmrəyliyin əhəmiyyəti vurğulanmışdır. Cümədə iştirak edənlər üçün mövzunun yenidən xatırlanması, iştirak edə bilməyənlər üçün isə əsas fikirlərin qısa xülasəsi burada paylaşılır.",
-      advice: "Bu həftə söz və davranışlarımızda səmimiyyəti, ətrafımızdakılara qarşı mərhəməti və üzərimizə düşən məsuliyyəti diqqətdə saxlayaq."
-    };
-
-    let adminSession = loadAdminSession();
-
-    function loadAdminSession() {
-      try {
-        const raw = sessionStorage.getItem(AUTH_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (!parsed || !parsed.idToken || !parsed.expiresAt) return null;
-        if (Date.now() >= Number(parsed.expiresAt)) {
-          sessionStorage.removeItem(AUTH_KEY);
-          return null;
-        }
-        return parsed;
-      } catch {
-        return null;
-      }
-    }
-
-    function saveAdminSession(authResp) {
-      const expiresInSec = Number(authResp.expiresIn) || 3600;
-      const session = {
-        idToken: authResp.idToken,
-        refreshToken: authResp.refreshToken || "",
-        email: authResp.email || "",
-        expiresAt: Date.now() + Math.max(60, expiresInSec - 30) * 1000
-      };
-      adminSession = session;
-      sessionStorage.setItem(AUTH_KEY, JSON.stringify(session));
-    }
-
-    function clearAdminSession() {
-      adminSession = null;
-      sessionStorage.removeItem(AUTH_KEY);
-    }
-
-    async function refreshAdminTokenIfNeeded() {
-      if (!adminSession) return null;
-      if (Date.now() < Number(adminSession.expiresAt)) {
-        return adminSession.idToken;
-      }
-      if (!adminSession.refreshToken || !FIREBASE_API_KEY) {
-        clearAdminSession();
-        return null;
-      }
-      try {
-        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            grant_type: "refresh_token",
-            refresh_token: adminSession.refreshToken
-          })
-        });
-        if (!res.ok) {
-          clearAdminSession();
-          return null;
-        }
-        const data = await res.json();
-        saveAdminSession({
-          idToken: data.id_token,
-          refreshToken: data.refresh_token,
-          expiresIn: data.expires_in,
-          email: adminSession.email
-        });
-        return adminSession.idToken;
-      } catch {
-        return null;
-      }
-    }
-
-    function hidePanels() {
-      document.getElementById("authCard").classList.add("hidden");
-      document.getElementById("editorCard").classList.add("hidden");
-      document.getElementById("authNotice").classList.add("hidden");
-      document.getElementById("saveNotice").classList.add("hidden");
-    }
-
-    async function handleEditButtonClick() {
-      const token = await refreshAdminTokenIfNeeded();
-      hidePanels();
-      if (token) {
-        document.getElementById("editorCard").classList.remove("hidden");
-      } else {
-        document.getElementById("authPassword").value = "";
-        document.getElementById("authCard").classList.remove("hidden");
-      }
-    }
-
-    async function signInAdmin() {
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPassword").value;
-      const notice = document.getElementById("authNotice");
-      const btn = document.getElementById("loginBtn");
-
-      notice.classList.add("hidden");
-      if (!email || !password) {
-        notice.textContent = "Zəhmət olmasa e-poçt və şifrəni daxil edin.";
-        notice.classList.remove("hidden");
-        return;
-      }
-
-      btn.disabled = true;
-      try {
-        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email,
-            password,
-            returnSecureToken: true
-          })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.idToken) {
-          notice.textContent = "E-poçt və ya şifrə yanlışdır.";
-          notice.classList.remove("hidden");
-          return;
-        }
-        saveAdminSession(data);
-        document.getElementById("authPassword").value = "";
-        document.getElementById("authCard").classList.add("hidden");
-        document.getElementById("editorCard").classList.remove("hidden");
-      } catch {
-        notice.textContent = "Giriş zamanı şəbəkə xətası baş verdi.";
-        notice.classList.remove("hidden");
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function signOutAdmin() {
-      clearAdminSession();
-      hidePanels();
-    }
-
-    function normalizeSermon(rawObj) {
-      if (!rawObj || typeof rawObj !== "object") return { ...defaultSermon };
-      return {
-        topic: String(rawObj.topic || "").trim() || defaultSermon.topic,
-        date: String(rawObj.date || "").trim() || defaultSermon.date,
-        summary: String(rawObj.summary || "").trim() || defaultSermon.summary,
-        advice: String(rawObj.advice || "").trim() || defaultSermon.advice
-      };
-    }
-
-    function loadLocalSermon() {
-      try {
-        const raw = localStorage.getItem(SERMON_KEY);
-        return raw ? normalizeSermon(JSON.parse(raw)) : { ...defaultSermon };
-      } catch {
-        return { ...defaultSermon };
-      }
-    }
-
-    function saveLocalSermon(data) {
-      try {
-        localStorage.setItem(SERMON_KEY, JSON.stringify(data));
-      } catch {}
-    }
-
-    function applySermonToUi(data) {
-      const clean = normalizeSermon(data);
-      document.getElementById("displayTopic").textContent = clean.topic;
-      document.getElementById("displayDate").textContent = clean.date;
-      document.getElementById("displaySummary").textContent = clean.summary;
-      document.getElementById("displayAdvice").textContent = clean.advice;
-
-      document.getElementById("inputTopic").value = clean.topic;
-      document.getElementById("inputDate").value = clean.date;
-      document.getElementById("inputSummary").value = clean.summary;
-      document.getElementById("inputAdvice").value = clean.advice;
-    }
-
-    async function fetchRemoteSermon() {
-      const res = await fetch(`${DB_URL}/${SERMON_PATH}.json`, { cache: "no-store" });
-      if (!res.ok) throw new Error("Firebase oxuma xətası");
-      const data = await res.json();
-      return data ? normalizeSermon(data) : null;
-    }
-
-    async function pushRemoteSermon(data) {
-      const token = await refreshAdminTokenIfNeeded();
-      if (!token) throw new Error("AUTH_REQUIRED");
-      const res = await fetch(`${DB_URL}/${SERMON_PATH}.json?auth=${encodeURIComponent(token)}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) throw new Error("Firebase yazma xətası");
-    }
-
-    async function saveSermon() {
-      const btn = document.getElementById("saveSermonBtn");
-      const notice = document.getElementById("saveNotice");
-      notice.classList.remove("msg-ok", "msg-err");
-      notice.classList.add("hidden");
-
-      const updated = normalizeSermon({
-        topic: document.getElementById("inputTopic").value,
-        date: document.getElementById("inputDate").value,
-        summary: document.getElementById("inputSummary").value,
-        advice: document.getElementById("inputAdvice").value
-      });
-
-      saveLocalSermon(updated);
-      applySermonToUi(updated);
-
-      btn.disabled = true;
-      try {
-        await pushRemoteSermon(updated);
-        notice.textContent = "✓ Xülasə Firebase bazasına yazıldı — bütün cihazlarda görünəcək.";
-        notice.classList.add("msg-ok");
-        notice.classList.remove("hidden");
-      } catch (err) {
-        if (err && err.message === "AUTH_REQUIRED") {
-          clearAdminSession();
-          document.getElementById("editorCard").classList.add("hidden");
-          document.getElementById("authCard").classList.remove("hidden");
-          const authNotice = document.getElementById("authNotice");
-          authNotice.textContent = "Sessiya bitib, zəhmət olmasa yenidən daxil olun.";
-          authNotice.classList.remove("hidden");
-        } else {
-          notice.textContent = "✕ Firebase-ə yazıla bilmədi (yalnız bu cihazda saxlandı).";
-          notice.classList.add("msg-err");
-          notice.classList.remove("hidden");
-        }
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function initSermonPage() {
-      const localData = loadLocalSermon();
-      applySermonToUi(localData);
-      try {
-        const remoteData = await fetchRemoteSermon();
-        if (remoteData) {
-          saveLocalSermon(remoteData);
-          applySermonToUi(remoteData);
-        }
-      } catch {}
-    }
-
-    initSermonPage();
-  </script>
 </body>
 </html>
