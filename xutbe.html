@@ -35,7 +35,7 @@
     }
 
     .container {
-      max-width: 780px;
+      max-width: 840px;
       margin: 0 auto;
     }
 
@@ -67,36 +67,6 @@
     .back-link:hover, .admin-btn:hover {
       border-color: var(--gold);
       background: rgba(230, 195, 140, 0.14);
-    }
-
-    .jummah-banner {
-      background: linear-gradient(135deg, rgba(230, 195, 140, 0.16), rgba(36, 27, 20, 0.95));
-      border: 1px solid var(--gold-soft);
-      border-radius: 16px;
-      padding: 15px 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-      text-align: center;
-    }
-
-    .jummah-badge {
-      font-size: 0.76rem;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--gold-soft);
-      margin-bottom: 4px;
-    }
-
-    .jummah-title {
-      font-size: 1.12rem;
-      font-weight: 700;
-      color: var(--gold);
-      margin-bottom: 4px;
-    }
-
-    .jummah-text {
-      font-size: 0.92rem;
-      color: var(--text);
     }
 
     .card {
@@ -224,8 +194,8 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
+      padding: 11px 13px;
+      font-size: 0.94rem;
       font-family: inherit;
     }
 
@@ -267,32 +237,51 @@
     .admin-entry {
       background: #140f0b;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-top: 8px;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
+      flex-direction: column;
       gap: 10px;
+    }
+
+    .admin-entry-content {
+      width: 100%;
+      font-size: 0.9rem;
+      white-space: pre-line;
+    }
+
+    .admin-entry-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
     }
 
     .btn-small {
       background: var(--card-2);
       color: var(--gold);
       border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 5px 9px;
-      font-size: 0.78rem;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
       cursor: pointer;
+    }
+
+    .btn-small:hover {
+      border-color: var(--gold);
     }
 
     .btn-small-del {
       background: rgba(158, 59, 51, 0.22);
       color: #ffb4ac;
       border: 1px solid rgba(255, 130, 118, 0.35);
-      border-radius: 7px;
-      padding: 5px 9px;
-      font-size: 0.78rem;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
       cursor: pointer;
     }
 
@@ -324,12 +313,6 @@
     <div class="top-bar">
       <a class="back-link" href="./index.html">← Əsas menyu</a>
       <button class="admin-btn" id="topAdminBtn" type="button" onclick="toggleAdminBox()">🔒 İdarəçi</button>
-    </div>
-
-    <div id="jummahGreetingBanner" class="jummah-banner hidden">
-      <div class="jummah-badge">✦ Mübarək Cümə Günü ✦</div>
-      <div class="jummah-title">Cüməniz mübarək olsun!</div>
-      <p class="jummah-text">Uca Allah ibadətlərinizi, dualarınızı və xeyirli əməllərinizi qəbul etsin, ailənizə bərəkət, qəlblərinizə aramlıq versin.</p>
     </div>
 
     <main class="card">
@@ -372,10 +355,10 @@
         </div>
 
         <label for="khutbahSummaryInput">Xütbənin xülasəsi</label>
-        <textarea id="khutbahSummaryInput" rows="4" placeholder="Xütbədə toxunulan əsas mövzuları və qısa xülasəni yazın..."></textarea>
+        <textarea id="khutbahSummaryInput" rows="5" placeholder="Xütbədə toxunulan əsas mövzuları və qısa xülasəni yazın..."></textarea>
 
         <label for="khutbahAdviceInput">Həftənin əməli tövsiyəsi</label>
-        <textarea id="khutbahAdviceInput" rows="2" placeholder="Məsələn: Bu həftə ailə üzvləri və qonşularla xoş rəftara, ehtiyacı olana kiçik də olsa kömək etməyə diqqət ayıraq."></textarea>
+        <textarea id="khutbahAdviceInput" rows="3" placeholder="Məsələn: Bu həftə ailə üzvləri və qonşularla xoş rəftara, ehtiyacı olana kiçik də olsa kömək etməyə diqqət ayıraq."></textarea>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn-secondary" type="button" onclick="saveKhutbahItem()">➕ Yadda saxla</button>
@@ -389,27 +372,11 @@
   </div>
 
   <script>
-    (function initAutoJummahGreeting() {
-      const banner = document.getElementById("jummahGreetingBanner");
-      if (!banner) return;
-      const isFriday = new Date().getDay() === 5;
-      banner.classList.toggle("hidden", !isFriday);
-    })();
-  </script>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
     const FIREBASE_API_KEY = "AIzaSyA6doPlTcvgtdwHkiTDdaICBkqemamruq0";
     const DB_URL = "https://resulullah-klub-default-rtdb.firebaseio.com";
     const ADMIN_EMAIL = "rasulullah2014@gmail.com";
     const LOCAL_KEY = "resulullah_xutbeler_v1";
+    const SESSION_KEY = "resulullah_xutbe_admin_session_v1";
 
     const defaultKhutbahs = [
       {
@@ -422,25 +389,75 @@
       }
     ];
 
-    const firebaseConfig = {
-      apiKey: FIREBASE_API_KEY,
-      authDomain: "resulullah-klub.firebaseapp.com",
-      databaseURL: DB_URL,
-      projectId: "resulullah-klub"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    let currentUser = null;
+    let adminSession = loadSession();
     let khutbahList = structuredClone(defaultKhutbahs);
     let editingId = null;
 
-    function isAuthorizedAdmin(user) {
-      return Boolean(
-        user &&
-        user.email &&
-        user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
-      );
+    function loadSession() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.idToken || Date.now() >= Number(parsed.expiresAt || 0)) {
+          sessionStorage.removeItem(SESSION_KEY);
+          return null;
+        }
+        return parsed;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveSession(data) {
+      const expiresIn = Number(data.expiresIn) || 3600;
+      const sess = {
+        idToken: data.idToken,
+        refreshToken: data.refreshToken || "",
+        email: data.email || ADMIN_EMAIL,
+        expiresAt: Date.now() + Math.max(60, expiresIn - 30) * 1000
+      };
+      adminSession = sess;
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+    }
+
+    function clearSession() {
+      adminSession = null;
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+
+    async function getValidIdToken() {
+      if (!adminSession) return null;
+      if (Date.now() < Number(adminSession.expiresAt)) {
+        return adminSession.idToken;
+      }
+      if (!adminSession.refreshToken) {
+        clearSession();
+        return null;
+      }
+      try {
+        const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            grant_type: "refresh_token",
+            refresh_token: adminSession.refreshToken
+          })
+        });
+        if (!res.ok) {
+          clearSession();
+          return null;
+        }
+        const data = await res.json();
+        saveSession({
+          idToken: data.id_token,
+          refreshToken: data.refresh_token,
+          expiresIn: data.expires_in,
+          email: adminSession.email
+        });
+        return adminSession.idToken;
+      } catch {
+        return null;
+      }
     }
 
     function escapeHtml(str) {
@@ -486,6 +503,17 @@
       return [...list].sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
     }
 
+    function syncAuthUi() {
+      const isLogged = Boolean(adminSession && Date.now() < Number(adminSession.expiresAt));
+      document.getElementById("loginStep").classList.toggle("hidden", isLogged);
+      document.getElementById("adminControls").classList.toggle("hidden", !isLogged);
+      document.getElementById("topAdminBtn").textContent = isLogged ? "🔓 İdarəçi (Aktiv)" : "🔒 İdarəçi";
+      if (isLogged) {
+        document.getElementById("loggedAdminEmail").textContent = adminSession.email || ADMIN_EMAIL;
+        renderAdminList();
+      }
+    }
+
     async function loadKhutbahs() {
       try {
         const res = await fetch(`${DB_URL}/xutbeler.json`, { cache: "no-store" });
@@ -514,29 +542,28 @@
     }
 
     async function saveKhutbahsToDb() {
-      if (!isAuthorizedAdmin(currentUser)) {
-        alert("Bu əməliyyat yalnız daxil olmuş idarəçi (rasulullah2014@gmail.com) üçün icazəlidir.");
+      const token = await getValidIdToken();
+      syncAuthUi();
+      if (!token) {
+        alert("Zəhmət olmasa əvvəlcə idarəçi hesabına daxil olun.");
         return false;
       }
 
       try {
-        const idToken = await currentUser.getIdToken();
-        const res = await fetch(`${DB_URL}/xutbeler.json?auth=${encodeURIComponent(idToken)}`, {
+        const res = await fetch(`${DB_URL}/xutbeler.json?auth=${encodeURIComponent(token)}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(khutbahList)
         });
 
         if (!res.ok) {
-          alert("Bazaya yazma zamanı icazə xətası baş verdi.");
+          alert("Bazaya yazma zamanı xəta baş verdi. Firebase qaydalarını yoxlayın.");
           return false;
         }
 
         localStorage.setItem(LOCAL_KEY, JSON.stringify(khutbahList));
         renderList();
-        if (!document.getElementById("adminControls").classList.contains("hidden")) {
-          renderAdminList();
-        }
+        renderAdminList();
         return true;
       } catch {
         alert("Şəbəkə və ya Firebase bağlantısında xəta baş verdi.");
@@ -573,7 +600,7 @@
       });
     }
 
-    function toggleAdminBox() {
+    async function toggleAdminBox() {
       const box = document.getElementById("adminBox");
       const willOpen = box.classList.contains("hidden");
       box.classList.toggle("hidden");
@@ -581,8 +608,10 @@
       if (willOpen) {
         clearLoginErr();
         document.getElementById("adminMsg").classList.add("hidden");
+        await getValidIdToken();
+        syncAuthUi();
         box.scrollIntoView({ behavior: "smooth", block: "start" });
-        if (!isAuthorizedAdmin(currentUser)) {
+        if (!adminSession) {
           setTimeout(() => document.getElementById("adminPasswordInput").focus(), 120);
         }
       }
@@ -592,28 +621,50 @@
       clearLoginErr();
       const email = document.getElementById("adminEmailInput").value.trim();
       const password = document.getElementById("adminPasswordInput").value;
+      const loginBtn = document.getElementById("loginBtn");
 
       if (!email || !password) {
         showLoginErr("Zəhmət olmasa e-poçt və şifrəni daxil edin.");
         return;
       }
 
+      loginBtn.disabled = true;
       try {
-        const cred = await signInWithEmailAndPassword(auth, email, password);
-        if (!isAuthorizedAdmin(cred.user)) {
-          await signOut(auth);
+        const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email,
+            password,
+            returnSecureToken: true
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.idToken) {
+          showLoginErr("Giriş uğursuz oldu. E-poçt və ya şifrə yanlışdır.");
+          return;
+        }
+
+        if (String(data.email || email).toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
           showLoginErr("Bu hesab idarəçi (rasulullah2014@gmail.com) deyil.");
           return;
         }
+
+        saveSession(data);
         document.getElementById("adminPasswordInput").value = "";
+        syncAuthUi();
       } catch {
-        showLoginErr("Giriş uğursuz oldu. E-poçt və ya şifrə yanlışdır.");
+        showLoginErr("Giriş zamanı şəbəkə xətası baş verdi.");
+      } finally {
+        loginBtn.disabled = false;
       }
     }
 
-    async function logoutAdmin() {
+    function logoutAdmin() {
+      clearSession();
       clearLoginErr();
-      await signOut(auth);
+      syncAuthUi();
     }
 
     function clearKhutbahForm() {
@@ -702,13 +753,13 @@
         const row = document.createElement("div");
         row.className = "admin-entry";
         row.innerHTML = `
-          <div style="font-size:0.84rem;">
+          <div class="admin-entry-content">
             <strong style="color:var(--gold);">${escapeHtml(item.title)}</strong>
             ${item.date ? `<span style="color:var(--muted); margin-left:6px;">(${escapeHtml(item.date)})</span>` : ""}
-            ${item.summary ? `<div style="color:var(--muted); margin-top:3px;">${escapeHtml(item.summary)}</div>` : ""}
-            ${item.advice ? `<div style="color:#f3e5c8; margin-top:4px;"><strong>Tövsiyə:</strong> ${escapeHtml(item.advice)}</div>` : ""}
+            ${item.summary ? `<div style="color:var(--muted); margin-top:4px;">${escapeHtml(item.summary)}</div>` : ""}
+            ${item.advice ? `<div style="color:#f3e5c8; margin-top:6px;"><strong>Tövsiyə:</strong> ${escapeHtml(item.advice)}</div>` : ""}
           </div>
-          <div style="display:flex; gap:6px; flex-shrink:0;">
+          <div class="admin-entry-actions">
             <button type="button" class="btn-small" onclick="editKhutbahItem('${escapeHtml(item.id)}')">Dəyiş</button>
             <button type="button" class="btn-small-del" onclick="deleteKhutbahItem('${escapeHtml(item.id)}')">Sil</button>
           </div>
@@ -717,26 +768,6 @@
       });
     }
 
-    onAuthStateChanged(auth, (user) => {
-      currentUser = isAuthorizedAdmin(user) ? user : null;
-      const loginStep = document.getElementById("loginStep");
-      const adminControls = document.getElementById("adminControls");
-      const topAdminBtn = document.getElementById("topAdminBtn");
-      const loggedEmailEl = document.getElementById("loggedAdminEmail");
-
-      if (currentUser) {
-        loginStep.classList.add("hidden");
-        adminControls.classList.remove("hidden");
-        loggedEmailEl.textContent = currentUser.email;
-        topAdminBtn.textContent = "🔓 İdarəçi (Aktiv)";
-        renderAdminList();
-      } else {
-        loginStep.classList.remove("hidden");
-        adminControls.classList.add("hidden");
-        topAdminBtn.textContent = "🔒 İdarəçi";
-      }
-    });
-
     document.getElementById("adminPasswordInput").addEventListener("keydown", function (e) {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -744,14 +775,8 @@
       }
     });
 
-    window.toggleAdminBox = toggleAdminBox;
-    window.loginAdmin = loginAdmin;
-    window.logoutAdmin = logoutAdmin;
-    window.saveKhutbahItem = saveKhutbahItem;
-    window.clearKhutbahForm = clearKhutbahForm;
-    window.editKhutbahItem = editKhutbahItem;
-    window.deleteKhutbahItem = deleteKhutbahItem;
-
+    renderList();
+    syncAuthUi();
     loadKhutbahs();
   </script>
 </body>
